@@ -47,6 +47,10 @@ Section Order:
 - Migrations squashed into a single `0001_initial` (no release yet)
 - Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
 
+### Fixed
+
+- Translation template regenerated, so Weblate no longer links to removed source files; Weblate project slug corrected to `allianceauth`
+
 <!-- Links -->
 
 [in development]: https://github.com/Geuthur/aa-onboarding/commits/master "In Development"

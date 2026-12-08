@@ -7,8 +7,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: AA Onboarding\n"
-"Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-onboarding/\n"
-"POT-Creation-Date: 2026-10-18 21:43+0200\n"
+"Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-onboarding/\n"
+"POT-Creation-Date: 2026-12-08 22:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,36 +17,176 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: onboarding/api/character.py:47 onboarding/api/general.py:51
-#: onboarding/api/general.py:103 onboarding/api/general.py:121
-msgid "Permission Denied."
+#: onboarding/admin.py:17
+msgid "Sections"
 msgstr ""
 
-#: onboarding/api/general.py:33
-msgid "Settings"
+#: onboarding/admin.py:19
+msgid "Checked members"
 msgstr ""
 
-#: onboarding/models/general.py:30
-msgid "Can access this app"
+#: onboarding/admin.py:23
+msgid "Only members whose main is in one of the selected corporations or alliances are checked and listed. Leave both empty to check every user with access."
 msgstr ""
 
-#: onboarding/models/general.py:31
-msgid "Can manage"
+#: onboarding/api/auth.py:28 onboarding/api/checklist.py:177
+#: onboarding/api/checklist.py:222 onboarding/api/checklist.py:246
+msgid "Permission Denied"
 msgstr ""
 
-#: onboarding/models/general.py:32
-msgid "Full access"
+#: onboarding/api/checklist.py:38
+msgid "This step can not be ticked"
 msgstr ""
 
-#: onboarding/templates/onboarding/base.html:5 onboarding/templates/onboarding/base.html:9
-#: onboarding/templates/onboarding/view-index.html:17
-msgid "Onboarding"
+#: onboarding/api/checklist.py:40
+msgid "This step is switched off"
 msgstr ""
 
-#: onboarding/templates/onboarding/base.html:64
-msgid "Internal Server Error"
+#: onboarding/api/checklist.py:46
+msgid "This step has no characters"
 msgstr ""
 
-#: onboarding/templates/onboarding/view-index.html:25
-msgid "Welcome to Onboarding."
+#: onboarding/api/checklist.py:50
+msgid "This step needs a character"
+msgstr ""
+
+#: onboarding/api/checklist.py:56 onboarding/api/checklist.py:152
+msgid "Character not found"
+msgstr ""
+
+#: onboarding/api/checklist.py:101
+msgid "This step is ticked by a mentor"
+msgstr ""
+
+#: onboarding/api/checklist.py:104
+msgid "This step is ticked by the screenshot scan"
+msgstr ""
+
+#: onboarding/api/checklist.py:142
+msgid "This step can not be ticked with a screenshot"
+msgstr ""
+
+#: onboarding/api/checklist.py:226 onboarding/api/checklist.py:250
+msgid "Member not found"
+msgstr ""
+
+#: onboarding/api/general.py:35
+msgid "Checklist"
+msgstr ""
+
+#: onboarding/api/general.py:42
+msgid "Members"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:99
+msgid "No Discord account linked"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:109
+msgid "No Mumble account"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:111
+msgid "Mumble account has never connected"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:253
+msgid "Alliance Auth"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:260 onboarding/models/settings.py:32
+msgid "Sigma Auth"
+msgstr ""
+
+#: onboarding/api/helpers/checklist.py:271 onboarding/models/settings.py:37
+msgid "Goonfleet"
+msgstr ""
+
+#: onboarding/models/checklist.py:22
+msgid "All Characters Registered"
+msgstr ""
+
+#: onboarding/models/checklist.py:23 onboarding/models/checklist.py:27
+msgid "Activate Discord"
+msgstr ""
+
+#: onboarding/models/checklist.py:24
+msgid "Install Mumble and connect"
+msgstr ""
+
+#: onboarding/models/checklist.py:26
+msgid "Add all characters with CharLink"
+msgstr ""
+
+#: onboarding/models/checklist.py:28
+msgid "Register the character"
+msgstr ""
+
+#: onboarding/models/general.py:37
+msgid "Can access this app, Onboarding."
+msgstr ""
+
+#: onboarding/models/general.py:40
+msgid "Can see the checklists of all members and confirm their steps."
+msgstr ""
+
+#: onboarding/models/general.py:42
+msgid "Full access to Onboarding."
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:68
+msgid "Disabled"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:69
+msgid "Token Error"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:70
+msgid "Error"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:71
+msgid "OK"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:72
+msgid "Incomplete"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:73
+msgid "In Progress"
+msgstr ""
+
+#: onboarding/models/helpers/update_manager.py:97
+msgid "Corporation History"
+msgstr ""
+
+#: onboarding/models/settings.py:27 onboarding/models/settings.py:28
+#: onboarding/models/settings.py:60
+msgid "Checklist settings"
+msgstr ""
+
+#: onboarding/models/settings.py:33
+msgid "Show the steps of the Sigma Auth (CharLink and Discord)."
+msgstr ""
+
+#: onboarding/models/settings.py:38
+msgid "Show the step of the GSF Auth (every character registered)."
+msgstr ""
+
+#: onboarding/models/settings.py:45
+msgid "Corporations"
+msgstr ""
+
+#: onboarding/models/settings.py:47
+msgid "Members whose main is in one of these corporations are checked. Without corporations and alliances every user with access is checked."
+msgstr ""
+
+#: onboarding/models/settings.py:55
+msgid "Alliances"
+msgstr ""
+
+#: onboarding/models/settings.py:56
+msgid "Members whose main is in one of these alliances are checked."
 msgstr ""
