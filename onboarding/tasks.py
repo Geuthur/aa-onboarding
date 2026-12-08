@@ -40,20 +40,25 @@ TASK_DEFAULTS_BIND_ONCE_OWNER = {
 @shared_task(**TASK_DEFAULTS_ONCE)
 def update_all_members(force_refresh: bool = False) -> int:
     """
-    Create the members of all checked users with `basic_access` and a main
-    character (corporations and alliances in the checklist settings), and queue an update for every active member.
+    Create the members of all checked users with a main character, and queue
+    an update for every active member.
+
+    With corporations or alliances selected in the checklist settings every main
+    of them is checked, also without `basic_access`, so mentors see them all.
+    Without a selection only users with `basic_access` are checked.
 
     Returns the number of queued updates.
     """
     Member.objects.disable_members_without_main()
 
+    checked_q = ChecklistSettings.get_solo().checked_users_q()
     users = (
         User.objects.filter(profile__main_character__isnull=False)
-        .filter(ChecklistSettings.get_solo().checked_users_q())
+        .filter(checked_q)
         .exclude(onboarding_member__isnull=False)
     )
     for user in users:
-        if GeneralManager.has_basic_access(user):
+        if checked_q or GeneralManager.has_basic_access(user):
             Member.objects.get_or_create_for_user(user)
 
     member_pks = list(Member.objects.active().values_list("pk", flat=True))

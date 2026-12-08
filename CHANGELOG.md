@@ -37,6 +37,7 @@ Section Order:
 - Sigma Auth and Goonfleet sections can be switched off in the Django admin
 - Badge with the open checklist steps at the Onboarding entry of the Alliance Auth menu
 - Corporations and alliances to check can be selected in the checklist settings
+- Selected corporations and alliances check every main, also without `basic_access`
 
 ### Changed
 
