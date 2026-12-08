@@ -14,26 +14,37 @@ class ChecklistStep(models.TextChoices):
     All steps of the checklist.
 
     The steps of this auth are checked automatically. The steps of the other
-    auths can not be checked, the member ticks them and a mentor confirms them.
+    auths can not be checked: the Sigma steps are ticked by a mentor, the
+    Goonfleet step by the screenshot scan of the member and confirmed by a mentor.
     """
 
     # Checked automatically in this auth
     CHARACTERS_REGISTERED = "characters_registered", _("All Characters Registered")
     DISCORD = "discord", _("Activate Discord")
     MUMBLE = "mumble", _("Install Mumble and connect")
-    # Ticked by the member, confirmed by a mentor
+    # Ticked by a mentor (Sigma) or by the screenshot scan (Goonfleet)
     SIGMA_CHARLINK = "sigma_charlink", _("Add all characters with CharLink")
     SIGMA_DISCORD = "sigma_discord", _("Activate Discord")
     GOONFLEET = "goonfleet", _("Register the character")
 
     @classmethod
     def manual_steps(cls) -> list[str]:
-        """Steps the member ticks."""
+        """Steps that are not checked automatically, they have ticks."""
         return [cls.SIGMA_CHARLINK, cls.SIGMA_DISCORD, cls.GOONFLEET]
 
     @classmethod
     def character_steps(cls) -> list[str]:
         """Manual steps that are ticked once per character."""
+        return [cls.SIGMA_CHARLINK, cls.GOONFLEET]
+
+    @classmethod
+    def mentor_steps(cls) -> list[str]:
+        """Manual steps only a mentor ticks; the tick of the mentor is the confirmation."""
+        return [cls.SIGMA_CHARLINK, cls.SIGMA_DISCORD]
+
+    @classmethod
+    def scan_steps(cls) -> list[str]:
+        """Character steps the member ticks with the screenshot scan only."""
         return [cls.GOONFLEET]
 
 

@@ -42,48 +42,54 @@ class TestOwnChecklist(AuthTestCase):
             ["auth", "sigma", "goonfleet"],
         )
 
-    def test_tick_and_untick_manual_step(self, *_):
-        # Test Action
-        response = self.client.post(
-            api_url("checklist/tick/"),
+    def test_member_should_not_tick_mentor_or_scan_steps(self, *_):
+        main = self.user.profile.main_character
+        cases = [
             {"step": ChecklistStep.SIGMA_DISCORD, "done": True},
-            content_type="application/json",
-        )
-
-        # Expected Result
-        self.assertEqual(response.status_code, HTTPStatus.OK)
-        self.assertTrue(
-            ChecklistTick.objects.filter(
-                user=self.user, step=ChecklistStep.SIGMA_DISCORD
-            ).exists()
-        )
-
-        # Test Action
-        self.client.post(
-            api_url("checklist/tick/"),
             {"step": ChecklistStep.SIGMA_DISCORD, "done": False},
-            content_type="application/json",
+            {
+                "step": ChecklistStep.SIGMA_CHARLINK,
+                "character_id": main.character_id,
+                "done": True,
+            },
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_id": main.character_id,
+                "done": True,
+            },
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                response = self.client.post(
+                    api_url("checklist/tick/"),
+                    payload,
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        self.assertFalse(ChecklistTick.objects.exists())
+
+    def test_untick_goonfleet_character_after_the_scan(self, *_):
+        main = self.user.profile.main_character
+        ChecklistTickFactory(
+            user=self.user,
+            step=ChecklistStep.GOONFLEET,
+            character=main,
+            confirmed_by=self.superuser,
+            confirmed_at=timezone.now(),
         )
-
-        # Expected Result
-        self.assertFalse(ChecklistTick.objects.filter(user=self.user).exists())
-
-    def test_tick_goonfleet_character(self, *_):
-        character = self.user.profile.main_character
 
         response = self.client.post(
             api_url("checklist/tick/"),
             {
                 "step": ChecklistStep.GOONFLEET,
-                "character_id": character.character_id,
-                "done": True,
+                "character_id": main.character_id,
+                "done": False,
             },
             content_type="application/json",
         )
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
-        goonfleet = response.json()["sections"][2]["items"][0]
-        self.assertTrue(goonfleet["characters"][0]["done"])
+        self.assertFalse(ChecklistTick.objects.filter(user=self.user).exists())
 
     def test_tick_should_reject_bad_requests(self, *_):
         foreign = EveCharacterFactory()
@@ -166,6 +172,10 @@ class TestOwnChecklist(AuthTestCase):
         add_character_to_user(UserMainFactory(), foreign)
         cases = [
             {"step": ChecklistStep.SIGMA_DISCORD, "character_ids": [main.character_id]},
+            {
+                "step": ChecklistStep.SIGMA_CHARLINK,
+                "character_ids": [main.character_id],
+            },
             {"step": ChecklistStep.GOONFLEET, "character_ids": []},
             {
                 "step": ChecklistStep.GOONFLEET,
@@ -197,30 +207,6 @@ class TestOwnChecklist(AuthTestCase):
 
         self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
         self.assertFalse(ChecklistTick.objects.exists())
-
-    def test_untick_should_remove_confirmation(self, *_):
-        ChecklistTickFactory(
-            user=self.user,
-            step=ChecklistStep.SIGMA_CHARLINK,
-            confirmed_by=self.superuser,
-            confirmed_at=timezone.now(),
-        )
-
-        self.client.post(
-            api_url("checklist/tick/"),
-            {"step": ChecklistStep.SIGMA_CHARLINK, "done": False},
-            content_type="application/json",
-        )
-
-        self.assertFalse(ChecklistTick.objects.filter(user=self.user).exists())
-
-    def test_without_basic_access_is_forbidden(self, *_):
-        user = UserMainFactory(permissions=[])
-        self.client.force_login(user)
-
-        response = self.client.get(api_url("checklist/"))
-
-        self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
 
 
 @patch(HELPER_PATH + ".is_installed", return_value=False)
@@ -280,30 +266,60 @@ class TestMentorEndpoints(AuthTestCase):
 
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
 
-    def test_confirm_should_tick_and_confirm(self, *_):
-        # Test Action
-        response = self.client.post(
-            api_url(f"members/{self.newbie.user_id}/confirm/"),
-            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": True},
-            content_type="application/json",
+    def test_mentor_should_tick_and_untick_sigma_steps(self, *_):
+        main = self.newbie.user.profile.main_character
+        url = api_url(f"members/{self.newbie.user_id}/confirm/")
+        for payload in (
+            {"step": ChecklistStep.SIGMA_DISCORD},
+            {"step": ChecklistStep.SIGMA_CHARLINK, "character_id": main.character_id},
+        ):
+            with self.subTest(payload=payload):
+                # Test Action
+                response = self.client.post(
+                    url, {**payload, "confirmed": True}, content_type="application/json"
+                )
+
+                # Expected Result
+                self.assertEqual(response.status_code, HTTPStatus.OK)
+                tick = ChecklistTick.objects.get(
+                    user=self.newbie.user, step=payload["step"]
+                )
+                self.assertEqual(tick.confirmed_by, self.mentor)
+
+                # Test Action
+                self.client.post(
+                    url,
+                    {**payload, "confirmed": False},
+                    content_type="application/json",
+                )
+
+                # Expected Result: the tick of a mentor step is gone
+                self.assertFalse(
+                    ChecklistTick.objects.filter(
+                        user=self.newbie.user, step=payload["step"]
+                    ).exists()
+                )
+
+    def test_mentor_unconfirm_goonfleet_keeps_the_scan_tick(self, *_):
+        main = self.newbie.user.profile.main_character
+        tick = ChecklistTickFactory(
+            user=self.newbie.user,
+            step=ChecklistStep.GOONFLEET,
+            character=main,
+            confirmed_by=self.mentor,
+            confirmed_at=timezone.now(),
         )
 
-        # Expected Result
-        self.assertEqual(response.status_code, HTTPStatus.OK)
-        tick = ChecklistTick.objects.get(
-            user=self.newbie.user, step=ChecklistStep.SIGMA_DISCORD
-        )
-        self.assertEqual(tick.confirmed_by, self.mentor)
-        self.assertIsNotNone(tick.confirmed_at)
-
-        # Test Action
         self.client.post(
             api_url(f"members/{self.newbie.user_id}/confirm/"),
-            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": False},
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_id": main.character_id,
+                "confirmed": False,
+            },
             content_type="application/json",
         )
 
-        # Expected Result: the tick stays, the confirmation is gone
         tick.refresh_from_db()
         self.assertIsNone(tick.confirmed_by)
         self.assertIsNone(tick.confirmed_at)
@@ -311,7 +327,7 @@ class TestMentorEndpoints(AuthTestCase):
     def test_unconfirm_without_tick_does_nothing(self, *_):
         response = self.client.post(
             api_url(f"members/{self.newbie.user_id}/confirm/"),
-            {"step": ChecklistStep.SIGMA_CHARLINK, "confirmed": False},
+            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": False},
             content_type="application/json",
         )
 

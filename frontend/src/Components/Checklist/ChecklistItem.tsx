@@ -18,9 +18,9 @@ export interface ChecklistItemProps {
   mode: ChecklistMode;
   /** A mutation is running, the buttons are disabled. */
   disabled?: boolean;
-  /** Own mode: tick (`done` true) or untick a manual step, `characterId` for character steps. */
+  /** Own mode: untick a character the screenshot scan ticked (`done` false). */
   onTick: (step: string, done: boolean, characterId?: number) => void;
-  /** Mentor mode: confirm or remove the confirmation of a manual step. */
+  /** Mentor mode: tick a mentor step or confirm a scanned character, and undo it. */
   onConfirm: (step: string, confirmed: boolean, characterId?: number) => void;
 }
 
@@ -53,6 +53,8 @@ const manualStatus = (done: boolean, confirmed: boolean): Status => {
 
 interface ActionButtonProps {
   mode: ChecklistMode;
+  /** Only a mentor ticks the step, the tick is the confirmation. */
+  mentorOnly: boolean;
   done: boolean;
   confirmed: boolean;
   disabled: boolean;
@@ -61,18 +63,36 @@ interface ActionButtonProps {
   onConfirm: (confirmed: boolean) => void;
 }
 
-/** Done/Undo for the member, Confirm/Remove confirmation for the mentor. */
-const ActionButton = ({ mode, done, confirmed, disabled, label, onTick, onConfirm }: ActionButtonProps) => {
+/**
+ * Buttons of a manual step:
+ * - member: Undo for a character the screenshot scan ticked, nothing else
+ * - mentor: Done/Undo for mentor steps, Confirm/Remove confirmation for scanned characters
+ */
+const ActionButton = ({ mode, mentorOnly, done, confirmed, disabled, label, onTick, onConfirm }: ActionButtonProps) => {
   const { t } = useTranslation();
   const suffix = label ? ` ${label}` : "";
   if (mode === "own") {
+    if (mentorOnly || !done) return null;
+    return (
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={disabled}
+        aria-label={`${t("Undo")}${suffix}`}
+        onClick={() => onTick(false)}
+      >
+        {t("Undo")}
+      </Button>
+    );
+  }
+  if (mentorOnly) {
     return (
       <Button
         size="sm"
         variant={done ? "secondary" : "success"}
         disabled={disabled}
         aria-label={`${done ? t("Undo") : t("Done")}${suffix}`}
-        onClick={() => onTick(!done)}
+        onClick={() => onConfirm(!done)}
       >
         {done ? t("Undo") : t("Done")}
       </Button>
@@ -132,6 +152,7 @@ const CharacterRow = ({
       {manual && (
         <ActionButton
           mode={mode}
+          mentorOnly={item.mentor_only}
           done={character.done}
           confirmed={character.confirmed}
           disabled={disabled ?? false}
@@ -162,6 +183,9 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
             <small className="text-warning d-block">{t("Not confirmed")}</small>
           )}
           {manual && item.confirmed && !hasCharacters && <ConfirmedText by={item.confirmed_by} at={item.confirmed_at} />}
+          {mode === "own" && item.mentor_only && !item.done && (
+            <small className="text-body-secondary d-block">{t("A mentor ticks this step with you.")}</small>
+          )}
           {mode === "own" && item.step === SCREENSHOT_STEP && hasCharacters && !item.done && (
             <ScreenshotScan item={item} />
           )}
@@ -175,6 +199,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
           {manual && !hasCharacters && (
             <ActionButton
               mode={mode}
+              mentorOnly={item.mentor_only}
               done={item.done}
               confirmed={item.confirmed}
               disabled={disabled}

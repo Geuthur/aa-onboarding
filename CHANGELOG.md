@@ -44,6 +44,7 @@ Section Order:
 - Members list opens the checklist with a button instead of a click on the row; checklist buttons use the theme colors
 - Goonfleet screenshot scan shows an example of the GSF Auth characters page
 - Migrations squashed into a single `0001_initial` (no release yet)
+- Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
 
 <!-- Links -->
 

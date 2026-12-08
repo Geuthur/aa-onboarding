@@ -91,12 +91,17 @@ class ApiEndpoints:
                 HTTPStatus.FORBIDDEN: schema.ErrorSchema,
             },
             tags=self.tags,
-            summary="Tick or untick a manual step of the own checklist",
+            summary="Untick a step of the own checklist that the screenshot scan ticked",
         )
         def tick_step(request: WSGIRequest, payload: schema.ChecklistTickRequest):
             error, character = _validate_step(
                 request.user, payload.step, payload.character_id
             )
+            if not error and payload.step in ChecklistStep.mentor_steps():
+                error = _("This step is ticked by a mentor")
+            elif not error and payload.done:
+                # Goonfleet: only the screenshot scan ticks, the member can undo it
+                error = _("This step is ticked by the screenshot scan")
             if error:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
 
@@ -132,9 +137,9 @@ class ApiEndpoints:
             request: WSGIRequest, payload: schema.ChecklistTickCharactersRequest
         ):
             # Used by the screenshot scan of the Goonfleet auth in the frontend
-            if payload.step not in ChecklistStep.character_steps():
+            if payload.step not in ChecklistStep.scan_steps():
                 return HTTPStatus.BAD_REQUEST, {
-                    "error": _("This step has no characters")
+                    "error": _("This step can not be ticked with a screenshot")
                 }
             character_ids = set(payload.character_ids)
             characters = list(
@@ -230,7 +235,7 @@ class ApiEndpoints:
                 HTTPStatus.NOT_FOUND: schema.ErrorSchema,
             },
             tags=self.tags,
-            summary="Confirm a manual step of a member (mentors only)",
+            summary="Tick a Sigma step or confirm a Goonfleet character of a member (mentors only)",
         )
         def confirm_step(
             request: WSGIRequest,
@@ -257,9 +262,14 @@ class ApiEndpoints:
                 tick.confirmed_by = request.user
                 tick.confirmed_at = timezone.now()
             else:
-                tick = ChecklistTick.objects.filter(
+                ticks = ChecklistTick.objects.filter(
                     user=user, step=payload.step, character=character
-                ).first()
+                )
+                if payload.step in ChecklistStep.mentor_steps():
+                    # The tick of a mentor step is the confirmation: untick it
+                    ticks.delete()
+                    return HTTPStatus.OK, build_checklist(user)
+                tick = ticks.first()
                 if tick is None:
                     return HTTPStatus.OK, build_checklist(user)
                 tick.confirmed_by = None

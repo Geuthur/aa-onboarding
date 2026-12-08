@@ -121,10 +121,17 @@ def _mumble_item(user: User) -> schema.ChecklistItemSchema:
     )
 
 
-def _tick_fields(tick: ChecklistTick | None) -> dict:
-    """The fields of a manual step from its tick."""
-    if tick is None:
-        return {"done": False}
+def _tick_fields(tick: ChecklistTick | None, step: str) -> dict:
+    """
+    The fields of a manual step from its tick.
+
+    A step of a mentor is only done with the confirmation of the mentor; an old
+    tick of the member without confirmation does not count.
+    """
+    if tick is None or (
+        step in ChecklistStep.mentor_steps() and tick.confirmed_at is None
+    ):
+        return {"done": False, "confirmed": False}
     confirmed_by = None
     if tick.confirmed_by_id:
         main = getattr(tick.confirmed_by.profile, "main_character", None)
@@ -143,15 +150,18 @@ def _manual_item(step: ChecklistStep, ticks: dict) -> schema.ChecklistItemSchema
         step=step,
         label=step_label(step),
         automatic=False,
-        **_tick_fields(ticks.get((step.value, None))),
+        mentor_only=step in ChecklistStep.mentor_steps(),
+        **_tick_fields(ticks.get((step.value, None)), step),
     )
 
 
-def _goonfleet_item(characters, ticks: dict) -> schema.ChecklistItemSchema:
+def _character_item(
+    step: ChecklistStep, characters, ticks: dict
+) -> schema.ChecklistItemSchema:
+    """A manual step that is ticked once per character."""
     character_items = []
     for character in characters:
-        tick = ticks.get((str(ChecklistStep.GOONFLEET), character.pk))
-        fields = _tick_fields(tick)
+        fields = _tick_fields(ticks.get((str(step), character.pk)), step)
         character_items.append(
             schema.ChecklistCharacterSchema(
                 character_id=character.character_id,
@@ -160,13 +170,14 @@ def _goonfleet_item(characters, ticks: dict) -> schema.ChecklistItemSchema:
                     character.character_id, size=32
                 ),
                 done=fields["done"],
-                confirmed=fields.get("confirmed", False),
+                confirmed=fields["confirmed"],
             )
         )
     return schema.ChecklistItemSchema(
-        step=ChecklistStep.GOONFLEET,
-        label=step_label(ChecklistStep.GOONFLEET),
+        step=step,
+        label=step_label(step),
         automatic=False,
+        mentor_only=step in ChecklistStep.mentor_steps(),
         done=all(item.done for item in character_items),
         confirmed=all(item.confirmed for item in character_items),
         characters=character_items,
@@ -235,7 +246,7 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
                 key="sigma",
                 title=_("Sigma Auth"),
                 items=[
-                    _manual_item(ChecklistStep.SIGMA_CHARLINK, ticks),
+                    _character_item(ChecklistStep.SIGMA_CHARLINK, characters, ticks),
                     _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),
                 ],
             )
@@ -245,7 +256,7 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
             schema.ChecklistSectionSchema(
                 key="goonfleet",
                 title=_("Goonfleet"),
-                items=[_goonfleet_item(characters, ticks)],
+                items=[_character_item(ChecklistStep.GOONFLEET, characters, ticks)],
             )
         )
     return sections

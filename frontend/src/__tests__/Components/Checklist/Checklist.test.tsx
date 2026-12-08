@@ -35,6 +35,7 @@ const checklist: ChecklistSchema = {
           step: "charlink",
           label: "Register all characters",
           automatic: true,
+          mentor_only: false,
           done: false,
           confirmed: false,
           link: "/charlink/",
@@ -53,6 +54,7 @@ const checklist: ChecklistSchema = {
           step: "discord",
           label: "Link Discord",
           automatic: true,
+          mentor_only: false,
           done: false,
           confirmed: false,
           detail: "No Discord account linked",
@@ -64,11 +66,22 @@ const checklist: ChecklistSchema = {
       key: "sigma",
       title: "Sigma",
       items: [
-        { step: "sigma_charlink", label: "Sigma CharLink", automatic: false, done: true, confirmed: false },
+        {
+          step: "sigma_charlink",
+          label: "Sigma CharLink",
+          automatic: false,
+          mentor_only: true,
+          done: false,
+          confirmed: false,
+          characters: [
+            { character_id: 1001, character_name: "Alice", portrait_url: portrait, done: false, confirmed: false, missing: [] },
+          ],
+        },
         {
           step: "sigma_discord",
           label: "Sigma Discord",
           automatic: false,
+          mentor_only: true,
           done: true,
           confirmed: true,
           confirmed_by: "Mentor Bob",
@@ -84,6 +97,7 @@ const checklist: ChecklistSchema = {
           step: "goonfleet",
           label: "Register at Goonfleet",
           automatic: false,
+          mentor_only: false,
           done: false,
           confirmed: false,
           characters: [
@@ -131,7 +145,7 @@ describe("Checklist", () => {
     const links = screen.getAllByRole("link", { name: "Open" });
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/charlink/", "/services/"]);
     expect(screen.getByText("Missing: Wallet, Assets")).toBeInTheDocument();
-    expect(within(screen.getByTestId("item-sigma_charlink")).getByText("Not confirmed")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-sigma_charlink")).getByText("A mentor ticks this step with you.")).toBeInTheDocument();
     expect(screen.getByText(/Confirmed by Mentor Bob/)).toBeInTheDocument();
     expect(within(screen.getByTestId("character-goonfleet-1001")).getByText("Not registered")).toHaveClass("text-danger");
   });
@@ -143,29 +157,30 @@ describe("Checklist", () => {
     expect(within(item).queryByRole("button")).toBeNull();
   });
 
-  it("own mode: Done and Undo call tickStep", async () => {
+  it("own mode: no buttons for mentor steps, only Undo for scanned characters", async () => {
     vi.mocked(api.tickStep).mockResolvedValue(checklist);
     const user = userEvent.setup();
     const { invalidate } = setup("own");
 
-    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
-    expect(api.tickStep).toHaveBeenCalledWith("sigma_charlink", false, undefined);
+    expect(within(screen.getByTestId("item-sigma_charlink")).queryByRole("button")).toBeNull();
+    expect(within(screen.getByTestId("item-sigma_discord")).queryByRole("button")).toBeNull();
+    expect(within(screen.getByTestId("character-goonfleet-1001")).queryByRole("button")).toBeNull();
 
-    await user.click(within(screen.getByTestId("character-goonfleet-1001")).getByRole("button", { name: /Done/ }));
-    expect(api.tickStep).toHaveBeenCalledWith("goonfleet", true, 1001);
+    await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Undo/ }));
+    expect(api.tickStep).toHaveBeenCalledWith("goonfleet", false, 1002);
     expect(api.confirmStep).not.toHaveBeenCalled();
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.Menu }));
   });
 
-  it("mentor mode: Confirm and Remove confirmation call confirmStep", async () => {
+  it("mentor mode: Done and Undo for Sigma, Confirm for Goonfleet call confirmStep", async () => {
     vi.mocked(api.confirmStep).mockResolvedValue(checklist);
     const user = userEvent.setup();
     setup("mentor");
 
-    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Confirm" }));
-    expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_charlink", true, undefined);
+    await user.click(within(screen.getByTestId("character-sigma_charlink-1001")).getByRole("button", { name: /Done/ }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_charlink", true, 1001);
 
-    await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Remove confirmation" }));
+    await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Undo" }));
     expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_discord", false, undefined);
 
     await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Confirm/ }));
@@ -188,7 +203,7 @@ describe("Checklist", () => {
     const user = userEvent.setup();
     const { queryClient } = setup("own");
 
-    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
+    await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Undo/ }));
 
     await waitFor(() => expect(queryClient.getQueryData(api.checklistQueryKeys.own)).toEqual(updated));
   });
@@ -198,7 +213,7 @@ describe("Checklist", () => {
     const user = userEvent.setup();
     setup("own");
 
-    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
+    await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Undo/ }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Unknown step");
   });

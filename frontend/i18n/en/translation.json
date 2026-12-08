@@ -108,5 +108,6 @@
   "Hide example": "Hide example",
   "Show example": "Show example",
   "Example screenshot of the characters page of the GSF Auth": "Example screenshot of the characters page of the GSF Auth",
-  "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.": "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name."
+  "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.": "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.",
+  "A mentor ticks this step with you.": "A mentor ticks this step with you."
 }

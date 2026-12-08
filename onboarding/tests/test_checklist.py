@@ -115,25 +115,33 @@ class TestBuildSections(AuthTestCase):
         self.assertEqual(never_connected.detail, "Mumble account has never connected")
         self.assertTrue(connected.done)
 
-    def test_manual_steps_follow_the_ticks(self, *_):
+    def test_mentor_steps_are_done_with_the_tick_of_the_mentor(self, *_):
         user = UserMainFactory()
+        main = user.profile.main_character
+        # An old tick of the member without confirmation does not count
         ChecklistTickFactory(user=user, step=ChecklistStep.SIGMA_DISCORD)
         ChecklistTickFactory(
             user=user,
             step=ChecklistStep.SIGMA_CHARLINK,
+            character=main,
             confirmed_by=self.superuser,
             confirmed_at=timezone.now(),
         )
 
         items = _items(checklist.build_sections(user))
 
-        self.assertTrue(items["sigma_discord"].done)
-        self.assertFalse(items["sigma_discord"].confirmed)
-        self.assertTrue(items["sigma_charlink"].confirmed)
+        self.assertFalse(items["sigma_discord"].done)
+        self.assertTrue(items["sigma_discord"].mentor_only)
+        charlink = items["sigma_charlink"]
+        self.assertTrue(charlink.mentor_only)
         self.assertEqual(
-            items["sigma_charlink"].confirmed_by,
-            self.superuser.profile.main_character.character_name,
+            [
+                (char.character_id, char.done, char.confirmed)
+                for char in charlink.characters
+            ],
+            [(main.character_id, True, True)],
         )
+        self.assertTrue(charlink.done)
 
     def test_goonfleet_should_list_every_character(self, *_):
         ChecklistTickFactory(
@@ -164,8 +172,9 @@ class TestCountOpen(AuthTestCase):
         # Test Action
         open_count, unconfirmed = checklist.count_open(checklist.build_sections(user))
 
-        # Expected Result: discord, mumble, 2 sigma, 1 goonfleet character open
-        self.assertEqual(open_count, 5)
+        # Expected Result: discord, mumble, 2 sigma characters, sigma discord,
+        # 1 goonfleet character open; only the scan tick waits for a mentor
+        self.assertEqual(open_count, 6)
         self.assertEqual(unconfirmed, 1)
 
 
