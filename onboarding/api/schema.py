@@ -164,6 +164,12 @@ class ChecklistConfirmRequest(Schema):
     confirmed: bool
 
 
+class ChecklistConfirmAllRequest(Schema):
+    """Request body of a mentor to confirm every character of a character step."""
+
+    step: str
+
+
 class MemberSchema(Schema):
     """A member in the overview of the mentors."""
 

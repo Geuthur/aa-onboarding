@@ -269,7 +269,7 @@
     "/onboarding/api/members/{user_id}/confirm/": {
       "post": {
         "operationId": "onboarding_api_checklist_confirm_step",
-        "summary": "Tick a Sigma step or confirm a Goonfleet character of a member (mentors only)",
+        "summary": "Tick SIGMA Discord or confirm a scanned character of a member (mentors only)",
         "parameters": [
           {
             "in": "path",
@@ -331,6 +331,83 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChecklistConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/onboarding/api/members/{user_id}/confirm-all/": {
+      "post": {
+        "operationId": "onboarding_api_checklist_confirm_all",
+        "summary": "Confirm every character of a character step of a member (mentors only)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "schema": {
+              "title": "User Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checklist"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistConfirmAllRequest"
               }
             }
           },
@@ -848,6 +925,20 @@
           "confirmed"
         ],
         "title": "ChecklistConfirmRequest",
+        "type": "object"
+      },
+      "ChecklistConfirmAllRequest": {
+        "description": "Request body of a mentor to confirm every character of a character step.",
+        "properties": {
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "ChecklistConfirmAllRequest",
         "type": "object"
       },
       "MenuLink": {

@@ -12,7 +12,7 @@ import { Checklist } from "@/Components/Checklist/Checklist";
 
 vi.mock("@/Api/calls/checklist", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/Api/calls/checklist")>();
-  return { ...actual, tickStep: vi.fn(), confirmStep: vi.fn() };
+  return { ...actual, tickStep: vi.fn(), confirmStep: vi.fn(), confirmAll: vi.fn() };
 });
 
 const portrait = "https://images.evetech.net/characters/1/portrait?size=64";
@@ -206,7 +206,7 @@ describe("Checklist", () => {
     expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
   });
 
-  it("mentor mode: Undo for SIGMA Discord, Confirm for scanned characters call confirmStep", async () => {
+  it("mentor mode: Remove confirmation for SIGMA Discord, Confirm for characters call confirmStep", async () => {
     vi.mocked(api.confirmStep).mockResolvedValue(checklist);
     const user = userEvent.setup();
     setup("mentor");
@@ -214,12 +214,39 @@ describe("Checklist", () => {
     await user.click(within(screen.getByTestId("character-sigma_charlink-1001")).getByRole("button", { name: /Confirm/ }));
     expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_charlink", true, 1001);
 
-    await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Undo" }));
+    await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Remove confirmation" }));
     expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_discord", false, undefined);
 
     await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Confirm/ }));
     expect(api.confirmStep).toHaveBeenCalledWith(7, "goonfleet", true, 1002);
     expect(api.tickStep).not.toHaveBeenCalled();
+  });
+
+  it("mentor mode: Reset only for scanned characters without confirmation", async () => {
+    vi.mocked(api.confirmStep).mockResolvedValue(checklist);
+    const user = userEvent.setup();
+    setup("mentor");
+
+    expect(within(screen.getByTestId("character-goonfleet-1001")).queryByRole("button", { name: /Reset/ })).toBeNull();
+    await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Reset/ }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "goonfleet", false, 1002);
+  });
+
+  it("mentor mode: Confirm all per step with characters", async () => {
+    vi.mocked(api.confirmAll).mockResolvedValue(checklist);
+    const user = userEvent.setup();
+    setup("mentor");
+
+    expect(within(screen.getByTestId("item-sigma_discord")).queryByRole("button", { name: "Confirm all" })).toBeNull();
+    await user.click(within(screen.getByTestId("item-goonfleet")).getByRole("button", { name: "Confirm all" }));
+    expect(api.confirmAll).toHaveBeenCalledWith(7, "goonfleet");
+    expect(api.confirmStep).not.toHaveBeenCalled();
+  });
+
+  it("own mode: no Confirm all", () => {
+    setup("own");
+
+    expect(screen.queryByRole("button", { name: "Confirm all" })).toBeNull();
   });
 
   it("mentor mode: a step the member has not ticked can be confirmed", async () => {

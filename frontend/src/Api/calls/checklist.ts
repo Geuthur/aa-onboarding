@@ -83,3 +83,14 @@ export async function confirmStep(
   }
   return data;
 }
+
+export async function confirmAll(userId: number, step: string): Promise<ChecklistSchema> {
+  const { data, error } = await apiClient.POST(`/${ProjectName}/api/members/{user_id}/confirm-all/`, {
+    params: { path: { user_id: userId } },
+    body: { step },
+  });
+  if (error || !data) {
+    throw new Error(apiErrorMessage(error, "Failed to confirm the step"));
+  }
+  return data;
+}

@@ -98,8 +98,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tick a Sigma step or confirm a Goonfleet character of a member (mentors only) */
+        /** Tick SIGMA Discord or confirm a scanned character of a member (mentors only) */
         post: operations["onboarding_api_checklist_confirm_step"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/api/members/{user_id}/confirm-all/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm every character of a character step of a member (mentors only) */
+        post: operations["onboarding_api_checklist_confirm_all"];
         delete?: never;
         options?: never;
         head?: never;
@@ -319,6 +336,14 @@ export interface components {
             character_id?: number | null;
             /** Confirmed */
             confirmed: boolean;
+        };
+        /**
+         * ChecklistConfirmAllRequest
+         * @description Request body of a mentor to confirm every character of a character step.
+         */
+        ChecklistConfirmAllRequest: {
+            /** Step */
+            step: string;
         };
         /**
          * MenuLink
@@ -640,6 +665,59 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChecklistConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistSchema"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+        };
+    };
+    onboarding_api_checklist_confirm_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistConfirmAllRequest"];
             };
         };
         responses: {
