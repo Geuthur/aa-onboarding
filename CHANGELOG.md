@@ -32,6 +32,7 @@ Section Order:
 
 - App scaffold from the aa-example template
 - Onboarding checklist: CharLink, Discord and Mumble checked automatically, Sigma Auth and Goonfleet ticked by the member and confirmed by mentors
+- Sigma Auth and Goonfleet sections can be switched off in the Django admin
 
 <!-- Links -->
 

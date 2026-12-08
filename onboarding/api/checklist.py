@@ -22,6 +22,7 @@ from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.managers.general import GeneralManager
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
 from onboarding.models.member import Member
+from onboarding.models.settings import ChecklistSettings
 from onboarding.providers import logger
 
 
@@ -32,8 +33,13 @@ def _validate_step(user: User, step: str, character_id: int | None):
     Returns:
         tuple: (error message or None, EveCharacter or None)
     """
+    error = None
     if step not in ChecklistStep.manual_steps():
-        return _("This step can not be ticked"), None
+        error = _("This step can not be ticked")
+    elif not ChecklistSettings.get_solo().is_step_enabled(step):
+        error = _("This step is switched off")
+    if error:
+        return error, None
 
     if step not in ChecklistStep.character_steps():
         if character_id is not None:

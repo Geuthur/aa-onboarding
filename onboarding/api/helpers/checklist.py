@@ -5,7 +5,8 @@ The steps of this auth are checked live: CharLink (every character added to
 every app it offers by default), Discord (account linked) and Mumble (account
 exists and has connected once). A step whose service is not installed is left
 out. The steps of the Sigma auth and of Goonfleet can not be checked: the
-member ticks them, a mentor confirms them.
+member ticks them, a mentor confirms them. Both sections can be switched off
+in the Django admin (`ChecklistSettings`).
 """
 
 # Django
@@ -22,6 +23,7 @@ from onboarding.api import schema
 from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
 from onboarding.models.member import Member
+from onboarding.models.settings import ChecklistSettings
 from onboarding.providers import logger
 
 CHARLINK_APP = "charlink"
@@ -236,24 +238,34 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
     if is_installed(MUMBLE_APP):
         own_items.append(_mumble_item(user))
 
-    return [
+    # The section of this auth is always shown, Sigma and Goonfleet can be
+    # switched off in the Django admin (ChecklistSettings)
+    settings = ChecklistSettings.get_solo()
+    sections = [
         schema.ChecklistSectionSchema(
             key="auth", title=_("Alliance Auth"), items=own_items
-        ),
-        schema.ChecklistSectionSchema(
-            key="sigma",
-            title=_("Sigma Auth"),
-            items=[
-                _manual_item(ChecklistStep.SIGMA_CHARLINK, ticks),
-                _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),
-            ],
-        ),
-        schema.ChecklistSectionSchema(
-            key="goonfleet",
-            title=_("Goonfleet"),
-            items=[_goonfleet_item(characters, ticks)],
-        ),
+        )
     ]
+    if settings.sigma_enabled:
+        sections.append(
+            schema.ChecklistSectionSchema(
+                key="sigma",
+                title=_("Sigma Auth"),
+                items=[
+                    _manual_item(ChecklistStep.SIGMA_CHARLINK, ticks),
+                    _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),
+                ],
+            )
+        )
+    if settings.goonfleet_enabled:
+        sections.append(
+            schema.ChecklistSectionSchema(
+                key="goonfleet",
+                title=_("Goonfleet"),
+                items=[_goonfleet_item(characters, ticks)],
+            )
+        )
+    return sections
 
 
 def build_checklist(user: User) -> schema.ChecklistSchema:
