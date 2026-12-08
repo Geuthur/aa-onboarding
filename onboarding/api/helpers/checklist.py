@@ -12,11 +12,11 @@ in the Django admin (`ChecklistSettings`).
 
 # Django
 from django.apps import apps
-from django.contrib.auth.models import User
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 
 # Alliance Auth
+from allianceauth.authentication.models import User
 from allianceauth.eveonline.models import EveCharacter
 
 # AA Onboarding
