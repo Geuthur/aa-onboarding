@@ -45,6 +45,10 @@ class ChecklistTick(models.Model):
     the other manual steps one tick without character. A mentor confirms a
     tick (`confirmed_by`); a tick without confirmation counts as done, but is
     shown as not confirmed.
+
+    MariaDB and MySQL do not support conditional unique constraints and treat
+    NULL as distinct, so the unique constraint does not cover ticks without
+    character. The API creates ticks only with `get_or_create`.
     """
 
     class Meta:
@@ -53,11 +57,6 @@ class ChecklistTick(models.Model):
             models.UniqueConstraint(
                 fields=["user", "step", "character"],
                 name="onboarding_unique_tick_per_character",
-            ),
-            models.UniqueConstraint(
-                fields=["user", "step"],
-                condition=models.Q(character__isnull=True),
-                name="onboarding_unique_tick_without_character",
             ),
         ]
 
