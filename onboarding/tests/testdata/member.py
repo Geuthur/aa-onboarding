@@ -1,4 +1,4 @@
-"""Factories of the character module."""
+"""Factories of the member and checklist modules."""
 
 # Third Party
 import factory
@@ -11,44 +11,45 @@ from evesde_factory.allianceauth import BaseMetaFactory
 from django.utils import timezone
 
 # AA Onboarding
-from onboarding.models.character import CharacterOwner, CharacterUpdateStatus
-from onboarding.models.helpers.update_manager import CharacterUpdateSection
+from onboarding.models.checklist import ChecklistStep, ChecklistTick
+from onboarding.models.helpers.update_manager import MemberUpdateSection
+from onboarding.models.member import Member, MemberUpdateStatus
 from onboarding.tests.testdata.app import UserMainFactory
 
 
-class CharacterOwnerFactory(
-    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[CharacterOwner]
+class MemberFactory(
+    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[Member]
 ):
     """
-    Generate a CharacterOwner object.
+    Generate a Member object.
 
     Args:
-        user (User, optional): The user whose main character becomes the owner. Created if not given.
-        character (EveCharacter, optional): The character of the owner, defaults to the user's main character.
+        user (User, optional): The user of the member. Created if not given.
+        joined_corporation_at (datetime, optional): Defaults to None (unknown, counts as new).
     """
 
     class Meta:
-        model = CharacterOwner
-        exclude = ("user",)
+        model = Member
+        django_get_or_create = ("user",)
 
     user = factory.SubFactory(UserMainFactory)
-    character = factory.LazyAttribute(lambda o: o.user.profile.main_character)
     active = True
-    wallet_balance = None
+    corporation_id = None
+    joined_corporation_at = None
 
 
-class CharacterUpdateStatusFactory(
+class MemberUpdateStatusFactory(
     factory.django.DjangoModelFactory,
-    metaclass=BaseMetaFactory[CharacterUpdateStatus],
+    metaclass=BaseMetaFactory[MemberUpdateStatus],
 ):
-    """Generate a CharacterUpdateStatus object for testing."""
+    """Generate a MemberUpdateStatus object for testing."""
 
     class Meta:
-        model = CharacterUpdateStatus
+        model = MemberUpdateStatus
         django_get_or_create = ("owner", "section")
 
-    owner = factory.SubFactory(CharacterOwnerFactory)
-    section = factory.fuzzy.FuzzyChoice(CharacterUpdateSection.values)
+    owner = factory.SubFactory(MemberFactory)
+    section = factory.fuzzy.FuzzyChoice(MemberUpdateSection.values)
     is_success = True
     error_message = ""
     has_token_error = False
@@ -68,3 +69,16 @@ class CharacterUpdateStatusFactory(
         start_dt=timezone.make_aware(timezone.datetime(2020, 1, 1)),
         end_dt=timezone.make_aware(timezone.datetime(2024, 12, 31)),
     )
+
+
+class ChecklistTickFactory(
+    factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[ChecklistTick]
+):
+    """Generate a ChecklistTick object, by default for the Sigma Discord step."""
+
+    class Meta:
+        model = ChecklistTick
+
+    user = factory.SubFactory(UserMainFactory)
+    step = ChecklistStep.SIGMA_DISCORD
+    character = None

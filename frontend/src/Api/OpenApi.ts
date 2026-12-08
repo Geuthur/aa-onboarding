@@ -4,15 +4,15 @@
  */
 
 export interface paths {
-    "/onboarding/api/characters/": {
+    "/onboarding/api/checklist/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List the characters visible to the user */
-        get: operations["onboarding_api_character_list_characters"];
+        /** Get the checklist of the user */
+        get: operations["onboarding_api_checklist_get_checklist"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21,24 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/onboarding/api/characters/{character_id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a character with the status of its sections */
-        get: operations["onboarding_api_character_get_character"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/onboarding/api/characters/{character_id}/update/": {
+    "/onboarding/api/checklist/tick/": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,8 +30,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Queue an update of a character */
-        post: operations["onboarding_api_character_update_character"];
+        /** Tick or untick a manual step of the own checklist */
+        post: operations["onboarding_api_checklist_tick_step"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/api/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the members with their open steps (mentors only) */
+        get: operations["onboarding_api_checklist_list_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/api/members/{user_id}/checklist/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the checklist of a member (mentors only) */
+        get: operations["onboarding_api_checklist_get_member_checklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/api/members/{user_id}/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a manual step of a member (mentors only) */
+        post: operations["onboarding_api_checklist_confirm_step"];
         delete?: never;
         options?: never;
         head?: never;
@@ -89,55 +123,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/onboarding/api/settings/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get current user's settings */
-        get: operations["onboarding_api_general_get_user_settings"];
-        /** Update current user's settings */
-        put: operations["onboarding_api_general_update_user_settings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * CharacterSchema
-         * @description A character owner as shown in the character list.
+         * ChecklistCharacterSchema
+         * @description One character of a checklist item, e.g. for CharLink or Goonfleet.
          */
-        CharacterSchema: {
-            /** Id */
-            id: number;
+        ChecklistCharacterSchema: {
             /** Character Id */
             character_id: number;
             /** Character Name */
             character_name: string;
-            /** Corporation Id */
-            corporation_id: number;
-            /** Corporation Name */
-            corporation_name: string;
             /** Portrait Url */
             portrait_url: string;
-            /** Active */
-            active: boolean;
-            /** Wallet Balance */
-            wallet_balance?: number | null;
-            /** Update Status */
-            update_status: string;
-            /** Update Status Label */
-            update_status_label: string;
-            /** Last Update */
-            last_update?: string | null;
+            /** Done */
+            done: boolean;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+        };
+        /**
+         * ChecklistItemSchema
+         * @description One step of the checklist.
+         *
+         *     Parameters:
+         *         step (str): The step, see `ChecklistStep`.
+         *         label (str): The text of the step.
+         *         automatic (bool): The auth checks the step itself; the member can not tick it.
+         *         done (bool): The step is done (for character steps: for every character).
+         *         detail (str | None): Why an automatic step is not done yet.
+         *         link (str | None): Where the member does the step.
+         *         done_at (datetime | None): When the member ticked a manual step.
+         *         confirmed (bool): A mentor confirmed a manual step.
+         *         confirmed_by (str | None): Name of the mentor.
+         *         confirmed_at (datetime | None): When the mentor confirmed it.
+         *         characters (list[ChecklistCharacterSchema] | None): The characters of the step.
+         */
+        ChecklistItemSchema: {
+            /** Step */
+            step: string;
+            /** Label */
+            label: string;
+            /** Automatic */
+            automatic: boolean;
+            /** Done */
+            done: boolean;
+            /** Detail */
+            detail?: string | null;
+            /** Link */
+            link?: string | null;
+            /** Done At */
+            done_at?: string | null;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Characters */
+            characters?: components["schemas"]["ChecklistCharacterSchema"][] | null;
+        };
+        /**
+         * ChecklistSchema
+         * @description The checklist of one member.
+         */
+        ChecklistSchema: {
+            /** User Id */
+            user_id: number;
+            /** Character Id */
+            character_id?: number | null;
+            /** Character Name */
+            character_name: string;
+            /** Portrait Url */
+            portrait_url?: string | null;
+            /** Is Newbie */
+            is_newbie: boolean;
+            /** Joined Corporation At */
+            joined_corporation_at?: string | null;
+            /** Open Count */
+            open_count: number;
+            /** Unconfirmed Count */
+            unconfirmed_count: number;
+            /** Sections */
+            sections: components["schemas"]["ChecklistSectionSchema"][];
+        };
+        /**
+         * ChecklistSectionSchema
+         * @description A group of steps, one per auth.
+         */
+        ChecklistSectionSchema: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["ChecklistItemSchema"][];
         };
         /**
          * ErrorSchema
@@ -148,84 +240,52 @@ export interface components {
             error: string;
         };
         /**
-         * CharacterDetailSchema
-         * @description A character owner with the status of every section.
+         * ChecklistTickRequest
+         * @description Request body to tick or untick a manual step of the own checklist.
          */
-        CharacterDetailSchema: {
-            /** Id */
-            id: number;
+        ChecklistTickRequest: {
+            /** Step */
+            step: string;
             /** Character Id */
-            character_id: number;
+            character_id?: number | null;
+            /** Done */
+            done: boolean;
+        };
+        /**
+         * MemberSchema
+         * @description A member in the overview of the mentors.
+         */
+        MemberSchema: {
+            /** User Id */
+            user_id: number;
+            /** Character Id */
+            character_id?: number | null;
             /** Character Name */
             character_name: string;
-            /** Corporation Id */
-            corporation_id: number;
-            /** Corporation Name */
-            corporation_name: string;
             /** Portrait Url */
-            portrait_url: string;
-            /** Active */
-            active: boolean;
-            /** Wallet Balance */
-            wallet_balance?: number | null;
-            /** Update Status */
-            update_status: string;
-            /** Update Status Label */
-            update_status_label: string;
-            /** Last Update */
-            last_update?: string | null;
-            /**
-             * Sections
-             * @default []
-             */
-            sections: components["schemas"]["CharacterUpdateStatusSchema"][];
+            portrait_url?: string | null;
+            /** Corporation Name */
+            corporation_name?: string | null;
+            /** Joined Corporation At */
+            joined_corporation_at?: string | null;
+            /** Is Newbie */
+            is_newbie: boolean;
+            /** Open Count */
+            open_count: number;
+            /** Unconfirmed Count */
+            unconfirmed_count: number;
         };
         /**
-         * CharacterUpdateStatusSchema
-         * @description Update status of one section of a character.
+         * ChecklistConfirmRequest
+         * @description Request body of a mentor to confirm a manual step of a member.
          */
-        CharacterUpdateStatusSchema: {
-            /** Section */
-            section: string;
-            /** Section Label */
-            section_label: string;
-            /** Is Success */
-            is_success?: boolean | null;
-            /**
-             * Has Token Error
-             * @default false
-             */
-            has_token_error: boolean;
-            /**
-             * Error Message
-             * @default
-             */
-            error_message: string;
-            /** Last Run Finished At */
-            last_run_finished_at?: string | null;
-            /** Last Update Finished At */
-            last_update_finished_at?: string | null;
-        };
-        /**
-         * ActionResponse
-         * @description Response of an action endpoint, e.g. after queueing a task.
-         */
-        ActionResponse: {
-            /** Success */
-            success: boolean;
-            /** Message */
-            message: string;
-        };
-        /**
-         * ForceRefreshRequest
-         * @description Request body of update endpoints.
-         */
-        ForceRefreshRequest: {
-            /**
-             * Force Refresh
-             * @default false
-             */
-            force_refresh: boolean;
+        ChecklistConfirmRequest: {
+            /** Step */
+            step: string;
+            /** Character Id */
+            character_id?: number | null;
+            /** Confirmed */
+            confirmed: boolean;
         };
         /**
          * MenuLink
@@ -342,16 +402,6 @@ export interface components {
              */
             is_admin: boolean;
         };
-        /** UserSettingsSchema */
-        UserSettingsSchema: {
-            /** Disable Notifications */
-            disable_notifications: boolean;
-        };
-        /** UserSettingsUpdateRequest */
-        UserSettingsUpdateRequest: {
-            /** Disable Notifications */
-            disable_notifications: boolean;
-        };
     };
     responses: never;
     parameters: never;
@@ -361,7 +411,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    onboarding_api_character_list_characters: {
+    onboarding_api_checklist_get_checklist: {
         parameters: {
             query?: never;
             header?: never;
@@ -376,7 +426,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CharacterSchema"][];
+                    "application/json": components["schemas"]["ChecklistSchema"];
                 };
             };
             /** @description Forbidden */
@@ -390,12 +440,85 @@ export interface operations {
             };
         };
     };
-    onboarding_api_character_get_character: {
+    onboarding_api_checklist_tick_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTickRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistSchema"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+        };
+    };
+    onboarding_api_checklist_list_members: {
+        parameters: {
+            query?: {
+                newbies_only?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSchema"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+        };
+    };
+    onboarding_api_checklist_get_member_checklist: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                character_id: number;
+                user_id: number;
             };
             cookie?: never;
         };
@@ -407,7 +530,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CharacterDetailSchema"];
+                    "application/json": components["schemas"]["ChecklistSchema"];
                 };
             };
             /** @description Forbidden */
@@ -430,18 +553,18 @@ export interface operations {
             };
         };
     };
-    onboarding_api_character_update_character: {
+    onboarding_api_checklist_confirm_step: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                character_id: number;
+                user_id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ForceRefreshRequest"] | null;
+                "application/json": components["schemas"]["ChecklistConfirmRequest"];
             };
         };
         responses: {
@@ -451,7 +574,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActionResponse"];
+                    "application/json": components["schemas"]["ChecklistSchema"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
                 };
             };
             /** @description Forbidden */
@@ -519,68 +651,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserData"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorSchema"];
-                };
-            };
-        };
-    };
-    onboarding_api_general_get_user_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettingsSchema"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorSchema"];
-                };
-            };
-        };
-    };
-    onboarding_api_general_update_user_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserSettingsUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettingsSchema"];
                 };
             };
             /** @description Forbidden */

@@ -1,7 +1,7 @@
 """
 Update manager: tracks per-section ESI updates of an owner model.
 
-A section is one ESI data set (e.g. the wallet). Every owner has one
+A section is one ESI data set (e.g. the corporation history). Every owner has one
 `UpdateStatusBaseModel` row per section that records when the section was
 last fetched, whether it succeeded and whether the token failed.
 `UpdateManager` runs the `update_<section>` methods of the owner, handles the
@@ -91,10 +91,10 @@ class UpdateSection(models.TextChoices):
         return f"update_{self.value}"
 
 
-class CharacterUpdateSection(UpdateSection):
-    """Sections for character updates."""
+class MemberUpdateSection(UpdateSection):
+    """Sections for member updates."""
 
-    WALLET = "wallet", _("Wallet")
+    CORPORATION_HISTORY = "corporation_history", _("Corporation History")
 
 
 class UpdateStatusBaseModel(models.Model):
@@ -569,7 +569,7 @@ class UpdateManagerMixin:
         Get the current aggregate update status of this owner.
 
         Needs `annotate_total_update_status()` on the manager of `update_status_model`
-        (see `managers/character.py`). An inactive owner is `DISABLED`.
+        (see `managers/member.py`). An inactive owner is `DISABLED`.
         """
         if getattr(self, "active", True) is False:
             return UpdateStatus.DISABLED

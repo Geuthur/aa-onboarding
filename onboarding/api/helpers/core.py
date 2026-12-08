@@ -21,9 +21,9 @@ def get_object_with_access(
 
     Args:
         request: Django Request Object
-        manager: The manager of the model, e.g. `CharacterOwner.objects`
+        manager: The manager of the model, e.g. `Member.objects`
         manage: Check against `manage_to` instead of `visible_to` (for write actions)
-        **lookup: Lookup of the object, e.g. `character__character_id=1`
+        **lookup: Lookup of the object, e.g. `user_id=1`
     Returns:
         Tuple of (has_permissions: bool, object | None)
     """

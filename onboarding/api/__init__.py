@@ -7,7 +7,7 @@ from django.conf import settings
 
 # AA Onboarding
 from onboarding import __title__
-from onboarding.api import character, general
+from onboarding.api import checklist, general
 
 api = NinjaAPI(
     title="Onboarding API",
@@ -19,7 +19,7 @@ api = NinjaAPI(
 
 
 def setup(ninja_api):
-    character.ApiEndpoints(ninja_api)
+    checklist.ApiEndpoints(ninja_api)
     general.ApiEndpoints(ninja_api)
 
 

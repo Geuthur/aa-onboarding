@@ -1,0 +1,205 @@
+// Third Party
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { queryKeys } from "aa-geuthur-react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// AA Onboarding
+import * as api from "@/Api/calls/checklist";
+import type { ChecklistSchema } from "@/Api/schema";
+import { Checklist } from "@/Components/Checklist/Checklist";
+
+vi.mock("@/Api/calls/checklist", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/Api/calls/checklist")>();
+  return { ...actual, tickStep: vi.fn(), confirmStep: vi.fn() };
+});
+
+const portrait = "https://images.evetech.net/characters/1/portrait?size=64";
+
+const checklist: ChecklistSchema = {
+  user_id: 7,
+  character_id: 1001,
+  character_name: "Alice",
+  portrait_url: portrait,
+  is_newbie: true,
+  joined_corporation_at: "2026-12-01T10:00:00Z",
+  open_count: 3,
+  unconfirmed_count: 1,
+  sections: [
+    {
+      key: "auth",
+      title: "Auth",
+      items: [
+        {
+          step: "charlink",
+          label: "Register all characters",
+          automatic: true,
+          done: false,
+          confirmed: false,
+          link: "/charlink/",
+          characters: [
+            {
+              character_id: 1001,
+              character_name: "Alice",
+              portrait_url: portrait,
+              done: false,
+              confirmed: false,
+              missing: ["Wallet", "Assets"],
+            },
+          ],
+        },
+        {
+          step: "discord",
+          label: "Link Discord",
+          automatic: true,
+          done: false,
+          confirmed: false,
+          detail: "No Discord account linked",
+          link: "/services/",
+        },
+      ],
+    },
+    {
+      key: "sigma",
+      title: "Sigma",
+      items: [
+        { step: "sigma_charlink", label: "Sigma CharLink", automatic: false, done: true, confirmed: false },
+        {
+          step: "sigma_discord",
+          label: "Sigma Discord",
+          automatic: false,
+          done: true,
+          confirmed: true,
+          confirmed_by: "Mentor Bob",
+          confirmed_at: "2026-12-02T10:00:00Z",
+        },
+      ],
+    },
+    {
+      key: "goonfleet",
+      title: "Goonfleet",
+      items: [
+        {
+          step: "goonfleet",
+          label: "Register at Goonfleet",
+          automatic: false,
+          done: false,
+          confirmed: false,
+          characters: [
+            { character_id: 1001, character_name: "Alice", portrait_url: portrait, done: false, confirmed: false, missing: [] },
+            { character_id: 1002, character_name: "Alice Alt", portrait_url: portrait, done: true, confirmed: false, missing: [] },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const setup = (mode: "own" | "mentor") => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Checklist checklist={checklist} mode={mode} />
+    </QueryClientProvider>,
+  );
+  return { queryClient, invalidate };
+};
+
+describe("Checklist", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("should render the header and the sections", () => {
+    setup("own");
+
+    expect(screen.getByRole("heading", { name: /Alice/ })).toBeInTheDocument();
+    expect(screen.getByText("New member")).toBeInTheDocument();
+    expect(screen.getByText("3 open")).toBeInTheDocument();
+    expect(screen.getByText("1 unconfirmed")).toBeInTheDocument();
+    expect(screen.getByText("Auth")).toBeInTheDocument();
+    expect(screen.getByText("Sigma")).toBeInTheDocument();
+    expect(screen.getByText("Goonfleet")).toBeInTheDocument();
+  });
+
+  it("should show detail, open link, missing apps and status of the steps", () => {
+    setup("own");
+
+    expect(screen.getByText("No Discord account linked")).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: "Open" });
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/charlink/", "/services/"]);
+    expect(screen.getByText("Missing: Wallet, Assets")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-sigma_charlink")).getByText("Not confirmed")).toBeInTheDocument();
+    expect(screen.getByText(/Confirmed by Mentor Bob/)).toBeInTheDocument();
+    expect(within(screen.getByTestId("character-goonfleet-1001")).getByText("Not registered")).toHaveClass("text-danger");
+  });
+
+  it("should not offer buttons for automatic steps", () => {
+    setup("own");
+
+    const item = screen.getByTestId("item-discord");
+    expect(within(item).queryByRole("button")).toBeNull();
+  });
+
+  it("own mode: Done and Undo call tickStep", async () => {
+    vi.mocked(api.tickStep).mockResolvedValue(checklist);
+    const user = userEvent.setup();
+    const { invalidate } = setup("own");
+
+    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
+    expect(api.tickStep).toHaveBeenCalledWith("sigma_charlink", false, undefined);
+
+    await user.click(within(screen.getByTestId("character-goonfleet-1001")).getByRole("button", { name: /Done/ }));
+    expect(api.tickStep).toHaveBeenCalledWith("goonfleet", true, 1001);
+    expect(api.confirmStep).not.toHaveBeenCalled();
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.Menu }));
+  });
+
+  it("mentor mode: Confirm and Remove confirmation call confirmStep", async () => {
+    vi.mocked(api.confirmStep).mockResolvedValue(checklist);
+    const user = userEvent.setup();
+    setup("mentor");
+
+    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Confirm" }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_charlink", true, undefined);
+
+    await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Remove confirmation" }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_discord", false, undefined);
+
+    await user.click(within(screen.getByTestId("character-goonfleet-1002")).getByRole("button", { name: /Confirm/ }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "goonfleet", true, 1002);
+    expect(api.tickStep).not.toHaveBeenCalled();
+  });
+
+  it("mentor mode: a step the member has not ticked can be confirmed", async () => {
+    vi.mocked(api.confirmStep).mockResolvedValue(checklist);
+    const user = userEvent.setup();
+    setup("mentor");
+
+    await user.click(within(screen.getByTestId("character-goonfleet-1001")).getByRole("button", { name: /Confirm/ }));
+    expect(api.confirmStep).toHaveBeenCalledWith(7, "goonfleet", true, 1001);
+  });
+
+  it("should store the answer as new query data", async () => {
+    const updated = { ...checklist, open_count: 2 };
+    vi.mocked(api.tickStep).mockResolvedValue(updated);
+    const user = userEvent.setup();
+    const { queryClient } = setup("own");
+
+    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
+
+    await waitFor(() => expect(queryClient.getQueryData(api.checklistQueryKeys.own)).toEqual(updated));
+  });
+
+  it("should show the error of a failed mutation", async () => {
+    vi.mocked(api.tickStep).mockRejectedValue(new Error("Unknown step"));
+    const user = userEvent.setup();
+    setup("own");
+
+    await user.click(within(screen.getByTestId("item-sigma_charlink")).getByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unknown step");
+  });
+});
