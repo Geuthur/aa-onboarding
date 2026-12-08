@@ -32,6 +32,7 @@ Section Order:
 
 - App scaffold from the aa-example template
 - Onboarding checklist: CharLink, Discord and Mumble checked automatically, Sigma Auth and Goonfleet ticked by the member and confirmed by mentors
+- All Characters Registered: checked through Character Audit (`CharacterAudit.active`) instead of the CharLink imports
 - Goonfleet: scan a screenshot of the GSF Auth characters page in the browser and tick the characters with status OK
 
 <!-- Links -->

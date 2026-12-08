@@ -24,7 +24,6 @@ def api_url(path: str) -> str:
     return f"/{__app_name__}/api/{path}"
 
 
-@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
 @patch(HELPER_PATH + ".is_installed", return_value=False)
 class TestOwnChecklist(AuthTestCase):
     def setUp(self):
@@ -223,7 +222,6 @@ class TestOwnChecklist(AuthTestCase):
         self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
 
 
-@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
 @patch(HELPER_PATH + ".is_installed", return_value=False)
 class TestMentorEndpoints(AuthTestCase):
     @classmethod
