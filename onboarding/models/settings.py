@@ -1,12 +1,12 @@
 """Settings module: which sections of the checklist the auth shows, set in the Django admin."""
 
 # Django
-from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 # Alliance Auth
+from allianceauth.authentication.models import User
 from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 
 # AA Onboarding

@@ -7,12 +7,12 @@ from http import HTTPStatus
 from ninja import NinjaAPI
 
 # Django
-from django.contrib.auth.models import User
 from django.core.handlers.wsgi import WSGIRequest
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 # Alliance Auth
+from allianceauth.authentication.models import User
 from allianceauth.eveonline.models import EveCharacter
 
 # AA Onboarding

@@ -3,10 +3,8 @@
 # Third Party
 from celery import Task, shared_task
 
-# Django
-from django.contrib.auth.models import User
-
 # Alliance Auth
+from allianceauth.authentication.models import User
 from allianceauth.services.tasks import QueueOnce
 
 # AA Onboarding

@@ -12,8 +12,10 @@ from evesde_factory.utils import add_character_to_user
 
 # Django
 from django.contrib import admin
-from django.contrib.auth.models import User
 from django.test import Client, RequestFactory
+
+# Alliance Auth
+from allianceauth.authentication.models import User
 
 # AA Onboarding
 from onboarding.admin import ChecklistSettingsAdmin
