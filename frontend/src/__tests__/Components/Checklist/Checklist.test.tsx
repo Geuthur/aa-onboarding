@@ -95,6 +95,7 @@ const checklist: ChecklistSchema = {
       items: [
         {
           step: "goonfleet",
+          link: "https://gice.goonfleet.com/Manage/Characters",
           label: "Register at Goonfleet",
           automatic: false,
           mentor_only: false,
@@ -143,7 +144,12 @@ describe("Checklist", () => {
 
     expect(screen.getByText("No Discord account linked")).toBeInTheDocument();
     const links = screen.getAllByRole("link", { name: "Open" });
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/charlink/", "/services/"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      "/charlink/",
+      "/services/",
+      "https://gice.goonfleet.com/Manage/Characters",
+    ]);
+    expect(links.map((a) => a.getAttribute("target"))).toEqual([null, null, "_blank"]);
     expect(screen.getByText("Missing: Wallet, Assets")).toBeInTheDocument();
     expect(within(screen.getByTestId("item-sigma_charlink")).getByTestId("screenshot-scan")).toBeInTheDocument();
     expect(within(screen.getByTestId("item-goonfleet")).getByTestId("screenshot-scan")).toBeInTheDocument();
