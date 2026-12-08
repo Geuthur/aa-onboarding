@@ -11,7 +11,8 @@ import { useTranslation } from "react-i18next";
 // AA Onboarding
 import { checklistQueryKeys, tickCharacters } from "@/Api/calls/checklist";
 import type { ChecklistItemSchema } from "@/Api/schema";
-import { SCAN_KINDS, matchScreenshot, recognizeScreenshot } from "@/Components/Checklist/screenshotScan";
+import { type PasteTarget, registerPasteTarget } from "@/Components/Checklist/pasteScan";
+import { type OcrResult, SCAN_KINDS, matchScreenshot, recognizeScreenshot } from "@/Components/Checklist/screenshotScan";
 
 export interface ScreenshotScanProps {
   /** The SIGMA CharLink or the Goonfleet step with the characters of the member. */
@@ -57,44 +58,77 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
     },
   });
 
+  const errorMessage = useCallback(
+    (error: unknown) => (error instanceof Error ? error.message : t("The screenshot could not be read.")),
+    [t],
+  );
+
+  // Tick the open characters found on a screenshot that was already read
+  const evaluate = useCallback(
+    async (ocr: OcrResult) => {
+      const result = matchScreenshot(ocr, characters, kind);
+      if (!result.isAuthPage) {
+        setState({ kind: "error", message: texts.wrongPage });
+        return;
+      }
+      const open = characters
+        .filter((character) => !character.done && result.foundIds.includes(character.character_id))
+        .map((character) => character.character_id);
+      if (open.length > 0) {
+        await mutateAsync(open);
+      }
+      setState({ kind: "done", found: result.foundIds.length, total: characters.length });
+    },
+    [characters, kind, mutateAsync, texts.wrongPage],
+  );
+
   const scan = useCallback(
     async (image: Blob) => {
       setState({ kind: "scanning" });
       try {
-        const result = matchScreenshot(await recognizeScreenshot(image), characters, kind);
-        if (!result.isAuthPage) {
-          setState({ kind: "error", message: texts.wrongPage });
-          return;
-        }
-        const open = characters
-          .filter((character) => !character.done && result.foundIds.includes(character.character_id))
-          .map((character) => character.character_id);
-        if (open.length > 0) {
-          await mutateAsync(open);
-        }
-        setState({ kind: "done", found: result.foundIds.length, total: characters.length });
+        await evaluate(await recognizeScreenshot(image));
       } catch (error) {
-        setState({
-          kind: "error",
-          message: error instanceof Error ? error.message : t("The screenshot could not be read."),
-        });
+        setState({ kind: "error", message: errorMessage(error) });
       }
     },
-    [characters, kind, mutateAsync, t, texts.wrongPage],
+    [evaluate, errorMessage],
   );
 
-  // Paste a screenshot anywhere on the page (Ctrl+V)
+  // Paste a screenshot anywhere on the page (Ctrl+V): only the scan of its page uses it
+  const pasteTarget = useRef<PasteTarget | null>(null);
+  const previous = useRef<ScanState>({ kind: "idle" });
   useEffect(() => {
-    const onPaste = (event: ClipboardEvent) => {
-      const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
-      if (file) {
-        event.preventDefault();
-        void scan(file);
-      }
+    pasteTarget.current = {
+      kind,
+      start: () => {
+        previous.current = state;
+        setState({ kind: "scanning" });
+      },
+      scan: async (ocr) => {
+        try {
+          await evaluate(ocr);
+        } catch (error) {
+          setState({ kind: "error", message: errorMessage(error) });
+        }
+      },
+      skip: () => setState(previous.current),
+      fail: (error) => setState({ kind: "error", message: error ? errorMessage(error) : texts.wrongPage }),
     };
-    document.addEventListener("paste", onPaste);
-    return () => document.removeEventListener("paste", onPaste);
-  }, [scan]);
+  });
+  // Registered once, so the scans keep the order of the page (SIGMA before Goonfleet)
+  useEffect(
+    () =>
+      registerPasteTarget({
+        get kind() {
+          return pasteTarget.current?.kind ?? "gsf";
+        },
+        start: () => pasteTarget.current?.start(),
+        scan: async (ocr) => pasteTarget.current?.scan(ocr),
+        skip: () => pasteTarget.current?.skip(),
+        fail: (error) => pasteTarget.current?.fail(error),
+      }),
+    [],
+  );
 
   const scanning = state.kind === "scanning";
 
