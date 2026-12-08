@@ -109,5 +109,10 @@
   "Show example": "Show example",
   "Example screenshot of the characters page of the GSF Auth": "Example screenshot of the characters page of the GSF Auth",
   "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.": "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.",
-  "A mentor ticks this step with you.": "A mentor ticks this step with you."
+  "A mentor ticks this step with you.": "A mentor ticks this step with you.",
+  "Example of the CharLink page of the SIGMA Auth": "Example of the CharLink page of the SIGMA Auth",
+  "Example of the character selection of the EVE login": "Example of the character selection of the EVE login",
+  "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character.": "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character.",
+  "Example of the CharLink page": "Example of the CharLink page",
+  "Open CharLink, press \"Login\" and select the character. Repeat this for every character.": "Open CharLink, press \"Login\" and select the character. Repeat this for every character."
 }

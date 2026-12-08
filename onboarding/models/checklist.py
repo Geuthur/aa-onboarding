@@ -23,7 +23,7 @@ class ChecklistStep(models.TextChoices):
     DISCORD = "discord", _("Activate Discord")
     MUMBLE = "mumble", _("Install Mumble and connect")
     # Ticked by a mentor (Sigma) or by the screenshot scan (Goonfleet)
-    SIGMA_CHARLINK = "sigma_charlink", _("Add all characters with CharLink")
+    SIGMA_CHARLINK = "sigma_charlink", _("All Characters Registered")
     SIGMA_DISCORD = "sigma_discord", _("Activate Discord")
     GOONFLEET = "goonfleet", _("Register the character")
 

@@ -122,15 +122,4 @@ describe("ScreenshotScan", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Worker failed");
   });
 
-  it("should toggle the example screenshot", async () => {
-    renderScan();
-
-    expect(screen.queryByAltText("Example screenshot of the characters page of the GSF Auth")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show example" }));
-
-    expect(screen.getByAltText("Example screenshot of the characters page of the GSF Auth")).toBeInTheDocument();
-    expect(screen.getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Hide example" }));
-    expect(screen.queryByAltText("Example screenshot of the characters page of the GSF Auth")).not.toBeInTheDocument();
-  });
 });

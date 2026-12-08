@@ -1,3 +1,6 @@
+// React
+import { useState } from "react";
+
 // Third Party
 import { formatDate } from "aa-geuthur-react";
 import { CircleCheck, CircleX, Clock } from "lucide-react";
@@ -7,6 +10,8 @@ import { useTranslation } from "react-i18next";
 // AA Onboarding
 import type { ChecklistCharacterSchema, ChecklistItemSchema } from "@/Api/schema";
 import { ScreenshotScan } from "@/Components/Checklist/ScreenshotScan";
+import { StepExample, StepExampleButton } from "@/Components/Checklist/StepExample";
+import { hasStepExample } from "@/Components/Checklist/stepExamples";
 
 /** Step whose characters can be ticked from a screenshot of the GSF Auth. */
 const SCREENSHOT_STEP = "goonfleet";
@@ -172,13 +177,24 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
   const manual = !item.automatic;
   const hasCharacters = (item.characters?.length ?? 0) > 0;
   const status: Status = manual ? manualStatus(item.done, item.confirmed) : item.done ? "done" : "open";
+  const [showExample, setShowExample] = useState(false);
 
   return (
     <li className="list-group-item bg-transparent" data-testid={`item-${item.step}`}>
       <div className="d-flex align-items-start gap-2">
         <StatusIcon status={status} />
         <div className="flex-grow-1">
-          <div className="fw-semibold">{item.label}</div>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <span className="fw-semibold">{item.label}</span>
+            {hasStepExample(item.step) && (
+              <StepExampleButton
+                step={item.step}
+                shown={showExample}
+                onToggle={() => setShowExample((value) => !value)}
+              />
+            )}
+          </div>
+          {showExample && <StepExample step={item.step} />}
           {item.detail && <small className="text-body-secondary d-block">{item.detail}</small>}
           {manual && status === "unconfirmed" && !hasCharacters && (
             <small className="text-warning d-block">{t("Not confirmed")}</small>
