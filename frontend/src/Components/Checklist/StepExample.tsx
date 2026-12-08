@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import charlinkImage from "@/assets/charlink-example.png?inline";
 import charlinkSelectImage from "@/assets/charlink-select-example.png?inline";
 import gsfAuthImage from "@/assets/gsf-auth-example.png?inline";
+import sigmaAuditImage from "@/assets/sigma-audit-example.png?inline";
 
 interface ExampleImage {
   src: string;
@@ -36,8 +37,11 @@ const useExample = (step: string): Example | null => {
       images: [
         { src: charlinkImage, alt: t("Example of the CharLink page of the SIGMA Auth") },
         { src: charlinkSelectImage, alt: t("Example of the character selection of the EVE login") },
+        { src: sigmaAuditImage, alt: t("Example screenshot of the Character Audit of the SIGMA Auth") },
       ],
-      caption: t('Open CharLink on the SIGMA Auth, press "Login" and select the character. Repeat this for every character.'),
+      caption: t(
+        'Open CharLink on the SIGMA Auth, press "Login" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show "Sigma Grindset" at the top and every character with a green border.',
+      ),
     };
   }
   if (step === "goonfleet") {

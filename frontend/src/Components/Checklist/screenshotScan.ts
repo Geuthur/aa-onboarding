@@ -1,10 +1,14 @@
 /*
- * Scan a screenshot of the characters page of the GSF Auth (Goonfleet).
+ * Scan a screenshot of another auth: the characters page of the GSF Auth (Goonfleet) or
+ * the Character Audit of the SIGMA Auth.
  *
  * The text recognition (Tesseract.js) runs in the browser, the image never leaves it. Its
  * files are shipped with the app (`react/tesseract/`, see vite.config.ts) and only loaded
- * with the first scan. A character counts as registered when its name is on the page and
- * the status "OK" stands right below the name.
+ * with the first scan.
+ * - GSF Auth: a character counts when its name is on the page and the status "OK" stands
+ *   right below the name.
+ * - SIGMA Auth: a character counts when its name is on the page with a green border on its
+ *   left (active in Character Audit); a red border (not active) never counts.
  */
 
 export interface OcrBox {
@@ -24,11 +28,22 @@ export interface OcrLine {
   bbox: OcrBox;
 }
 
+/** RGB color of a pixel, or null outside of the image. */
+export type PixelReader = (x: number, y: number) => [number, number, number] | null;
+
 export interface OcrResult {
   lines: OcrLine[];
   /** Height of the scanned image in pixels. */
   height: number;
+  /** Colors of the scanned image, needed for the SIGMA Auth. */
+  pixel?: PixelReader;
 }
+
+/** The auth the screenshot comes from. */
+export type ScanKind = "gsf" | "sigma";
+
+/** Steps that are ticked with a screenshot, and the auth the screenshot comes from. */
+export const SCAN_KINDS: Record<string, ScanKind> = { sigma_charlink: "sigma", goonfleet: "gsf" };
 
 export interface ScanCharacter {
   character_id: number;
@@ -36,9 +51,9 @@ export interface ScanCharacter {
 }
 
 export interface ScanResult {
-  /** "GSF Auth" was found at the top of the screenshot. */
-  isGsfAuth: boolean;
-  /** Characters whose name has the status "OK" below it. */
+  /** The header of the auth ("GSF Auth", "Sigma Grindset") was found at the top. */
+  isAuthPage: boolean;
+  /** Characters found as registered (GSF: "OK" below, SIGMA: green border). */
   foundIds: number[];
 }
 
@@ -100,11 +115,19 @@ const sameName = (read: string, name: string, tolerant: boolean): boolean => {
 const isTolerant = (name: string, others: string[]): boolean =>
   others.every((other) => other === name || editDistance(normalize(other), normalize(name), 2) > 2);
 
-/** Is "GSF Auth" in the upper part of the screenshot? */
-export const hasGsfHeader = ({ lines, height }: OcrResult): boolean =>
+/** Text of the header of each auth, it must be in the upper part of the screenshot. */
+const HEADERS: Record<ScanKind, string> = { gsf: "GSF Auth", sigma: "Sigma Grindset" };
+
+/** Is the header of the auth in the upper part of the screenshot? */
+export const hasHeader = ({ lines, height }: OcrResult, kind: ScanKind = "gsf"): boolean =>
   lines.some(
-    (line) => line.bbox.y0 <= height * HEADER_AREA && normalize(line.words.map((w) => w.text).join("")).includes("gsfauth"),
+    (line) =>
+      line.bbox.y0 <= height * HEADER_AREA &&
+      normalize(line.words.map((w) => w.text).join("")).includes(normalize(HEADERS[kind])),
   );
+
+/** Is "GSF Auth" in the upper part of the screenshot? */
+export const hasGsfHeader = (ocr: OcrResult): boolean => hasHeader(ocr, "gsf");
 
 /** Boxes of all places where the name stands, as the box of its first word and its last word. */
 const findName = (lines: OcrLine[], name: string, tolerant: boolean): OcrBox[] => {
@@ -138,24 +161,85 @@ const hasOkBelow = (lines: OcrLine[], name: OcrBox): boolean => {
   );
 };
 
-/** Match the recognized text against the characters of the member. */
-export const matchScreenshot = (ocr: OcrResult, characters: ScanCharacter[]): ScanResult => {
-  if (!hasGsfHeader(ocr)) {
-    return { isGsfAuth: false, foundIds: [] };
+type BorderColor = "green" | "red";
+
+/** Green (teal) or red, or null for grey, white, dark and mixed colors. */
+export const colorOf = ([r, g, b]: [number, number, number]): BorderColor | null => {
+  if (g >= 120 && g - r >= 60 && g >= b) return "green";
+  if (r >= 150 && r - g >= 70 && r - b >= 50) return "red";
+  return null;
+};
+
+/**
+ * Color of the border on the left of a name in the Character Audit of the SIGMA Auth.
+ *
+ * Looks left of the name, within two line heights, for the first colored column; it only
+ * counts when it has the same color at the middle and near the top and the bottom of the
+ * name, so a colored portrait next to a name is not taken for a border.
+ */
+export const borderColor = (pixel: PixelReader, name: OcrBox): BorderColor | null => {
+  const lineHeight = Math.max(name.y1 - name.y0, 1);
+  const middle = Math.round((name.y0 + name.y1) / 2);
+  const rows = [middle, Math.round(name.y0 + lineHeight * 0.15), Math.round(name.y1 - lineHeight * 0.15)];
+  for (let x = Math.round(name.x0) - 1; x >= Math.max(0, name.x0 - lineHeight * 2); x--) {
+    const middleRgb = pixel(x, middle);
+    const color = middleRgb && colorOf(middleRgb);
+    if (!color) continue;
+    // The border is a few pixels wide, allow one column of anti-aliasing
+    const sameColumn = (column: number) =>
+      rows.every((y) => {
+        const rgb = pixel(column, y);
+        return rgb !== null && colorOf(rgb) === color;
+      });
+    return sameColumn(x) || sameColumn(x - 1) ? color : null;
   }
+  return null;
+};
+
+/** Is the name of a GSF character registered: "OK" below one of its places? */
+const gsfFound = (ocr: OcrResult, boxes: OcrBox[]) => boxes.some((box) => hasOkBelow(ocr.lines, box));
+
+/** Is the name of a SIGMA character active: a green border at one place and no red one? */
+const sigmaFound = (ocr: OcrResult, boxes: OcrBox[]) => {
+  if (!ocr.pixel) return false;
+  const pixel = ocr.pixel;
+  const colors = boxes.map((box) => borderColor(pixel, box));
+  return colors.includes("green") && !colors.includes("red");
+};
+
+/** Match the recognized text against the characters of the member. */
+export const matchScreenshot = (ocr: OcrResult, characters: ScanCharacter[], kind: ScanKind = "gsf"): ScanResult => {
+  if (!hasHeader(ocr, kind)) {
+    return { isAuthPage: false, foundIds: [] };
+  }
+  const found = kind === "sigma" ? sigmaFound : gsfFound;
   const names = characters.map((character) => character.character_name);
   const foundIds = characters
     .filter((character) =>
-      findName(ocr.lines, character.character_name, isTolerant(character.character_name, names)).some((box) =>
-        hasOkBelow(ocr.lines, box),
-      ),
+      found(ocr, findName(ocr.lines, character.character_name, isTolerant(character.character_name, names))),
     )
     .map((character) => character.character_id);
-  return { isGsfAuth: true, foundIds };
+  return { isAuthPage: true, foundIds };
 };
 
 /** Base URL of the Tesseract files, next to the JS chunks of the app (`react/js/` → `react/tesseract/`). */
 const tesseractBase = (): string => new URL(/* @vite-ignore */ "../tesseract/", import.meta.url).href;
+
+/** Read the colors of an image from a canvas, null when the browser has no 2D canvas. */
+const pixelReader = (bitmap: ImageBitmap): PixelReader | undefined => {
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return undefined;
+  context.drawImage(bitmap, 0, 0);
+  const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+  return (x, y) => {
+    if (x < 0 || y < 0 || x >= bitmap.width || y >= bitmap.height) return null;
+    const i = (Math.floor(y) * bitmap.width + Math.floor(x)) * 4;
+    return [data[i], data[i + 1], data[i + 2]];
+  };
+};
 
 /** Read the text of an image with Tesseract.js, loaded on first use. */
 export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
@@ -179,7 +263,7 @@ export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
     );
     const height = lines.reduce((max, line) => Math.max(max, line.bbox.y1), 0);
     const bitmap = typeof createImageBitmap === "function" ? await createImageBitmap(image).catch(() => null) : null;
-    return { lines, height: bitmap?.height ?? height };
+    return { lines, height: bitmap?.height ?? height, pixel: bitmap ? pixelReader(bitmap) : undefined };
   } finally {
     await worker.terminate();
   }

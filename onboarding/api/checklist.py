@@ -100,7 +100,7 @@ class ApiEndpoints:
             if not error and payload.step in ChecklistStep.mentor_steps():
                 error = _("This step is ticked by a mentor")
             elif not error and payload.done:
-                # Goonfleet: only the screenshot scan ticks, the member can undo it
+                # SIGMA CharLink and Goonfleet: only the screenshot scan ticks, the member can undo it
                 error = _("This step is ticked by the screenshot scan")
             if error:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
@@ -136,7 +136,7 @@ class ApiEndpoints:
         def tick_characters(
             request: WSGIRequest, payload: schema.ChecklistTickCharactersRequest
         ):
-            # Used by the screenshot scan of the Goonfleet auth in the frontend
+            # Used by the screenshot scans of the SIGMA and the Goonfleet auth in the frontend
             if payload.step not in ChecklistStep.scan_steps():
                 return HTTPStatus.BAD_REQUEST, {
                     "error": _("This step can not be ticked with a screenshot")

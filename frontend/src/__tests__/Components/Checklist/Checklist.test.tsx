@@ -70,7 +70,7 @@ const checklist: ChecklistSchema = {
           step: "sigma_charlink",
           label: "Sigma CharLink",
           automatic: false,
-          mentor_only: true,
+          mentor_only: false,
           done: false,
           confirmed: false,
           characters: [
@@ -145,7 +145,8 @@ describe("Checklist", () => {
     const links = screen.getAllByRole("link", { name: "Open" });
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/charlink/", "/services/"]);
     expect(screen.getByText("Missing: Wallet, Assets")).toBeInTheDocument();
-    expect(within(screen.getByTestId("item-sigma_charlink")).getByText("A mentor ticks this step with you.")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-sigma_charlink")).getByTestId("screenshot-scan")).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-goonfleet")).getByTestId("screenshot-scan")).toBeInTheDocument();
     expect(screen.getByText(/Confirmed by Mentor Bob/)).toBeInTheDocument();
     expect(within(screen.getByTestId("character-goonfleet-1001")).getByText("Not registered")).toHaveClass("text-danger");
   });
@@ -157,14 +158,14 @@ describe("Checklist", () => {
     expect(within(item).queryByRole("button")).toBeNull();
   });
 
-  it("own mode: no buttons for mentor steps, only Undo for scanned characters", async () => {
+  it("own mode: no buttons for mentor steps, scan and Undo for character steps", async () => {
     vi.mocked(api.tickStep).mockResolvedValue(checklist);
     const user = userEvent.setup();
     const { invalidate } = setup("own");
 
     expect(
       within(screen.getByTestId("item-sigma_charlink")).queryAllByRole("button").map((button) => button.textContent),
-    ).toEqual(["Show example"]);
+    ).toEqual(["Show example", "Scan screenshot"]);
     expect(within(screen.getByTestId("item-sigma_discord")).queryByRole("button")).toBeNull();
     expect(within(screen.getByTestId("character-goonfleet-1001")).queryByRole("button")).toBeNull();
 
@@ -199,12 +200,12 @@ describe("Checklist", () => {
     expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
   });
 
-  it("mentor mode: Done and Undo for Sigma, Confirm for Goonfleet call confirmStep", async () => {
+  it("mentor mode: Undo for SIGMA Discord, Confirm for scanned characters call confirmStep", async () => {
     vi.mocked(api.confirmStep).mockResolvedValue(checklist);
     const user = userEvent.setup();
     setup("mentor");
 
-    await user.click(within(screen.getByTestId("character-sigma_charlink-1001")).getByRole("button", { name: /Done/ }));
+    await user.click(within(screen.getByTestId("character-sigma_charlink-1001")).getByRole("button", { name: /Confirm/ }));
     expect(api.confirmStep).toHaveBeenCalledWith(7, "sigma_charlink", true, 1001);
 
     await user.click(within(screen.getByTestId("item-sigma_discord")).getByRole("button", { name: "Undo" }));

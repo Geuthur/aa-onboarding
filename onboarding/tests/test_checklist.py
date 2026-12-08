@@ -117,31 +117,42 @@ class TestBuildSections(AuthTestCase):
 
     def test_mentor_steps_are_done_with_the_tick_of_the_mentor(self, *_):
         user = UserMainFactory()
-        main = user.profile.main_character
         # An old tick of the member without confirmation does not count
         ChecklistTickFactory(user=user, step=ChecklistStep.SIGMA_DISCORD)
-        ChecklistTickFactory(
-            user=user,
-            step=ChecklistStep.SIGMA_CHARLINK,
-            character=main,
-            confirmed_by=self.superuser,
-            confirmed_at=timezone.now(),
-        )
 
         items = _items(checklist.build_sections(user))
 
         self.assertFalse(items["sigma_discord"].done)
         self.assertTrue(items["sigma_discord"].mentor_only)
-        charlink = items["sigma_charlink"]
-        self.assertTrue(charlink.mentor_only)
+
+    def test_sigma_charlink_is_ticked_by_the_scan_and_confirmed_by_a_mentor(self, *_):
+        user = UserMainFactory()
+        main = user.profile.main_character
+        alt = EveCharacterFactory()
+        add_character_to_user(user, alt)
+        ChecklistTickFactory(
+            user=user, step=ChecklistStep.SIGMA_CHARLINK, character=main
+        )
+        ChecklistTickFactory(
+            user=user,
+            step=ChecklistStep.SIGMA_CHARLINK,
+            character=alt,
+            confirmed_by=self.superuser,
+            confirmed_at=timezone.now(),
+        )
+
+        charlink = _items(checklist.build_sections(user))["sigma_charlink"]
+
+        self.assertFalse(charlink.mentor_only)
         self.assertEqual(
-            [
-                (char.character_id, char.done, char.confirmed)
+            {
+                char.character_id: (char.done, char.confirmed)
                 for char in charlink.characters
-            ],
-            [(main.character_id, True, True)],
+            },
+            {main.character_id: (True, False), alt.character_id: (True, True)},
         )
         self.assertTrue(charlink.done)
+        self.assertFalse(charlink.confirmed)
 
     def test_goonfleet_should_list_every_character(self, *_):
         ChecklistTickFactory(
@@ -151,6 +162,7 @@ class TestBuildSections(AuthTestCase):
         item = _items(checklist.build_sections(self.member_user))["goonfleet"]
 
         self.assertFalse(item.done)
+        self.assertEqual(item.link, checklist.GOONFLEET_LINK)
         by_id = {char.character_id: char for char in item.characters}
         self.assertTrue(by_id[self.main.character_id].done)
         self.assertFalse(by_id[self.alt.character_id].done)

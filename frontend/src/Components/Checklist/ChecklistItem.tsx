@@ -9,12 +9,10 @@ import { useTranslation } from "react-i18next";
 
 // AA Onboarding
 import type { ChecklistCharacterSchema, ChecklistItemSchema } from "@/Api/schema";
+import { SCAN_KINDS } from "@/Components/Checklist/screenshotScan";
 import { ScreenshotScan } from "@/Components/Checklist/ScreenshotScan";
 import { StepExample, StepExampleButton } from "@/Components/Checklist/StepExample";
 import { hasStepExample } from "@/Components/Checklist/stepExamples";
-
-/** Step whose characters can be ticked from a screenshot of the GSF Auth. */
-const SCREENSHOT_STEP = "goonfleet";
 
 export type ChecklistMode = "own" | "mentor";
 
@@ -203,7 +201,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
           {mode === "own" && item.mentor_only && !item.done && (
             <small className="text-body-secondary d-block">{t("A mentor ticks this step with you.")}</small>
           )}
-          {mode === "own" && item.step === SCREENSHOT_STEP && hasCharacters && !item.done && (
+          {mode === "own" && item.step in SCAN_KINDS && hasCharacters && !item.done && (
             <ScreenshotScan item={item} />
           )}
         </div>

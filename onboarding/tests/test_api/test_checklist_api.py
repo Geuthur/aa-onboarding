@@ -172,10 +172,6 @@ class TestOwnChecklist(AuthTestCase):
         add_character_to_user(UserMainFactory(), foreign)
         cases = [
             {"step": ChecklistStep.SIGMA_DISCORD, "character_ids": [main.character_id]},
-            {
-                "step": ChecklistStep.SIGMA_CHARLINK,
-                "character_ids": [main.character_id],
-            },
             {"step": ChecklistStep.GOONFLEET, "character_ids": []},
             {
                 "step": ChecklistStep.GOONFLEET,
@@ -267,12 +263,8 @@ class TestMentorEndpoints(AuthTestCase):
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
 
     def test_mentor_should_tick_and_untick_sigma_steps(self, *_):
-        main = self.newbie.user.profile.main_character
         url = api_url(f"members/{self.newbie.user_id}/confirm/")
-        for payload in (
-            {"step": ChecklistStep.SIGMA_DISCORD},
-            {"step": ChecklistStep.SIGMA_CHARLINK, "character_id": main.character_id},
-        ):
+        for payload in ({"step": ChecklistStep.SIGMA_DISCORD},):
             with self.subTest(payload=payload):
                 # Test Action
                 response = self.client.post(

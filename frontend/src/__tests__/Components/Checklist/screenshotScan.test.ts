@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 
 // AA Onboarding
 import {
+  borderColor,
+  colorOf,
   editDistance,
   hasGsfHeader,
   matchScreenshot,
   normalize,
   type OcrLine,
   type OcrResult,
+  type PixelReader,
 } from "@/Components/Checklist/screenshotScan";
 
 /** One OCR line: words with their left edge, all on the same row. */
@@ -65,7 +68,7 @@ describe("matchScreenshot", () => {
       characters,
     );
 
-    expect(result).toEqual({ isGsfAuth: true, foundIds: [1, 2, 3] });
+    expect(result).toEqual({ isAuthPage: true, foundIds: [1, 2, 3] });
   });
 
   it("should not count a name without OK below", () => {
@@ -108,6 +111,81 @@ describe("matchScreenshot", () => {
       characters,
     );
 
-    expect(result).toEqual({ isGsfAuth: false, foundIds: [] });
+    expect(result).toEqual({ isAuthPage: false, foundIds: [] });
+  });
+});
+
+const GREEN: [number, number, number] = [0, 188, 140];
+const RED: [number, number, number] = [231, 76, 60];
+const WHITE: [number, number, number] = [255, 255, 255];
+
+/** A white image with colored vertical borders: [left x, right x, top y, bottom y, color]. */
+const image =
+  (borders: [number, number, number, number, [number, number, number]][]): PixelReader =>
+  (x, y) => {
+    if (x < 0 || y < 0) return null;
+    const border = borders.find(([x0, x1, y0, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    return border ? border[4] : WHITE;
+  };
+
+describe("colorOf", () => {
+  it("should tell green, red and neither apart", () => {
+    expect(colorOf(GREEN)).toBe("green");
+    expect(colorOf([24, 188, 156])).toBe("green");
+    expect(colorOf(RED)).toBe("red");
+    expect(colorOf(WHITE)).toBeNull();
+    expect(colorOf([90, 90, 90])).toBeNull();
+  });
+});
+
+describe("borderColor", () => {
+  const name = { x0: 120, y0: 100, x1: 220, y1: 116 };
+
+  it("should read the border left of the name", () => {
+    expect(borderColor(image([[106, 109, 92, 124, GREEN]]), name)).toBe("green");
+    expect(borderColor(image([[106, 109, 92, 124, RED]]), name)).toBe("red");
+  });
+
+  it("should ignore colors too far away or not over the whole name height", () => {
+    expect(borderColor(image([[40, 43, 92, 124, GREEN]]), name)).toBeNull();
+    expect(borderColor(image([[106, 109, 106, 110, GREEN]]), name)).toBeNull();
+    expect(borderColor(image([]), name)).toBeNull();
+  });
+});
+
+describe("matchScreenshot sigma", () => {
+  const sigmaHeader = line(20, [["sigma", 16], ["grindset", 90], ["2.0", 180]]);
+  const badges = line(300, [["Alpha", 120], ["Pilot", 175], ["Charlie", 420], ["Miner", 475], ["Delta", 720], ["Hauler", 775]]);
+  // Border 14 px left of each name: Alpha Pilot green, Charlie Miner red, Delta Hauler green
+  const pixel = image([
+    [104, 107, 292, 324, GREEN],
+    [404, 407, 292, 324, RED],
+    [704, 707, 292, 324, GREEN],
+  ]);
+
+  it("should find characters with a green border", () => {
+    const result = matchScreenshot({ lines: [sigmaHeader, badges], height: 1200, pixel }, characters, "sigma");
+
+    expect(result).toEqual({ isAuthPage: true, foundIds: [1, 5] });
+  });
+
+  it("should not count a character that also has a red border", () => {
+    const again = line(600, [["Alpha", 420], ["Pilot", 475]]);
+    const both = image([
+      [104, 107, 292, 324, GREEN],
+      [404, 407, 592, 624, RED],
+    ]);
+
+    const result = matchScreenshot({ lines: [sigmaHeader, badges, again], height: 1200, pixel: both }, characters, "sigma");
+
+    expect(result.foundIds).not.toContain(1);
+  });
+
+  it("should reject other pages and screenshots without colors", () => {
+    expect(matchScreenshot({ lines: [header, badges], height: 1200, pixel }, characters, "sigma")).toEqual({
+      isAuthPage: false,
+      foundIds: [],
+    });
+    expect(matchScreenshot({ lines: [sigmaHeader, badges], height: 1200 }, characters, "sigma").foundIds).toEqual([]);
   });
 });
