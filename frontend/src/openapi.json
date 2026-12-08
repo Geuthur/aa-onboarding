@@ -6,10 +6,10 @@
     "description": ""
   },
   "paths": {
-    "/onboarding/api/characters/": {
+    "/onboarding/api/checklist/": {
       "get": {
-        "operationId": "onboarding_api_character_list_characters",
-        "summary": "List the characters visible to the user",
+        "operationId": "onboarding_api_checklist_get_checklist",
+        "summary": "Get the checklist of the user",
         "parameters": [],
         "responses": {
           "200": {
@@ -17,8 +17,113 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/ChecklistSchema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checklist"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/onboarding/api/checklist/tick/": {
+      "post": {
+        "operationId": "onboarding_api_checklist_tick_step",
+        "summary": "Tick or untick a manual step of the own checklist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checklist"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistTickRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/onboarding/api/members/": {
+      "get": {
+        "operationId": "onboarding_api_checklist_list_members",
+        "summary": "List the members with their open steps (mentors only)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "newbies_only",
+            "schema": {
+              "default": true,
+              "title": "Newbies Only",
+              "type": "boolean"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CharacterSchema"
+                    "$ref": "#/components/schemas/MemberSchema"
                   },
                   "title": "Response",
                   "type": "array"
@@ -38,7 +143,7 @@
           }
         },
         "tags": [
-          "Characters"
+          "Checklist"
         ],
         "security": [
           {
@@ -47,16 +152,16 @@
         ]
       }
     },
-    "/onboarding/api/characters/{character_id}/": {
+    "/onboarding/api/members/{user_id}/checklist/": {
       "get": {
-        "operationId": "onboarding_api_character_get_character",
-        "summary": "Get a character with the status of its sections",
+        "operationId": "onboarding_api_checklist_get_member_checklist",
+        "summary": "Get the checklist of a member (mentors only)",
         "parameters": [
           {
             "in": "path",
-            "name": "character_id",
+            "name": "user_id",
             "schema": {
-              "title": "Character Id",
+              "title": "User Id",
               "type": "integer"
             },
             "required": true
@@ -68,7 +173,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CharacterDetailSchema"
+                  "$ref": "#/components/schemas/ChecklistSchema"
                 }
               }
             }
@@ -95,7 +200,7 @@
           }
         },
         "tags": [
-          "Characters"
+          "Checklist"
         ],
         "security": [
           {
@@ -104,16 +209,16 @@
         ]
       }
     },
-    "/onboarding/api/characters/{character_id}/update/": {
+    "/onboarding/api/members/{user_id}/confirm/": {
       "post": {
-        "operationId": "onboarding_api_character_update_character",
-        "summary": "Queue an update of a character",
+        "operationId": "onboarding_api_checklist_confirm_step",
+        "summary": "Confirm a manual step of a member (mentors only)",
         "parameters": [
           {
             "in": "path",
-            "name": "character_id",
+            "name": "user_id",
             "schema": {
-              "title": "Character Id",
+              "title": "User Id",
               "type": "integer"
             },
             "required": true
@@ -125,7 +230,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ActionResponse"
+                  "$ref": "#/components/schemas/ChecklistSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
                 }
               }
             }
@@ -152,24 +267,17 @@
           }
         },
         "tags": [
-          "Characters"
+          "Checklist"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "$ref": "#/components/schemas/ForceRefreshRequest"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "$ref": "#/components/schemas/ChecklistConfirmRequest"
               }
             }
           },
-          "required": false
+          "required": true
         },
         "security": [
           {
@@ -251,99 +359,13 @@
           }
         ]
       }
-    },
-    "/onboarding/api/settings/": {
-      "get": {
-        "operationId": "onboarding_api_general_get_user_settings",
-        "summary": "Get current user's settings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserSettingsSchema"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorSchema"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "General"
-        ],
-        "security": [
-          {
-            "SessionAuth": []
-          }
-        ]
-      },
-      "put": {
-        "operationId": "onboarding_api_general_update_user_settings",
-        "summary": "Update current user's settings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserSettingsSchema"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorSchema"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "General"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserSettingsUpdateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "SessionAuth": []
-          }
-        ]
-      }
     }
   },
   "components": {
     "schemas": {
-      "CharacterSchema": {
-        "description": "A character owner as shown in the character list.",
+      "ChecklistCharacterSchema": {
+        "description": "One character of a checklist item, e.g. for CharLink or Goonfleet.",
         "properties": {
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
           "character_id": {
             "title": "Character Id",
             "type": "integer"
@@ -352,42 +374,79 @@
             "title": "Character Name",
             "type": "string"
           },
-          "corporation_id": {
-            "title": "Corporation Id",
-            "type": "integer"
-          },
-          "corporation_name": {
-            "title": "Corporation Name",
-            "type": "string"
-          },
           "portrait_url": {
             "title": "Portrait Url",
             "type": "string"
           },
-          "active": {
-            "title": "Active",
+          "done": {
+            "title": "Done",
             "type": "boolean"
           },
-          "wallet_balance": {
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          }
+        },
+        "required": [
+          "character_id",
+          "character_name",
+          "portrait_url",
+          "done"
+        ],
+        "title": "ChecklistCharacterSchema",
+        "type": "object"
+      },
+      "ChecklistItemSchema": {
+        "description": "One step of the checklist.\n\nParameters:\n    step (str): The step, see `ChecklistStep`.\n    label (str): The text of the step.\n    automatic (bool): The auth checks the step itself; the member can not tick it.\n    done (bool): The step is done (for character steps: for every character).\n    detail (str | None): Why an automatic step is not done yet.\n    link (str | None): Where the member does the step.\n    done_at (datetime | None): When the member ticked a manual step.\n    confirmed (bool): A mentor confirmed a manual step.\n    confirmed_by (str | None): Name of the mentor.\n    confirmed_at (datetime | None): When the mentor confirmed it.\n    characters (list[ChecklistCharacterSchema] | None): The characters of the step.",
+        "properties": {
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "automatic": {
+            "title": "Automatic",
+            "type": "boolean"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "detail": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Wallet Balance"
+            "title": "Detail"
           },
-          "update_status": {
-            "title": "Update Status",
-            "type": "string"
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
           },
-          "update_status_label": {
-            "title": "Update Status Label",
-            "type": "string"
-          },
-          "last_update": {
+          "done_at": {
             "anyOf": [
               {
                 "format": "date-time",
@@ -397,21 +456,161 @@
                 "type": "null"
               }
             ],
-            "title": "Last Update"
+            "title": "Done At"
+          },
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "characters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChecklistCharacterSchema"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Characters"
           }
         },
         "required": [
-          "id",
-          "character_id",
-          "character_name",
-          "corporation_id",
-          "corporation_name",
-          "portrait_url",
-          "active",
-          "update_status",
-          "update_status_label"
+          "step",
+          "label",
+          "automatic",
+          "done"
         ],
-        "title": "CharacterSchema",
+        "title": "ChecklistItemSchema",
+        "type": "object"
+      },
+      "ChecklistSchema": {
+        "description": "The checklist of one member.",
+        "properties": {
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          },
+          "character_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character Id"
+          },
+          "character_name": {
+            "title": "Character Name",
+            "type": "string"
+          },
+          "portrait_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait Url"
+          },
+          "is_newbie": {
+            "title": "Is Newbie",
+            "type": "boolean"
+          },
+          "joined_corporation_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined Corporation At"
+          },
+          "open_count": {
+            "title": "Open Count",
+            "type": "integer"
+          },
+          "unconfirmed_count": {
+            "title": "Unconfirmed Count",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistSectionSchema"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_id",
+          "character_name",
+          "is_newbie",
+          "open_count",
+          "unconfirmed_count",
+          "sections"
+        ],
+        "title": "ChecklistSchema",
+        "type": "object"
+      },
+      "ChecklistSectionSchema": {
+        "description": "A group of steps, one per auth.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItemSchema"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "items"
+        ],
+        "title": "ChecklistSectionSchema",
         "type": "object"
       },
       "ErrorSchema": {
@@ -428,57 +627,81 @@
         "title": "ErrorSchema",
         "type": "object"
       },
-      "CharacterDetailSchema": {
-        "description": "A character owner with the status of every section.",
+      "ChecklistTickRequest": {
+        "description": "Request body to tick or untick a manual step of the own checklist.",
         "properties": {
-          "id": {
-            "title": "Id",
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "character_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character Id"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step",
+          "done"
+        ],
+        "title": "ChecklistTickRequest",
+        "type": "object"
+      },
+      "MemberSchema": {
+        "description": "A member in the overview of the mentors.",
+        "properties": {
+          "user_id": {
+            "title": "User Id",
             "type": "integer"
           },
           "character_id": {
-            "title": "Character Id",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character Id"
           },
           "character_name": {
             "title": "Character Name",
             "type": "string"
           },
-          "corporation_id": {
-            "title": "Corporation Id",
-            "type": "integer"
+          "portrait_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portrait Url"
           },
           "corporation_name": {
-            "title": "Corporation Name",
-            "type": "string"
-          },
-          "portrait_url": {
-            "title": "Portrait Url",
-            "type": "string"
-          },
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "wallet_balance": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Wallet Balance"
+            "title": "Corporation Name"
           },
-          "update_status": {
-            "title": "Update Status",
-            "type": "string"
-          },
-          "update_status_label": {
-            "title": "Update Status Label",
-            "type": "string"
-          },
-          "last_update": {
+          "joined_corporation_at": {
             "anyOf": [
               {
                 "format": "date-time",
@@ -488,124 +711,59 @@
                 "type": "null"
               }
             ],
-            "title": "Last Update"
+            "title": "Joined Corporation At"
           },
-          "sections": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/CharacterUpdateStatusSchema"
-            },
-            "title": "Sections",
-            "type": "array"
+          "is_newbie": {
+            "title": "Is Newbie",
+            "type": "boolean"
+          },
+          "open_count": {
+            "title": "Open Count",
+            "type": "integer"
+          },
+          "unconfirmed_count": {
+            "title": "Unconfirmed Count",
+            "type": "integer"
           }
         },
         "required": [
-          "id",
-          "character_id",
+          "user_id",
           "character_name",
-          "corporation_id",
-          "corporation_name",
-          "portrait_url",
-          "active",
-          "update_status",
-          "update_status_label"
+          "is_newbie",
+          "open_count",
+          "unconfirmed_count"
         ],
-        "title": "CharacterDetailSchema",
+        "title": "MemberSchema",
         "type": "object"
       },
-      "CharacterUpdateStatusSchema": {
-        "description": "Update status of one section of a character.",
+      "ChecklistConfirmRequest": {
+        "description": "Request body of a mentor to confirm a manual step of a member.",
         "properties": {
-          "section": {
-            "title": "Section",
+          "step": {
+            "title": "Step",
             "type": "string"
           },
-          "section_label": {
-            "title": "Section Label",
-            "type": "string"
-          },
-          "is_success": {
+          "character_id": {
             "anyOf": [
               {
-                "type": "boolean"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Is Success"
+            "title": "Character Id"
           },
-          "has_token_error": {
-            "default": false,
-            "title": "Has Token Error",
+          "confirmed": {
+            "title": "Confirmed",
             "type": "boolean"
-          },
-          "error_message": {
-            "default": "",
-            "title": "Error Message",
-            "type": "string"
-          },
-          "last_run_finished_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Run Finished At"
-          },
-          "last_update_finished_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Update Finished At"
           }
         },
         "required": [
-          "section",
-          "section_label"
+          "step",
+          "confirmed"
         ],
-        "title": "CharacterUpdateStatusSchema",
-        "type": "object"
-      },
-      "ActionResponse": {
-        "description": "Response of an action endpoint, e.g. after queueing a task.",
-        "properties": {
-          "success": {
-            "title": "Success",
-            "type": "boolean"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          }
-        },
-        "required": [
-          "success",
-          "message"
-        ],
-        "title": "ActionResponse",
-        "type": "object"
-      },
-      "ForceRefreshRequest": {
-        "description": "Request body of update endpoints.",
-        "properties": {
-          "force_refresh": {
-            "default": false,
-            "title": "Force Refresh",
-            "type": "boolean"
-          }
-        },
-        "title": "ForceRefreshRequest",
+        "title": "ChecklistConfirmRequest",
         "type": "object"
       },
       "MenuLink": {
@@ -823,32 +981,6 @@
           "corporation_name"
         ],
         "title": "UserData",
-        "type": "object"
-      },
-      "UserSettingsSchema": {
-        "properties": {
-          "disable_notifications": {
-            "title": "Disable Notifications",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "disable_notifications"
-        ],
-        "title": "UserSettingsSchema",
-        "type": "object"
-      },
-      "UserSettingsUpdateRequest": {
-        "properties": {
-          "disable_notifications": {
-            "title": "Disable Notifications",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "disable_notifications"
-        ],
-        "title": "UserSettingsUpdateRequest",
         "type": "object"
       }
     },

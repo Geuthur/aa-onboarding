@@ -31,6 +31,7 @@ Section Order:
 ### Added
 
 - App scaffold from the aa-example template
+- Onboarding checklist: CharLink, Discord and Mumble checked automatically, Sigma Auth and Goonfleet ticked by the member and confirmed by mentors
 
 <!-- Links -->
 

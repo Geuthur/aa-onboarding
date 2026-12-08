@@ -91,9 +91,12 @@ class TestApiAuth(AuthTestCase):
                     self.assertEqual(response.json(), {"error": "Permission Denied"})
 
     def test_every_endpoint_should_pass_with_basic_access(self):
-        # Test Data: a superuser passes `has_perm` without the permission
+        # Test Data: a superuser passes `has_perm` without the permission,
+        # the member endpoints need `manage_access` on top of `basic_access`
         users = {
-            "basic_access": self.user,
+            "basic_access and manage_access": UserMainFactory(
+                permissions__=[BASIC_ACCESS, f"{__app_name__}.manage_access"]
+            ),
             "superuser": UserMainFactory(permissions__=[], is_superuser=True),
         }
 

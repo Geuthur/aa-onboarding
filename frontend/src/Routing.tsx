@@ -9,9 +9,9 @@ import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 
 // AA Onboarding
 import { AppName, ProjectName } from "@/constants";
-import CharacterPage from "@/Pages/CharacterPage";
-import MainPage from "@/Pages/MainPage";
-import SettingsPage from "@/Pages/SettingsPage";
+import ChecklistPage from "@/Pages/ChecklistPage";
+import MemberChecklistPage from "@/Pages/MemberChecklistPage";
+import MembersPage from "@/Pages/MembersPage";
 import StyleGuide from "@/Pages/StyleGuide";
 
 const queryClient = createQueryClient();
@@ -25,10 +25,10 @@ function Routing() {
           <NuqsAdapter>
             <Routes>
               <Route path={`/${ProjectName}/`} element={<AuthBase fluidOnSmallScreens />}>
-                <Route index element={<MainPage />} />
-                <Route path="characters/" element={<CharacterPage />} />
+                <Route index element={<ChecklistPage />} />
+                <Route path="members/" element={<MembersPage />} />
+                <Route path="members/:userId/" element={<MemberChecklistPage />} />
                 <Route path="styleguide/" element={<StyleGuide />} />
-                <Route path="settings/" element={<SettingsPage />} />
                 <Route path="*" element={<ErrorPage />} />
               </Route>
               <Route path="*" element={<Navigate to={`/${ProjectName}/`} replace />} />

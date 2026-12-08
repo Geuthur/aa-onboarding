@@ -8,6 +8,9 @@ from django.conf import settings
 # Set Naming on Auth Hook
 ONBOARDING_APP_NAME = getattr(settings, "ONBOARDING_APP_NAME", "Onboarding")
 
+# Days after joining the corporation in which a member counts as new
+ONBOARDING_NEWBIE_DAYS = getattr(settings, "ONBOARDING_NEWBIE_DAYS", 60)
+
 # Task Settings
 # Global timeout for tasks in seconds to reduce task accumulation during outages.
 ONBOARDING_TASKS_TIME_LIMIT = getattr(
@@ -28,6 +31,6 @@ ONBOARDING_STALE_TYPES = getattr(
     settings,
     "ONBOARDING_STALE_TYPES",
     {
-        "wallet": 60,
+        "corporation_history": 1440,
     },
 )

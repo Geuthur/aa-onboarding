@@ -20,7 +20,6 @@ model) and snapshot it by EVE ID.
 import json
 import os
 import sys
-from decimal import Decimal
 
 # The repository root holds the testauth settings package
 sys.path.insert(0, os.getcwd())
@@ -31,7 +30,7 @@ import django  # noqa: E402
 django.setup()
 
 # AA Onboarding App
-from onboarding.models import CharacterOwner, CharacterUpdateStatus  # noqa: E402
+from onboarding.models import ChecklistTick  # noqa: E402
 
 CHARACTERS = [
     # (character_id, character_name)
@@ -42,51 +41,49 @@ CHARACTERS = [
 
 def snapshot() -> dict:
     """Return the app data in the database, keyed by EVE IDs."""
-    owners = []
-    for owner in CharacterOwner.objects.select_related("character").order_by(
+    ticks = []
+    for tick in ChecklistTick.objects.select_related("character", "user").order_by(
         "character__character_id"
     ):
-        owners.append(
+        ticks.append(
             {
-                "character_id": owner.character.character_id,
-                "character_name": owner.character.character_name,
-                "active": owner.active,
-                "wallet_balance": str(owner.wallet_balance),
-                "update_status": sorted(
-                    CharacterUpdateStatus.objects.filter(owner=owner).values_list(
-                        "section", "is_success"
-                    )
-                ),
+                "character_id": tick.character.character_id,
+                "character_name": tick.character.character_name,
+                "username": tick.user.username,
+                "step": tick.step,
+                "confirmed": tick.confirmed_at is not None,
             }
         )
     # JSON round trip, so tuples and lists compare equal
-    return json.loads(json.dumps({"owners": owners}))
+    return json.loads(json.dumps({"ticks": ticks}))
 
 
 def seed(path: str) -> None:
     """Create test data under Alliance Auth 5 and write the snapshot."""
-    # Alliance Auth (External Libs)
-    from evesde_factory.allianceauth import EveCharacterFactory
+    # Standard Library
+    from datetime import datetime, timezone
 
+    # Alliance Auth (External Libs)
+    from evesde_factory.allianceauth import EveCharacterFactory, UserFactory
+
+    user = UserFactory(username="migration_user")
     for index, (character_id, character_name) in enumerate(CHARACTERS):
         character = EveCharacterFactory(
             character_id=character_id, character_name=character_name
         )
-        owner = CharacterOwner.objects.create(
+        ChecklistTick.objects.create(
+            user=user,
+            step="goonfleet",
             character=character,
-            active=not index,
-            wallet_balance=Decimal("1000000.50") + index,
-        )
-        CharacterUpdateStatus.objects.create(
-            owner=owner, section="wallet", is_success=True, error_message=""
+            confirmed_at=None if index else datetime(2026, 1, 1, tzinfo=timezone.utc),
         )
 
     data = snapshot()
-    if len(data["owners"]) != len(CHARACTERS):
-        sys.exit(f"Seed failed: expected {len(CHARACTERS)} owners, got {data}")
+    if len(data["ticks"]) != len(CHARACTERS):
+        sys.exit(f"Seed failed: expected {len(CHARACTERS)} ticks, got {data}")
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
-    print(f"Seeded {len(CHARACTERS)} characters, snapshot written to {path}")
+    print(f"Seeded {len(CHARACTERS)} ticks, snapshot written to {path}")
 
 
 def verify(path: str) -> None:
@@ -101,13 +98,13 @@ def verify(path: str) -> None:
 
     # Alliance Auth 6 uses the EVE character ID as primary key of EveCharacter
     for character_id, _ in CHARACTERS:
-        owner = CharacterOwner.objects.get(character__character_id=character_id)
-        if owner.character.pk != character_id:
+        tick = ChecklistTick.objects.get(character__character_id=character_id)
+        if tick.character.pk != character_id:
             sys.exit(
-                f"EveCharacter {character_id} has pk {owner.character.pk}, "
+                f"EveCharacter {character_id} has pk {tick.character.pk}, "
                 "expected the EVE character ID"
             )
-    print(f"Verified {len(actual['owners'])} characters, all data preserved")
+    print(f"Verified {len(actual['ticks'])} ticks, all data preserved")
 
 
 if __name__ == "__main__":

@@ -8,11 +8,10 @@ from ninja import NinjaAPI
 from django.utils.translation import gettext as _
 
 # AA Onboarding
-from onboarding import __title__
 from onboarding.api import schema
+from onboarding.api.helpers.checklist import build_checklist
 from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.managers.general import GeneralManager
-from onboarding.models.general import UserSettings
 
 
 class ApiEndpoints:
@@ -28,11 +27,19 @@ class ApiEndpoints:
             tags=self.tags,
             summary="Get Onboarding navigation menu",
         )
-        def get_menu(request):  # pylint: disable=unused-argument
+        def get_menu(request):
+            checklist = build_checklist(request.user)
             left_menu: list[schema.MenuLink] = []
-            left_menu.append(schema.MenuLink(name=__title__, link="/"))
-            left_menu.append(schema.MenuLink(name=_("Characters"), link="/characters/"))
-            left_menu.append(schema.MenuLink(name=_("Settings"), link="/settings/"))
+            left_menu.append(
+                schema.MenuLink(
+                    name=_("Checklist"),
+                    link="/",
+                    badge=checklist.open_count or None,
+                    has_errors=checklist.open_count > 0,
+                )
+            )
+            if GeneralManager.has_management_access(request.user):
+                left_menu.append(schema.MenuLink(name=_("Members"), link="/members/"))
 
             right_menu: list[schema.MenuLink] = []
             return schema.MenuSchema(
@@ -74,7 +81,7 @@ class ApiEndpoints:
                 else None
             )
 
-            is_admin = GeneralManager.has_full_access(request.user)
+            is_admin = GeneralManager.has_management_access(request.user)
 
             return HTTPStatus.OK, schema.UserData(
                 user_id=request.user.id,
@@ -86,36 +93,4 @@ class ApiEndpoints:
                 alliance_name=alliance_name,
                 portrait=portrait_url,
                 is_admin=is_admin,
-            )
-
-        @api.get(
-            "settings/",
-            response={
-                HTTPStatus.OK: schema.UserSettingsSchema,
-                HTTPStatus.FORBIDDEN: schema.ErrorSchema,
-            },
-            tags=self.tags,
-            summary="Get current user's settings",
-        )
-        def get_user_settings(request):
-            settings = UserSettings.objects.get_or_create(user=request.user)[0]
-            return schema.UserSettingsSchema(
-                disable_notifications=settings.disable_notifications
-            )
-
-        @api.put(
-            "settings/",
-            response={
-                HTTPStatus.OK: schema.UserSettingsSchema,
-                HTTPStatus.FORBIDDEN: schema.ErrorSchema,
-            },
-            tags=self.tags,
-            summary="Update current user's settings",
-        )
-        def update_user_settings(request, payload: schema.UserSettingsUpdateRequest):
-            settings = UserSettings.objects.get_or_create(user=request.user)[0]
-            settings.disable_notifications = payload.disable_notifications
-            settings.save(update_fields=["disable_notifications"])
-            return schema.UserSettingsSchema(
-                disable_notifications=settings.disable_notifications
             )

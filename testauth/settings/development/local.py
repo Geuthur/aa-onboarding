@@ -59,6 +59,8 @@ if os.environ.get("USE_MYSQL", True) is True:
 
 # Add any additional apps to this list.
 INSTALLED_APPS += [
+    "allianceauth.services.modules.discord",
+    "allianceauth.services.modules.mumble",
     "eve_sde",
     PACKAGE,
 ]
@@ -118,6 +120,7 @@ DEFAULT_FROM_EMAIL = ""
 
 # Discord
 DISCORD_GUILD_ID = "1234567890123456789"
+MUMBLE_URL = "mumble.localhost"
 
 # Give each test run its own key prefix in Redis. Without it the tests share
 # cache entries with every other process using the same Redis (e.g. a running

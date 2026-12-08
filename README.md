@@ -32,21 +32,20 @@ ______________________________________________________________________
 
 ## Features<a name="features"></a>
 
-- **Modern React SPA Frontend**:
-  - React 19, TypeScript, and Vite build pipeline
-  - AllianceAuth CSS styling, shared design tokens, and responsive layouts
-  - Lucide icons (`lucide-react`) and status indicators (`LiveStatusIndicator`)
-  - TanStack Query (`@tanstack/react-query`) for cached state management & TanStack Table (`@tanstack/react-table`) for sortable, searchable data tables
-  - Full internationalization (`i18next` / `react-i18next`) with translations for 12 languages
-  - Type-safe API communication using `openapi-fetch` and auto-generated TypeScript schemas
-- **Django Ninja REST API**:
-  - Modular API endpoints (`/onboarding/api/`) with interactive OpenAPI documentation
-  - Central access check: `urls.py` wraps all API URLs in `basic_access_required` (`onboarding/api/auth.py`), so only users with `basic_access` reach an endpoint, the schema or the docs; endpoints only check higher permissions and object access
-  - Automated schema and TypeScript type generation via Makefile
-- **Onboarding Boilerplate**:
-  - Clean Alliance Auth app architecture (models, managers, tasks, forms, and views)
-  - Pre-configured unit tests for backend (`AuthTestCase`) and frontend (`Vitest` + Testing Library)
-  - User notifications (`onboarding/thirdparty/discord.py`): the Celery tasks `send_user_notification` (Alliance Auth notification plus a Discord direct message over `allianceauth-discordbot` or `discordproxy`, skipped for users with `UserSettings.disable_notifications`) and `send_webhook_notification` (Discord webhook over `dhooks-lite`); the Discord packages are optional and the file is the same in every app except for the package name
+A checklist that walks new members through their onboarding:
+
+- **This auth** (checked automatically):
+  - **CharLink**: every character is added to every app CharLink offers by default; characters with missing apps are marked
+  - **Discord**: a Discord account is linked
+  - **Mumble**: a Mumble account exists and has connected at least once
+  - A step is left out when its service (CharLink, Discord, Mumble) is not installed
+- **Sigma Auth** (ticked by the member): CharLink and Discord
+- **Goonfleet** (ticked by the member, once per character): every character is registered; characters that are not registered stay marked, also characters added later
+- **Mentors** (`manage_access`): see the checklists of all members, filter for new members and confirm the ticked steps after checking them together with the member. A ticked step without confirmation is shown as "Not confirmed"
+- **New members**: a member counts as new while the main character is in its current corporation for at most `ONBOARDING_NEWBIE_DAYS` days (default 60). The join date comes from the public corporation history (ESI, no token needed) and is updated once a day; until it is known, the member counts as new
+- **Menu badge**: the number of open steps of the user
+
+![Checklist](https://raw.githubusercontent.com/Geuthur/aa-onboarding/master/onboarding/docs/images/preview-1.png)
 
 ## Installation<a name="installation"></a>
 
@@ -70,7 +69,7 @@ Configure your Alliance Auth settings (`local.py`) as follows:
 INSTALLED_APPS = [
     # other apps
     "eve_sde",  # only if it not already existing
-    "onboarding",
+    "onboarding",  # works best together with charlink, Discord and Mumble
     # other apps?
 ]
 
@@ -84,9 +83,9 @@ To set up the Scheduled Tasks add following code to your `local.py`
 
 ```python
 if "onboarding" in INSTALLED_APPS:
-    CELERYBEAT_SCHEDULE["AA Onboarding :: Update Characters"] = {
-        "task": "onboarding.tasks.update_all_characters",
-        "schedule": crontab(minute="*/30"),
+    CELERYBEAT_SCHEDULE["AA Onboarding :: Update Members"] = {
+        "task": "onboarding.tasks.update_all_members",
+        "schedule": crontab(minute="0", hour="*/6"),
     }
 ```
 
@@ -132,11 +131,11 @@ python manage.py collectstatic --noinput
 
 With the Following IDs you can set up the permissions for the Onboarding
 
-| ID              | Description                      | Details                                                            |
-| :-------------- | :------------------------------- | :----------------------------------------------------------------- |
-| `basic_access`  | Can access the Onboarding module | All members with this permission can access the Onboarding module. |
-| `manage_access` | Can Manage Onboarding module     | Can manage application settings and data.                          |
-| `full_access`   | Full access to Onboarding module | Administrative access with full management permissions.            |
+| ID              | Description                      | Details                                                             |
+| :-------------- | :------------------------------- | :------------------------------------------------------------------ |
+| `basic_access`  | Can access the Onboarding module | Every member with this permission gets a checklist.                 |
+| `manage_access` | Can confirm the steps of members | Mentors: see the checklists of all members and confirm their steps. |
+| `full_access`   | Full access to Onboarding module | Administrative access with full management permissions.             |
 
 ### Step 6 - (Optional) Setting up Compatibilies<a name="step-6---optional-setting-up-compatibilies"></a>
 
@@ -144,7 +143,8 @@ The Following Settings can be setting up in the `local.py`
 
 - ONBOARDING_APP_NAME: `"YOURNAME"` - Set the name of the APP
 - ONBOARDING_TASKS_TIME_LIMIT: `1200` - Defines the time (in seconds) a task will timeout
-- ONBOARDING_STALE_TYPES: `{"wallet": 60}` - Minutes after which a section is fetched from ESI again
+- ONBOARDING_NEWBIE_DAYS: `60` - Days after joining the corporation in which a member counts as new
+- ONBOARDING_STALE_TYPES: `{"corporation_history": 1440}` - Minutes after which a section is fetched from ESI again
 
 If you set up ONBOARDING_LOGGER_USE to `True` you need to add the following code below:
 
@@ -159,7 +159,6 @@ The user interface of AA Onboarding is built as a modern React Single-Page Appli
 - **Bundler & Tooling**: Vite 8 (`@vitejs/plugin-react-swc`)
 - **Styles**: `frontend/src/Styles/index.css` imports `aa-geuthur-react/styles.css`, which ships the design tokens (`--aa-*`, `--font-*`), the status indicator (`aa-status-*`) and the shared keyframes; the app only adds tokens the package does not have, overrides of package values (after the `@import`) and its own classes
 - **Entry point**: `frontend/src/Main.tsx` calls `initI18n(ProjectName, "<AppName>-root")` from the package (language from the `lang` attribute of the root element, English fallback) and renders the app; it holds no i18next configuration of its own
-- **User settings**: the settings page uses the hook `useUserSettings` of the package (`GET`/`PUT settings/`, optimistic update with rollback); the app only defines the fields and the page
 - **UI Components & Icons**: React-Bootstrap, Lucide Icons (`lucide-react`)
 - **Data & Tables**: TanStack React Query (`@tanstack/react-query`), TanStack Table (`@tanstack/react-table`)
 - **API Client**: `openapi-fetch` with types generated via `openapi-typescript`

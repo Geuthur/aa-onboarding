@@ -22,16 +22,13 @@ from esi.rate_limiting import ESIRateLimitBucket
 
 # AA Onboarding
 from onboarding.errors import DownTimeError
-from onboarding.models.character import CharacterUpdateStatus
 from onboarding.models.helpers.update_manager import (
-    CharacterUpdateSection,
+    MemberUpdateSection,
     UpdateSectionResult,
 )
+from onboarding.models.member import MemberUpdateStatus
 from onboarding.tests import AuthTestCase
-from onboarding.tests.testdata.character import (
-    CharacterOwnerFactory,
-    CharacterUpdateStatusFactory,
-)
+from onboarding.tests.testdata.member import MemberFactory, MemberUpdateStatusFactory
 
 
 class TestUpdateManager(AuthTestCase):
@@ -40,14 +37,14 @@ class TestUpdateManager(AuthTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.owner = CharacterOwnerFactory(user=cls.user)
+        cls.owner = MemberFactory(user=cls.user)
         cls.manager = cls.owner.update_manager
 
     def test_need_update_should_return_false_when_has_token_error(self):
         # Test Data
-        status = CharacterUpdateStatusFactory(
+        status = MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             has_token_error=True,
             last_run_finished_at=timezone.now() - timedelta(hours=5),
         )
@@ -60,9 +57,9 @@ class TestUpdateManager(AuthTestCase):
 
     def test_need_update_should_return_true_when_never_run(self):
         # Test Data
-        status = CharacterUpdateStatusFactory(
+        status = MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             has_token_error=False,
             last_run_finished_at=None,
         )
@@ -74,12 +71,12 @@ class TestUpdateManager(AuthTestCase):
         self.assertTrue(needs_update)
 
     def test_need_update_should_return_false_when_within_stale_time(self):
-        # Test Data: wallet is stale after 60 minutes, run 10 minutes ago
-        status = CharacterUpdateStatusFactory(
+        # Test Data: corporation history is stale after 1440 minutes, run 10 hours ago
+        status = MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             has_token_error=False,
-            last_run_finished_at=timezone.now() - timedelta(minutes=10),
+            last_run_finished_at=timezone.now() - timedelta(hours=10),
         )
 
         # Test Action
@@ -89,12 +86,12 @@ class TestUpdateManager(AuthTestCase):
         self.assertFalse(needs_update)
 
     def test_need_update_should_return_true_when_beyond_stale_time(self):
-        # Test Data: wallet is stale after 60 minutes, run 70 minutes ago
-        status = CharacterUpdateStatusFactory(
+        # Test Data: corporation history is stale after 1440 minutes, run 25 hours ago
+        status = MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             has_token_error=False,
-            last_run_finished_at=timezone.now() - timedelta(minutes=70),
+            last_run_finished_at=timezone.now() - timedelta(hours=25),
         )
 
         # Test Action
@@ -110,7 +107,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.update_section_if_changed(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             fetch_func=mock_fetch,
             force_refresh=False,
         )
@@ -128,7 +125,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.update_section_if_changed(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             fetch_func=mock_fetch,
             force_refresh=False,
         )
@@ -146,7 +143,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.update_section_if_changed(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             fetch_func=mock_fetch,
             force_refresh=False,
         )
@@ -165,7 +162,7 @@ class TestUpdateManager(AuthTestCase):
         # Test Action & Expected Result: execute_section catches it one level up
         with self.assertRaises(TokenError):
             self.manager.update_section_if_changed(
-                section=CharacterUpdateSection.WALLET,
+                section=MemberUpdateSection.CORPORATION_HISTORY,
                 fetch_func=mock_fetch,
                 force_refresh=False,
             )
@@ -173,11 +170,11 @@ class TestUpdateManager(AuthTestCase):
     def test_update_section_if_changed_should_return_the_fetched_data(self):
         # Test Data
         def mock_fetch(owner, force_refresh):
-            return {"balance": 1}
+            return {"corporation_id": 98000001}
 
         # Test Action
         result = self.manager.update_section_if_changed(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             fetch_func=mock_fetch,
             force_refresh=True,
         )
@@ -185,7 +182,7 @@ class TestUpdateManager(AuthTestCase):
         # Expected Result
         self.assertTrue(result.is_changed)
         self.assertTrue(result.is_updated)
-        self.assertEqual(result.data, {"balance": 1})
+        self.assertEqual(result.data, {"corporation_id": 98000001})
 
     def test_perform_update_status_should_catch_token_error_without_raising(self):
         # Test Data
@@ -193,7 +190,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.perform_update_status(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             method=mock_method,
         )
 
@@ -213,7 +210,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.perform_update_status(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             method=mock_method,
         )
 
@@ -232,7 +229,7 @@ class TestUpdateManager(AuthTestCase):
                 # Test Action & Expected Result
                 with self.assertRaises(type(exc)) as ctx:
                     self.manager.perform_update_status(
-                        section=CharacterUpdateSection.WALLET,
+                        section=MemberUpdateSection.CORPORATION_HISTORY,
                         method=mock_method,
                     )
                 self.assertIs(ctx.exception, exc)
@@ -246,7 +243,7 @@ class TestUpdateManager(AuthTestCase):
                 # Test Action & Expected Result
                 with self.assertRaises(type(exc)):
                     self.manager.update_section_if_changed(
-                        section=CharacterUpdateSection.WALLET,
+                        section=MemberUpdateSection.CORPORATION_HISTORY,
                         fetch_func=fetch_func,
                     )
 
@@ -256,7 +253,7 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         result = self.manager.perform_update_status(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             method=mock_method,
         )
 
@@ -275,14 +272,14 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         self.manager.update_section_log(
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             result=result_304,
         )
 
         # Expected Result
-        status = CharacterUpdateStatus.objects.get(
+        status = MemberUpdateStatus.objects.get(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
         )
         self.assertTrue(status.is_success)
         self.assertFalse(status.has_token_error)
@@ -300,12 +297,12 @@ class TestUpdateManager(AuthTestCase):
 
         # Test Action
         self.manager.update_section_log(
-            section=CharacterUpdateSection.WALLET, result=result
+            section=MemberUpdateSection.CORPORATION_HISTORY, result=result
         )
 
         # Expected Result
-        status = CharacterUpdateStatus.objects.get(
-            owner=self.owner, section=CharacterUpdateSection.WALLET
+        status = MemberUpdateStatus.objects.get(
+            owner=self.owner, section=MemberUpdateSection.CORPORATION_HISTORY
         )
         self.assertFalse(status.is_success)
         self.assertTrue(status.has_token_error)
@@ -313,9 +310,9 @@ class TestUpdateManager(AuthTestCase):
 
     def test_get_sections_to_update_force_refresh_should_return_all(self):
         # Test Data
-        CharacterUpdateStatusFactory(
+        MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             has_token_error=True,
         )
 
@@ -323,27 +320,27 @@ class TestUpdateManager(AuthTestCase):
         sections = self.manager.get_sections_to_update(force_refresh=True)
 
         # Expected Result
-        self.assertEqual(sections, CharacterUpdateSection.get_sections())
-        status = CharacterUpdateStatus.objects.get(
-            owner=self.owner, section=CharacterUpdateSection.WALLET
+        self.assertEqual(sections, MemberUpdateSection.get_sections())
+        status = MemberUpdateStatus.objects.get(
+            owner=self.owner, section=MemberUpdateSection.CORPORATION_HISTORY
         )
         self.assertFalse(status.has_token_error)
 
     def test_get_sections_to_update_should_return_stale_sections(self):
         # Test Data
-        CharacterUpdateStatus.objects.filter(owner=self.owner).delete()
+        MemberUpdateStatus.objects.filter(owner=self.owner).delete()
 
         # Test Action
         sections = self.manager.get_sections_to_update(force_refresh=False)
 
         # Expected Result
-        self.assertEqual(sections, CharacterUpdateSection.get_sections())
+        self.assertEqual(sections, MemberUpdateSection.get_sections())
 
     def test_get_sections_to_update_should_skip_fresh_sections(self):
         # Test Data
-        CharacterUpdateStatusFactory(
+        MemberUpdateStatusFactory(
             owner=self.owner,
-            section=CharacterUpdateSection.WALLET,
+            section=MemberUpdateSection.CORPORATION_HISTORY,
             last_run_finished_at=timezone.now(),
         )
 
@@ -362,18 +359,18 @@ class TestUpdateManager(AuthTestCase):
             error_message="",
             data={"test": "data"},
         )
-        self.owner.update_wallet = MagicMock(return_value=expected_result)
+        self.owner.update_corporation_history = MagicMock(return_value=expected_result)
 
         # Test Action
         result = self.manager.execute_section(
-            CharacterUpdateSection.WALLET, force_refresh=True
+            MemberUpdateSection.CORPORATION_HISTORY, force_refresh=True
         )
 
         # Expected Result
         self.assertEqual(result, expected_result)
-        self.owner.update_wallet.assert_called_once()
-        status = CharacterUpdateStatus.objects.get(
-            owner=self.owner, section=CharacterUpdateSection.WALLET
+        self.owner.update_corporation_history.assert_called_once()
+        status = MemberUpdateStatus.objects.get(
+            owner=self.owner, section=MemberUpdateSection.CORPORATION_HISTORY
         )
         self.assertTrue(status.is_success)
         self.assertFalse(status.has_token_error)
@@ -385,15 +382,15 @@ class TestUpdateManager(AuthTestCase):
         # Test Data
         calls = []
 
-        def update_wallet(force_refresh: bool = False):
+        def update_corporation_history(force_refresh: bool = False):
             calls.append(force_refresh)
             return UpdateSectionResult(is_changed=False, is_updated=False)
 
-        self.owner.update_wallet = update_wallet
+        self.owner.update_corporation_history = update_corporation_history
 
         # Test Action
-        self.manager.execute_section("wallet")
-        self.manager.execute_section("wallet", force_refresh=True)
+        self.manager.execute_section("corporation_history")
+        self.manager.execute_section("corporation_history", force_refresh=True)
 
         # Expected Result
         self.assertEqual(calls, [False, True])
@@ -402,15 +399,17 @@ class TestUpdateManager(AuthTestCase):
         for exc in retryable_errors():
             with self.subTest(exc=type(exc).__name__):
                 # Test Data
-                self.owner.update_wallet = MagicMock(side_effect=exc)
+                self.owner.update_corporation_history = MagicMock(side_effect=exc)
 
                 # Test Action
                 with self.assertRaises(type(exc)):
-                    self.manager.execute_section(CharacterUpdateSection.WALLET)
+                    self.manager.execute_section(
+                        MemberUpdateSection.CORPORATION_HISTORY
+                    )
 
                 # Expected Result: a failed run, not success and not in progress
-                status = CharacterUpdateStatus.objects.get(
-                    owner=self.owner, section=CharacterUpdateSection.WALLET
+                status = MemberUpdateStatus.objects.get(
+                    owner=self.owner, section=MemberUpdateSection.CORPORATION_HISTORY
                 )
                 self.assertFalse(status.is_success)
                 self.assertFalse(status.has_token_error)
@@ -423,21 +422,26 @@ class TestUpdateManager(AuthTestCase):
         self.assertIsNotNone(self.owner.update_manager)
         self.assertEqual(self.owner.update_manager.owner, self.owner)
         sections = self.owner.get_sections_to_update(force_refresh=True)
-        self.assertEqual(sections, CharacterUpdateSection.get_sections())
+        self.assertEqual(sections, MemberUpdateSection.get_sections())
 
 
 class TestUpdateSection(AuthTestCase):
     def test_section_should_name_the_update_method(self):
         # Test Action & Expected Result
-        self.assertEqual(CharacterUpdateSection.WALLET.method_name, "update_wallet")
-        self.assertEqual(CharacterUpdateSection.get_sections(), ["wallet"])
+        self.assertEqual(
+            MemberUpdateSection.CORPORATION_HISTORY.method_name,
+            "update_corporation_history",
+        )
+        self.assertEqual(MemberUpdateSection.get_sections(), ["corporation_history"])
 
 
 def retryable_errors() -> list[Exception]:
     """Errors on which `retry_task_on_esi_error` retries the task."""
     return [
         ESIErrorLimitException(reset=60),
-        ESIBucketLimitException(ESIRateLimitBucket("char-wallet:1", 150, 900), 60),
+        ESIBucketLimitException(
+            ESIRateLimitBucket("corporation-history:1", 150, 900), 60
+        ),
         HTTPServerError(HTTPStatus.BAD_GATEWAY, {}, b"Bad Gateway"),
         HTTPServerError(HTTPStatus.SERVICE_UNAVAILABLE, {}, b"Service Unavailable"),
         HTTPServerError(HTTPStatus.GATEWAY_TIMEOUT, {}, b"Gateway Timeout"),

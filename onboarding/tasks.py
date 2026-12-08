@@ -3,12 +3,16 @@
 # Third Party
 from celery import Task, shared_task
 
+# Django
+from django.contrib.auth.models import User
+
 # Alliance Auth
 from allianceauth.services.tasks import QueueOnce
 
 # AA Onboarding
 from onboarding import app_settings
-from onboarding.models.character import CharacterOwner
+from onboarding.managers.general import GeneralManager
+from onboarding.models.member import Member
 from onboarding.providers import logger, retry_task_on_esi_error
 
 MAX_RETRIES_DEFAULT = 3
@@ -33,43 +37,57 @@ TASK_DEFAULTS_BIND_ONCE_OWNER = {
 
 
 @shared_task(**TASK_DEFAULTS_ONCE)
-def update_all_characters(force_refresh: bool = False) -> int:
-    """Queue an update for every active character. Returns the number of queued updates."""
-    CharacterOwner.objects.disable_characters_with_no_owner()
+def update_all_members(force_refresh: bool = False) -> int:
+    """
+    Create the members of all users with `basic_access` and a main character,
+    and queue an update for every active member.
 
-    owner_pks = list(CharacterOwner.objects.active().values_list("pk", flat=True))
-    for owner_pk in owner_pks:
-        update_character.apply_async(
-            args=[owner_pk], kwargs={"force_refresh": force_refresh}
+    Returns the number of queued updates.
+    """
+    Member.objects.disable_members_without_main()
+
+    users = User.objects.filter(profile__main_character__isnull=False).exclude(
+        onboarding_member__isnull=False
+    )
+    for user in users:
+        if GeneralManager.has_basic_access(user):
+            Member.objects.get_or_create_for_user(user)
+
+    member_pks = list(Member.objects.active().values_list("pk", flat=True))
+    for member_pk in member_pks:
+        update_member.apply_async(
+            args=[member_pk], kwargs={"force_refresh": force_refresh}
         )
 
-    logger.info("Queued %s character updates", len(owner_pks))
-    return len(owner_pks)
+    logger.info("Queued %s member updates", len(member_pks))
+    return len(member_pks)
 
 
 @shared_task(**TASK_DEFAULTS_BIND_ONCE_OWNER)
-def update_character(self: Task, owner_pk: int, force_refresh: bool = False) -> bool:
+def update_member(self: Task, owner_pk: int, force_refresh: bool = False) -> bool:
     """
-    Update the stale sections of one character.
+    Update the stale sections of one member.
 
     ESI outages and limits retry the whole task through `retry_task_on_esi_error`,
     errors of a single section end up in its update status.
 
     Args:
-        owner_pk (int): Primary key of the CharacterOwner to update.
+        owner_pk (int): Primary key of the Member to update.
         force_refresh (bool): If True, every section is fetched again.
 
     Returns:
         bool: True if at least one section was updated, False otherwise.
     """
     try:
-        owner = CharacterOwner.objects.select_related("character").get(pk=owner_pk)
-    except CharacterOwner.DoesNotExist:
-        logger.warning("CharacterOwner with pk %s not found.", owner_pk)
+        owner = Member.objects.select_related("user__profile__main_character").get(
+            pk=owner_pk
+        )
+    except Member.DoesNotExist:
+        logger.warning("Member with pk %s not found.", owner_pk)
         return False
 
-    if owner.is_orphan:
-        logger.info("Character %s is an orphan. Skipping update.", owner)
+    if owner.main_character is None:
+        logger.info("Member %s has no main character. Skipping update.", owner)
         return False
 
     sections = owner.get_sections_to_update(force_refresh=force_refresh)

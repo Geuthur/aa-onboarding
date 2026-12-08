@@ -1,0 +1,262 @@
+# Standard Library
+from http import HTTPStatus
+from unittest.mock import patch
+
+# Third Party
+from evesde_factory.allianceauth import EveCharacterFactory
+from evesde_factory.utils import add_character_to_user
+
+# Django
+from django.test import Client
+from django.utils import timezone
+
+# AA Onboarding
+from onboarding import __app_name__
+from onboarding.models.checklist import ChecklistStep, ChecklistTick
+from onboarding.tests import AuthTestCase
+from onboarding.tests.testdata.app import UserMainFactory
+from onboarding.tests.testdata.member import ChecklistTickFactory, MemberFactory
+
+HELPER_PATH = "onboarding.api.helpers.checklist"
+
+
+def api_url(path: str) -> str:
+    return f"/{__app_name__}/api/{path}"
+
+
+@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
+@patch(HELPER_PATH + ".is_installed", return_value=False)
+class TestOwnChecklist(AuthTestCase):
+    def setUp(self):
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_get_checklist(self, *_):
+        response = self.client.get(api_url("checklist/"))
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        data = response.json()
+        self.assertEqual(data["user_id"], self.user.pk)
+        self.assertEqual(
+            [section["key"] for section in data["sections"]],
+            ["auth", "sigma", "goonfleet"],
+        )
+
+    def test_tick_and_untick_manual_step(self, *_):
+        # Test Action
+        response = self.client.post(
+            api_url("checklist/tick/"),
+            {"step": ChecklistStep.SIGMA_DISCORD, "done": True},
+            content_type="application/json",
+        )
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertTrue(
+            ChecklistTick.objects.filter(
+                user=self.user, step=ChecklistStep.SIGMA_DISCORD
+            ).exists()
+        )
+
+        # Test Action
+        self.client.post(
+            api_url("checklist/tick/"),
+            {"step": ChecklistStep.SIGMA_DISCORD, "done": False},
+            content_type="application/json",
+        )
+
+        # Expected Result
+        self.assertFalse(ChecklistTick.objects.filter(user=self.user).exists())
+
+    def test_tick_goonfleet_character(self, *_):
+        character = self.user.profile.main_character
+
+        response = self.client.post(
+            api_url("checklist/tick/"),
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_id": character.character_id,
+                "done": True,
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        goonfleet = response.json()["sections"][2]["items"][0]
+        self.assertTrue(goonfleet["characters"][0]["done"])
+
+    def test_tick_should_reject_bad_requests(self, *_):
+        foreign = EveCharacterFactory()
+        add_character_to_user(UserMainFactory(), foreign)
+        cases = [
+            {"step": ChecklistStep.DISCORD, "done": True},
+            {"step": "unknown", "done": True},
+            {"step": ChecklistStep.GOONFLEET, "done": True},
+            {
+                "step": ChecklistStep.SIGMA_DISCORD,
+                "character_id": foreign.character_id,
+                "done": True,
+            },
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_id": foreign.character_id,
+                "done": True,
+            },
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                response = self.client.post(
+                    api_url("checklist/tick/"),
+                    payload,
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        self.assertFalse(ChecklistTick.objects.exists())
+
+    def test_untick_should_remove_confirmation(self, *_):
+        ChecklistTickFactory(
+            user=self.user,
+            step=ChecklistStep.SIGMA_CHARLINK,
+            confirmed_by=self.superuser,
+            confirmed_at=timezone.now(),
+        )
+
+        self.client.post(
+            api_url("checklist/tick/"),
+            {"step": ChecklistStep.SIGMA_CHARLINK, "done": False},
+            content_type="application/json",
+        )
+
+        self.assertFalse(ChecklistTick.objects.filter(user=self.user).exists())
+
+    def test_without_basic_access_is_forbidden(self, *_):
+        user = UserMainFactory(permissions=[])
+        self.client.force_login(user)
+
+        response = self.client.get(api_url("checklist/"))
+
+        self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
+
+
+@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
+@patch(HELPER_PATH + ".is_installed", return_value=False)
+class TestMentorEndpoints(AuthTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.mentor = UserMainFactory(
+            permissions=["onboarding.basic_access", "onboarding.manage_access"]
+        )
+        cls.newbie = MemberFactory(user=UserMainFactory())
+        cls.veteran = MemberFactory(
+            user=UserMainFactory(),
+            joined_corporation_at=timezone.now() - timezone.timedelta(days=400),
+        )
+
+    def setUp(self):
+        self.client = Client()
+        self.client.force_login(self.mentor)
+
+    def test_list_members_should_show_newbies_by_default(self, *_):
+        response = self.client.get(api_url("members/"))
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        user_ids = [item["user_id"] for item in response.json()]
+        self.assertIn(self.newbie.user_id, user_ids)
+        self.assertNotIn(self.veteran.user_id, user_ids)
+
+    def test_list_members_should_show_all(self, *_):
+        response = self.client.get(api_url("members/?newbies_only=false"))
+
+        user_ids = [item["user_id"] for item in response.json()]
+        self.assertIn(self.newbie.user_id, user_ids)
+        self.assertIn(self.veteran.user_id, user_ids)
+
+    def test_member_checklist(self, *_):
+        response = self.client.get(api_url(f"members/{self.newbie.user_id}/checklist/"))
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertEqual(response.json()["user_id"], self.newbie.user_id)
+
+    def test_member_checklist_unknown_member(self, *_):
+        response = self.client.get(api_url("members/999999/checklist/"))
+
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_confirm_should_tick_and_confirm(self, *_):
+        # Test Action
+        response = self.client.post(
+            api_url(f"members/{self.newbie.user_id}/confirm/"),
+            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": True},
+            content_type="application/json",
+        )
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        tick = ChecklistTick.objects.get(
+            user=self.newbie.user, step=ChecklistStep.SIGMA_DISCORD
+        )
+        self.assertEqual(tick.confirmed_by, self.mentor)
+        self.assertIsNotNone(tick.confirmed_at)
+
+        # Test Action
+        self.client.post(
+            api_url(f"members/{self.newbie.user_id}/confirm/"),
+            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": False},
+            content_type="application/json",
+        )
+
+        # Expected Result: the tick stays, the confirmation is gone
+        tick.refresh_from_db()
+        self.assertIsNone(tick.confirmed_by)
+        self.assertIsNone(tick.confirmed_at)
+
+    def test_unconfirm_without_tick_does_nothing(self, *_):
+        response = self.client.post(
+            api_url(f"members/{self.newbie.user_id}/confirm/"),
+            {"step": ChecklistStep.SIGMA_CHARLINK, "confirmed": False},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertFalse(ChecklistTick.objects.filter(user=self.newbie.user).exists())
+
+    def test_confirm_should_reject_bad_step(self, *_):
+        response = self.client.post(
+            api_url(f"members/{self.newbie.user_id}/confirm/"),
+            {"step": ChecklistStep.MUMBLE, "confirmed": True},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+
+    def test_confirm_unknown_member(self, *_):
+        response = self.client.post(
+            api_url("members/999999/confirm/"),
+            {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": True},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_without_manage_access_is_forbidden(self, *_):
+        self.client.force_login(self.user)
+        requests = [
+            ("get", "members/", None),
+            ("get", f"members/{self.newbie.user_id}/checklist/", None),
+            (
+                "post",
+                f"members/{self.newbie.user_id}/confirm/",
+                {"step": ChecklistStep.SIGMA_DISCORD, "confirmed": True},
+            ),
+        ]
+        for method, path, payload in requests:
+            with self.subTest(path=path):
+                if method == "get":
+                    response = self.client.get(api_url(path))
+                else:
+                    response = self.client.post(
+                        api_url(path), payload, content_type="application/json"
+                    )
+                self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
+        self.assertFalse(ChecklistTick.objects.exists())

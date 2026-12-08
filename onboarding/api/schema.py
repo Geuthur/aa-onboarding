@@ -34,14 +34,6 @@ class UserData(Schema):
     is_admin: bool = False
 
 
-class UserSettingsSchema(Schema):
-    disable_notifications: bool
-
-
-class UserSettingsUpdateRequest(Schema):
-    disable_notifications: bool
-
-
 class DataTableSchema(Schema):
     """
     Schema for a data table entry, including raw data, display text, sorting information, translation, and dropdown text.
@@ -80,41 +72,101 @@ class ForceRefreshRequest(Schema):
     force_refresh: bool = False
 
 
-# Character module
+# Checklist module
 
 
-class CharacterUpdateStatusSchema(Schema):
-    """Update status of one section of a character."""
+class ChecklistCharacterSchema(Schema):
+    """One character of a checklist item, e.g. for CharLink or Goonfleet."""
 
-    section: str
-    section_label: str
-    is_success: bool | None = None
-    has_token_error: bool = False
-    error_message: str = ""
-    last_run_finished_at: datetime | None = None
-    last_update_finished_at: datetime | None = None
-
-
-class CharacterSchema(Schema):
-    """A character owner as shown in the character list."""
-
-    id: int
     character_id: int
     character_name: str
-    corporation_id: int
-    corporation_name: str
     portrait_url: str
-    active: bool
-    wallet_balance: float | None = None
-    update_status: str
-    update_status_label: str
-    last_update: datetime | None = None
+    done: bool
+    confirmed: bool = False
+    missing: list[str] = []
 
 
-class CharacterDetailSchema(CharacterSchema):
-    """A character owner with the status of every section."""
+class ChecklistItemSchema(Schema):
+    """
+    One step of the checklist.
 
-    sections: list[CharacterUpdateStatusSchema] = []
+    Parameters:
+        step (str): The step, see `ChecklistStep`.
+        label (str): The text of the step.
+        automatic (bool): The auth checks the step itself; the member can not tick it.
+        done (bool): The step is done (for character steps: for every character).
+        detail (str | None): Why an automatic step is not done yet.
+        link (str | None): Where the member does the step.
+        done_at (datetime | None): When the member ticked a manual step.
+        confirmed (bool): A mentor confirmed a manual step.
+        confirmed_by (str | None): Name of the mentor.
+        confirmed_at (datetime | None): When the mentor confirmed it.
+        characters (list[ChecklistCharacterSchema] | None): The characters of the step.
+    """
+
+    step: str
+    label: str
+    automatic: bool
+    done: bool
+    detail: str | None = None
+    link: str | None = None
+    done_at: datetime | None = None
+    confirmed: bool = False
+    confirmed_by: str | None = None
+    confirmed_at: datetime | None = None
+    characters: list[ChecklistCharacterSchema] | None = None
+
+
+class ChecklistSectionSchema(Schema):
+    """A group of steps, one per auth."""
+
+    key: str
+    title: str
+    items: list[ChecklistItemSchema]
+
+
+class ChecklistSchema(Schema):
+    """The checklist of one member."""
+
+    user_id: int
+    character_id: int | None = None
+    character_name: str
+    portrait_url: str | None = None
+    is_newbie: bool
+    joined_corporation_at: datetime | None = None
+    open_count: int
+    unconfirmed_count: int
+    sections: list[ChecklistSectionSchema]
+
+
+class ChecklistTickRequest(Schema):
+    """Request body to tick or untick a manual step of the own checklist."""
+
+    step: str
+    character_id: int | None = None
+    done: bool
+
+
+class ChecklistConfirmRequest(Schema):
+    """Request body of a mentor to confirm a manual step of a member."""
+
+    step: str
+    character_id: int | None = None
+    confirmed: bool
+
+
+class MemberSchema(Schema):
+    """A member in the overview of the mentors."""
+
+    user_id: int
+    character_id: int | None = None
+    character_name: str
+    portrait_url: str | None = None
+    corporation_name: str | None = None
+    joined_corporation_at: datetime | None = None
+    is_newbie: bool
+    open_count: int
+    unconfirmed_count: int
 
 
 # React Stuff

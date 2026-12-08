@@ -1,3 +1,4 @@
 # flake8: noqa
-from .character import *
+from .checklist import *
 from .general import *
+from .member import *

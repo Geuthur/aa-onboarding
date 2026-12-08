@@ -7,9 +7,6 @@ import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-# Alliance Auth
-from allianceauth.authentication.models import User
-
 # AA Onboarding
 from onboarding.managers.general import GeneralManager
 
@@ -32,27 +29,15 @@ class General(models.Model):
     objects = GeneralManager()
 
     class Meta:
-        abstract = True  # Please Remove this to activate this model
         managed = False
         default_permissions = ()  # Remove standard permissions
         verbose_name = "AA-Onboarding"
         verbose_name_plural = "AA-Onboarding"
         permissions = (
             ("basic_access", _("Can access this app, Onboarding.")),
-            ("manage_access", _("Can manage Onboarding.")),
+            (
+                "manage_access",
+                _("Can see the checklists of all members and confirm their steps."),
+            ),
             ("full_access", _("Full access to Onboarding.")),
         )
-
-
-class UserSettings(models.Model):
-    class Meta:
-        abstract = True  # Please Remove this to activate this model
-        default_permissions = ()  # Remove standard permissions
-
-    user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        related_name="+",
-    )
-
-    disable_notifications = models.BooleanField(default=False)
