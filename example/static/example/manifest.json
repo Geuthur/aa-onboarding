@@ -1,0 +1,55 @@
+{
+  "_@bootstrap-libs-CYGwCRaj.js": {
+    "file": "react/js/@bootstrap-libs-CYGwCRaj.js",
+    "name": "@bootstrap-libs",
+    "imports": [
+      "_rolldown-runtime-WkwZ5CU-.js"
+    ]
+  },
+  "_@lang-libs-BU0aY6RL.js": {
+    "file": "react/js/@lang-libs-BU0aY6RL.js",
+    "name": "@lang-libs",
+    "imports": [
+      "_rolldown-runtime-WkwZ5CU-.js",
+      "_@bootstrap-libs-CYGwCRaj.js"
+    ]
+  },
+  "_@react-libs-DZ6NcZ6A.js": {
+    "file": "react/js/@react-libs-DZ6NcZ6A.js",
+    "name": "@react-libs",
+    "imports": [
+      "_rolldown-runtime-WkwZ5CU-.js",
+      "_@bootstrap-libs-CYGwCRaj.js"
+    ]
+  },
+  "_@vendor-COTAKX4Q.js": {
+    "file": "react/js/@vendor-COTAKX4Q.js",
+    "name": "@vendor",
+    "imports": [
+      "_rolldown-runtime-WkwZ5CU-.js",
+      "_@bootstrap-libs-CYGwCRaj.js",
+      "_@react-libs-DZ6NcZ6A.js",
+      "_@lang-libs-BU0aY6RL.js"
+    ]
+  },
+  "_rolldown-runtime-WkwZ5CU-.js": {
+    "file": "react/js/rolldown-runtime-WkwZ5CU-.js",
+    "name": "rolldown-runtime"
+  },
+  "index.html": {
+    "file": "react/js/index-CoYCrJwM.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-WkwZ5CU-.js",
+      "_@bootstrap-libs-CYGwCRaj.js",
+      "_@vendor-COTAKX4Q.js",
+      "_@lang-libs-BU0aY6RL.js",
+      "_@react-libs-DZ6NcZ6A.js"
+    ],
+    "css": [
+      "react/css/index-C56f-v7R.css"
+    ]
+  }
+}
