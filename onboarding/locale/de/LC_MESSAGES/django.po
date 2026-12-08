@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: AA Onboarding\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
 "onboarding/\n"
-"POT-Creation-Date: 2026-12-08 22:43+0100\n"
-"PO-Revision-Date: 2026-12-08 21:33+0000\n"
+"POT-Creation-Date: 2026-12-08 23:27+0100\n"
+"PO-Revision-Date: 2026-12-08 22:33+0000\n"
 "Last-Translator: Geuthur <devgeuthur@gmail.com>\n"
 "Language-Team: German <https://weblate.geuthur.de/projects/allianceauth/aa-"
 "onboarding/de/>\n"
@@ -21,137 +21,149 @@ msgstr ""
 "X-Generator: Weblate 2026.11.2\n"
 
 msgid "Sections"
-msgstr ""
+msgstr "Abschnitte"
 
 msgid "Checked members"
-msgstr ""
+msgstr "Geprüfte Mitglieder"
 
 msgid ""
 "Only members whose main is in one of the selected corporations or alliances "
 "are checked and listed. Leave both empty to check every user with access."
 msgstr ""
+"Geprüft und aufgelistet werden nur Mitglieder, deren Main in einer der "
+"ausgewählten Corporations oder Allianzen ist. Lassen Sie beides leer, um "
+"jeden Benutzer mit Zugriff zu prüfen."
 
 msgid "Permission Denied"
-msgstr ""
+msgstr "Zugriff verweigert"
 
 msgid "This step can not be ticked"
-msgstr ""
+msgstr "Dieser Schritt kann nicht abgehakt werden"
 
 msgid "This step is switched off"
-msgstr ""
+msgstr "Dieser Schritt ist abgeschaltet"
 
 msgid "This step has no characters"
-msgstr ""
+msgstr "Dieser Schritt hat keine Charaktere"
 
 msgid "This step needs a character"
-msgstr ""
+msgstr "Dieser Schritt braucht einen Charakter"
 
 msgid "Character not found"
-msgstr ""
+msgstr "Charakter nicht gefunden"
 
 msgid "This step is ticked by a mentor"
-msgstr ""
+msgstr "Diesen Schritt hakt ein Betreuer ab"
 
 msgid "This step is ticked by the screenshot scan"
-msgstr ""
+msgstr "Diesen Schritt hakt der Screenshot-Scan ab"
 
 msgid "This step can not be ticked with a screenshot"
-msgstr ""
+msgstr "Dieser Schritt kann nicht mit einem Screenshot abgehakt werden"
 
 msgid "Member not found"
-msgstr ""
+msgstr "Mitglied nicht gefunden"
 
 msgid "Checklist"
-msgstr ""
+msgstr "Checkliste"
 
 msgid "Members"
-msgstr ""
+msgstr "Mitglieder"
 
 msgid "No Discord account linked"
-msgstr ""
+msgstr "Kein Discord-Konto verknüpft"
 
 msgid "No Mumble account"
-msgstr ""
+msgstr "Kein Mumble-Konto"
 
 msgid "Mumble account has never connected"
-msgstr ""
+msgstr "Das Mumble-Konto war noch nie verbunden"
 
 msgid "Alliance Auth"
-msgstr ""
+msgstr "Alliance Auth"
 
-msgid "Sigma Auth"
-msgstr ""
+msgid "SIGMA Auth"
+msgstr "SIGMA Auth"
 
 msgid "Goonfleet"
-msgstr ""
+msgstr "Goonfleet"
 
 msgid "All Characters Registered"
-msgstr ""
+msgstr "Alle Charaktere registriert"
 
 msgid "Activate Discord"
-msgstr ""
+msgstr "Discord aktivieren"
 
 msgid "Install Mumble and connect"
-msgstr ""
-
-msgid "Add all characters with CharLink"
-msgstr ""
+msgstr "Mumble installieren und verbinden"
 
 msgid "Register the character"
-msgstr ""
+msgstr "Charakter registrieren"
 
 msgid "Can access this app, Onboarding."
-msgstr ""
+msgstr "Kann auf diese App zugreifen, Onboarding."
 
 msgid "Can see the checklists of all members and confirm their steps."
 msgstr ""
+"Kann die Checklisten aller Mitglieder sehen und ihre Schritte bestätigen."
 
 msgid "Full access to Onboarding."
-msgstr ""
+msgstr "Vollzugriff auf Onboarding."
 
 msgid "Disabled"
-msgstr ""
+msgstr "Deaktiviert"
 
 msgid "Token Error"
-msgstr ""
+msgstr "Token-Fehler"
 
 msgid "Error"
-msgstr ""
+msgstr "Fehler"
 
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 msgid "Incomplete"
-msgstr ""
+msgstr "unvollständig"
 
 msgid "In Progress"
-msgstr ""
+msgstr "in Arbeit"
 
 msgid "Corporation History"
-msgstr ""
+msgstr "Corporation-Verlauf"
 
 msgid "Checklist settings"
-msgstr ""
+msgstr "Checklisten-Einstellungen"
 
-msgid "Show the steps of the Sigma Auth (CharLink and Discord)."
-msgstr ""
+msgid "Show the steps of the SIGMA Auth (CharLink and Discord)."
+msgstr "Die Schritte der SIGMA Auth anzeigen (CharLink und Discord)."
 
 msgid "Show the step of the GSF Auth (every character registered)."
-msgstr ""
+msgstr "Den Schritt der GSF Auth anzeigen (jeder Charakter registriert)."
 
 msgid "Corporations"
-msgstr ""
+msgstr "Corporations"
 
 msgid ""
 "Members whose main is in one of these corporations are checked. Without "
 "corporations and alliances every user with access is checked."
 msgstr ""
+"Geprüft werden Mitglieder, deren Main in einer dieser Corporations ist. Ohne "
+"Corporations und Allianzen wird jeder Benutzer mit Zugriff geprüft."
 
 msgid "Alliances"
-msgstr ""
+msgstr "Allianzen"
 
 msgid "Members whose main is in one of these alliances are checked."
-msgstr ""
+msgstr "Geprüft werden Mitglieder, deren Main in einer dieser Allianzen ist."
+
+#~ msgid "Sigma Auth"
+#~ msgstr "SIGMA Auth"
+
+#~ msgid "Add all characters with CharLink"
+#~ msgstr "Alle Charaktere mit CharLink hinzufügen"
+
+#~ msgid "Show the steps of the Sigma Auth (CharLink and Discord)."
+#~ msgstr "Die Schritte der SIGMA Auth anzeigen (CharLink und Discord)."
 
 #~ msgid "Permission Denied."
 #~ msgstr "Zugriff verweigert."
