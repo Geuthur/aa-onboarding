@@ -100,6 +100,63 @@
         ]
       }
     },
+    "/onboarding/api/checklist/tick-characters/": {
+      "post": {
+        "operationId": "onboarding_api_checklist_tick_characters",
+        "summary": "Tick a character step for several own characters at once",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistSchema"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Checklist"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistTickCharactersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/onboarding/api/members/": {
       "get": {
         "operationId": "onboarding_api_checklist_list_members",
@@ -655,6 +712,28 @@
           "done"
         ],
         "title": "ChecklistTickRequest",
+        "type": "object"
+      },
+      "ChecklistTickCharactersRequest": {
+        "description": "Request body to tick a character step for several own characters at once.",
+        "properties": {
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "character_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Character Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "step",
+          "character_ids"
+        ],
+        "title": "ChecklistTickCharactersRequest",
         "type": "object"
       },
       "MemberSchema": {

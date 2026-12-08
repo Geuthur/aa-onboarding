@@ -24,7 +24,6 @@ def api_url(path: str) -> str:
     return f"/{__app_name__}/api/{path}"
 
 
-@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
 @patch(HELPER_PATH + ".is_installed", return_value=False)
 class TestOwnChecklist(AuthTestCase):
     def setUp(self):
@@ -113,6 +112,91 @@ class TestOwnChecklist(AuthTestCase):
                 self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
         self.assertFalse(ChecklistTick.objects.exists())
 
+    def test_tick_characters_should_tick_all_given_characters(self, *_):
+        # Test Data: main and one alt of the user
+        main = self.user.profile.main_character
+        alt = EveCharacterFactory()
+        add_character_to_user(self.user, alt)
+
+        # Test Action
+        response = self.client.post(
+            api_url("checklist/tick-characters/"),
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_ids": [main.character_id, alt.character_id],
+            },
+            content_type="application/json",
+        )
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertEqual(
+            ChecklistTick.objects.filter(
+                user=self.user, step=ChecklistStep.GOONFLEET
+            ).count(),
+            2,
+        )
+        goonfleet = response.json()["sections"][2]["items"][0]
+        self.assertTrue(goonfleet["done"])
+
+    def test_tick_characters_should_keep_existing_ticks(self, *_):
+        main = self.user.profile.main_character
+        tick = ChecklistTickFactory(
+            user=self.user,
+            step=ChecklistStep.GOONFLEET,
+            character=main,
+            confirmed_by=self.superuser,
+            confirmed_at=timezone.now(),
+        )
+
+        response = self.client.post(
+            api_url("checklist/tick-characters/"),
+            {"step": ChecklistStep.GOONFLEET, "character_ids": [main.character_id]},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        tick.refresh_from_db()
+        self.assertIsNotNone(tick.confirmed_at)
+
+    def test_tick_characters_should_reject_bad_requests(self, *_):
+        main = self.user.profile.main_character
+        foreign = EveCharacterFactory()
+        add_character_to_user(UserMainFactory(), foreign)
+        cases = [
+            {"step": ChecklistStep.SIGMA_DISCORD, "character_ids": [main.character_id]},
+            {"step": ChecklistStep.GOONFLEET, "character_ids": []},
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_ids": [main.character_id, foreign.character_id],
+            },
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                response = self.client.post(
+                    api_url("checklist/tick-characters/"),
+                    payload,
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        self.assertFalse(ChecklistTick.objects.exists())
+
+    def test_tick_characters_without_basic_access_is_forbidden(self, *_):
+        user = UserMainFactory(permissions=[])
+        self.client.force_login(user)
+
+        response = self.client.post(
+            api_url("checklist/tick-characters/"),
+            {
+                "step": ChecklistStep.GOONFLEET,
+                "character_ids": [user.profile.main_character.character_id],
+            },
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
+        self.assertFalse(ChecklistTick.objects.exists())
+
     def test_untick_should_remove_confirmation(self, *_):
         ChecklistTickFactory(
             user=self.user,
@@ -138,7 +222,6 @@ class TestOwnChecklist(AuthTestCase):
         self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
 
 
-@patch(HELPER_PATH + ".get_charlink_missing", return_value={})
 @patch(HELPER_PATH + ".is_installed", return_value=False)
 class TestMentorEndpoints(AuthTestCase):
     @classmethod

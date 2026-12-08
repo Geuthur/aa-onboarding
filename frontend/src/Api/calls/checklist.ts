@@ -37,6 +37,17 @@ export async function tickStep(step: string, done: boolean, characterId?: number
   return data;
 }
 
+/** Tick a character step (e.g. Goonfleet) for several own characters at once. */
+export async function tickCharacters(step: string, characterIds: number[]): Promise<ChecklistSchema> {
+  const { data, error } = await apiClient.POST(`/${ProjectName}/api/checklist/tick-characters/`, {
+    body: { step, character_ids: characterIds },
+  });
+  if (error || !data) {
+    throw new Error(apiErrorMessage(error, "Failed to save the step"));
+  }
+  return data;
+}
+
 export async function loadMembers(newbiesOnly: boolean): Promise<MemberSchema[]> {
   const { data, error } = await apiClient.GET(`/${ProjectName}/api/members/`, {
     params: { query: { newbies_only: newbiesOnly } },

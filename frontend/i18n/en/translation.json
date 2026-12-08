@@ -96,5 +96,12 @@
   "Members": "Members",
   "Only new members": "Only new members",
   "Loading members...": "Loading members...",
-  "No members found.": "No members found."
+  "No members found.": "No members found.",
+  "This is not a screenshot of the GSF Auth characters page.": "This is not a screenshot of the GSF Auth characters page.",
+  "The screenshot could not be read.": "The screenshot could not be read.",
+  "Scanning screenshot …": "Scanning screenshot …",
+  "Scan screenshot": "Scan screenshot",
+  "Paste (Ctrl+V) or choose a screenshot of the characters page of the GSF Auth.": "Paste (Ctrl+V) or choose a screenshot of the characters page of the GSF Auth.",
+  "Screenshot of the GSF Auth": "Screenshot of the GSF Auth",
+  "{{found}} of {{total}} characters found with the status OK.": "{{found}} of {{total}} characters found with the status OK."
 }

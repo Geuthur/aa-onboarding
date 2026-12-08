@@ -118,6 +118,46 @@ class ApiEndpoints:
             )
             return HTTPStatus.OK, build_checklist(request.user)
 
+        @api.post(
+            "checklist/tick-characters/",
+            response={
+                HTTPStatus.OK: schema.ChecklistSchema,
+                HTTPStatus.BAD_REQUEST: schema.ErrorSchema,
+                HTTPStatus.FORBIDDEN: schema.ErrorSchema,
+            },
+            tags=self.tags,
+            summary="Tick a character step for several own characters at once",
+        )
+        def tick_characters(
+            request: WSGIRequest, payload: schema.ChecklistTickCharactersRequest
+        ):
+            # Used by the screenshot scan of the Goonfleet auth in the frontend
+            if payload.step not in ChecklistStep.character_steps():
+                return HTTPStatus.BAD_REQUEST, {
+                    "error": _("This step has no characters")
+                }
+            character_ids = set(payload.character_ids)
+            characters = list(
+                EveCharacter.objects.filter(
+                    character_id__in=character_ids,
+                    character_ownership__user=request.user,
+                )
+            )
+            if not character_ids or len(characters) != len(character_ids):
+                return HTTPStatus.BAD_REQUEST, {"error": _("Character not found")}
+
+            for character in characters:
+                ChecklistTick.objects.get_or_create(
+                    user=request.user, step=payload.step, character=character
+                )
+            logger.debug(
+                "%s ticked %s for %s characters",
+                request.user,
+                payload.step,
+                len(characters),
+            )
+            return HTTPStatus.OK, build_checklist(request.user)
+
         @api.get(
             "members/",
             response={

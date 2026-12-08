@@ -76,7 +76,7 @@ class ForceRefreshRequest(Schema):
 
 
 class ChecklistCharacterSchema(Schema):
-    """One character of a checklist item, e.g. for CharLink or Goonfleet."""
+    """One character of a checklist item, e.g. for All Characters Registered or Goonfleet."""
 
     character_id: int
     character_name: str
@@ -145,6 +145,13 @@ class ChecklistTickRequest(Schema):
     step: str
     character_id: int | None = None
     done: bool
+
+
+class ChecklistTickCharactersRequest(Schema):
+    """Request body to tick a character step for several own characters at once."""
+
+    step: str
+    character_ids: list[int]
 
 
 class ChecklistConfirmRequest(Schema):

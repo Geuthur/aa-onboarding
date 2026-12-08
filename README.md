@@ -35,12 +35,12 @@ ______________________________________________________________________
 A checklist that walks new members through their onboarding:
 
 - **This auth** (checked automatically):
-  - **CharLink**: every character is added to every app CharLink offers by default; characters with missing apps are marked
+  - **All Characters Registered**: every character has an active audit in Character Audit (corptools, the green tick); characters without one are marked. The step links to CharLink, which adds a character to every app at once
   - **Discord**: a Discord account is linked
   - **Mumble**: a Mumble account exists and has connected at least once
-  - A step is left out when its service (CharLink, Discord, Mumble) is not installed
+  - A step is left out when its service (corptools, Discord, Mumble) is not installed
 - **Sigma Auth** (ticked by the member): CharLink and Discord
-- **Goonfleet** (ticked by the member, once per character): every character is registered; characters that are not registered stay marked, also characters added later
+- **Goonfleet** (ticked by the member, once per character): every character is registered; characters that are not registered stay marked, also characters added later. The member can paste a screenshot of the characters page of the GSF Auth: the browser reads it (Tesseract.js, shipped with the app, the image is not uploaded) and ticks every character with the status "OK"
 - **Mentors** (`manage_access`): see the checklists of all members, filter for new members and confirm the ticked steps after checking them together with the member. A ticked step without confirmation is shown as "Not confirmed"
 - **Sections**: the Sigma Auth and Goonfleet sections can be switched off in the Django admin (Onboarding › Checklist settings); the section of this auth is always shown
 - **New members**: a member counts as new while the main character is in its current corporation for at most `ONBOARDING_NEWBIE_DAYS` days (default 60). The join date comes from the public corporation history (ESI, no token needed) and is updated once a day; until it is known, the member counts as new
@@ -70,7 +70,7 @@ Configure your Alliance Auth settings (`local.py`) as follows:
 INSTALLED_APPS = [
     # other apps
     "eve_sde",  # only if it not already existing
-    "onboarding",  # works best together with charlink, Discord and Mumble
+    "onboarding",  # works best together with charlink, corptools, Discord and Mumble
     # other apps?
 ]
 
