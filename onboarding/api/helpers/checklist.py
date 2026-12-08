@@ -1,10 +1,10 @@
 """
 Build the checklist of a member.
 
-The steps of this auth are checked live: CharLink (every character added to
-every app it offers by default), Character Audit (every character has an
-active audit in corptools), Discord (account linked) and Mumble (account
-exists and has connected once). A step whose service is not installed is left
+The steps of this auth are checked live: All Characters Registered (every
+character has an active audit in corptools, the green tick of Character
+Audit; CharLink adds a character to every app at once), Discord (account
+linked) and Mumble (account exists and has connected once). A step whose service is not installed is left
 out. The steps of the Sigma auth and of Goonfleet can not be checked: the
 member ticks them, a mentor confirms them.
 """
@@ -25,14 +25,12 @@ from onboarding.models.checklist import ChecklistStep, ChecklistTick
 from onboarding.models.member import Member
 from onboarding.providers import logger
 
-CHARLINK_APP = "charlink"
 CORPTOOLS_APP = "corptools"
 DISCORD_APP = "allianceauth.services.modules.discord"
 MUMBLE_APP = "allianceauth.services.modules.mumble"
 
 SERVICES_LINK = "/services/"
 CHARLINK_LINK = "/charlink/"
-CHARACTER_AUDIT_LINK = "/audit/r/"
 
 
 def step_label(step: str) -> str:
@@ -52,60 +50,6 @@ def get_user_characters(user: User) -> QuerySet[EveCharacter]:
     )
 
 
-# pylint: disable=import-outside-toplevel
-def get_charlink_missing(user: User) -> dict[int, list[str]]:
-    """
-    Return the CharLink apps each character of a user is missing.
-
-    Only the imports CharLink offers the user and selects by default count
-    (`default_initial_selection`); imports for directors, e.g. corporation
-    audits, are not required.
-
-    Returns:
-        dict: character_id -> labels of the missing imports
-    """
-    # Third Party
-    from charlink.utils import get_user_linked_chars
-
-    linked = get_user_linked_chars(user)
-    imports = [
-        import_
-        for app_imports in linked["apps"].values()
-        for import_ in app_imports.imports
-        if getattr(import_, "default_initial_selection", True)
-    ]
-    return {
-        character.character_id: [
-            str(import_.field_label)
-            for import_ in imports
-            if not getattr(character, import_.get_query_id(), False)
-        ]
-        for character in linked["characters"]
-    }
-
-
-def _charlink_item(user: User, characters) -> schema.ChecklistItemSchema:
-    missing = get_charlink_missing(user)
-    character_items = [
-        schema.ChecklistCharacterSchema(
-            character_id=character.character_id,
-            character_name=character.character_name,
-            portrait_url=get_character_portrait_url(character.character_id, size=32),
-            done=not missing.get(character.character_id, []),
-            missing=missing.get(character.character_id, []),
-        )
-        for character in characters
-    ]
-    return schema.ChecklistItemSchema(
-        step=ChecklistStep.CHARLINK,
-        label=step_label(ChecklistStep.CHARLINK),
-        automatic=True,
-        done=all(item.done for item in character_items),
-        link=CHARLINK_LINK,
-        characters=character_items,
-    )
-
-
 def get_character_audit_active(characters) -> set[int]:
     """
     Return the IDs of the characters with an active Character Audit.
@@ -120,7 +64,7 @@ def get_character_audit_active(characters) -> set[int]:
     )
 
 
-def _character_audit_item(characters) -> schema.ChecklistItemSchema:
+def _characters_registered_item(characters) -> schema.ChecklistItemSchema:
     active = get_character_audit_active(characters)
     character_items = [
         schema.ChecklistCharacterSchema(
@@ -132,11 +76,12 @@ def _character_audit_item(characters) -> schema.ChecklistItemSchema:
         for character in characters
     ]
     return schema.ChecklistItemSchema(
-        step=ChecklistStep.CHARACTER_AUDIT,
-        label=step_label(ChecklistStep.CHARACTER_AUDIT),
+        step=ChecklistStep.CHARACTERS_REGISTERED,
+        label=step_label(ChecklistStep.CHARACTERS_REGISTERED),
         automatic=True,
         done=all(item.done for item in character_items),
-        link=CHARACTER_AUDIT_LINK,
+        # CharLink adds a character to every app, Character Audit included
+        link=CHARLINK_LINK,
         characters=character_items,
     )
 
@@ -265,12 +210,8 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
     }
 
     own_items = []
-    if is_installed(CHARLINK_APP):
-        own_items.append(_charlink_item(user, characters))
-    else:
-        logger.debug("CharLink is not installed, step left out")
     if is_installed(CORPTOOLS_APP):
-        own_items.append(_character_audit_item(characters))
+        own_items.append(_characters_registered_item(characters))
     else:
         logger.debug("corptools is not installed, step left out")
     if is_installed(DISCORD_APP):

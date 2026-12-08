@@ -18,10 +18,7 @@ class ChecklistStep(models.TextChoices):
     """
 
     # Checked automatically in this auth
-    CHARLINK = "charlink", _("Add all characters with CharLink")
-    CHARACTER_AUDIT = "character_audit", _(
-        "Activate Character Audit for all characters"
-    )
+    CHARACTERS_REGISTERED = "characters_registered", _("All Characters Registered")
     DISCORD = "discord", _("Activate Discord")
     MUMBLE = "mumble", _("Install Mumble and connect")
     # Ticked by the member, confirmed by a mentor

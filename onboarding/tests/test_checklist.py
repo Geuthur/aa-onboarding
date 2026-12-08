@@ -1,6 +1,5 @@
 # Standard Library
-import sys
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 from unittest.mock import patch
 
 # Third Party
@@ -30,7 +29,6 @@ def _items(sections) -> dict:
 
 
 @patch(MODULE_PATH + ".get_character_audit_active", return_value=set())
-@patch(MODULE_PATH + ".get_charlink_missing", return_value={})
 @patch(MODULE_PATH + ".is_installed", return_value=True)
 class TestBuildSections(AuthTestCase):
     @classmethod
@@ -48,8 +46,7 @@ class TestBuildSections(AuthTestCase):
         self.assertEqual(
             list(_items(sections)),
             [
-                ChecklistStep.CHARLINK,
-                ChecklistStep.CHARACTER_AUDIT,
+                ChecklistStep.CHARACTERS_REGISTERED,
                 ChecklistStep.DISCORD,
                 ChecklistStep.MUMBLE,
                 ChecklistStep.SIGMA_CHARLINK,
@@ -65,39 +62,30 @@ class TestBuildSections(AuthTestCase):
 
         self.assertEqual([item.step for item in sections[0].items], ["discord"])
 
-    def test_charlink_should_mark_characters_with_missing_apps(
-        self, _, mock_missing, __
-    ):
-        mock_missing.return_value = {self.alt.character_id: ["Member Audit"]}
-
-        item = _items(checklist.build_sections(self.member_user))["charlink"]
-
-        self.assertFalse(item.done)
-        by_id = {char.character_id: char for char in item.characters}
-        self.assertTrue(by_id[self.main.character_id].done)
-        self.assertFalse(by_id[self.alt.character_id].done)
-        self.assertEqual(by_id[self.alt.character_id].missing, ["Member Audit"])
-
-    def test_character_audit_should_mark_characters_without_active_audit(
-        self, _, __, mock_active
+    def test_characters_registered_should_mark_characters_without_active_audit(
+        self, _, mock_active
     ):
         mock_active.return_value = {self.main.character_id}
 
-        item = _items(checklist.build_sections(self.member_user))["character_audit"]
+        item = _items(checklist.build_sections(self.member_user))[
+            "characters_registered"
+        ]
 
         self.assertTrue(item.automatic)
         self.assertFalse(item.done)
-        self.assertEqual(item.link, checklist.CHARACTER_AUDIT_LINK)
+        self.assertEqual(item.link, checklist.CHARLINK_LINK)
         by_id = {char.character_id: char for char in item.characters}
         self.assertTrue(by_id[self.main.character_id].done)
         self.assertFalse(by_id[self.alt.character_id].done)
 
-    def test_character_audit_should_be_done_with_all_audits_active(
-        self, _, __, mock_active
+    def test_characters_registered_should_be_done_with_all_audits_active(
+        self, _, mock_active
     ):
         mock_active.return_value = {self.main.character_id, self.alt.character_id}
 
-        item = _items(checklist.build_sections(self.member_user))["character_audit"]
+        item = _items(checklist.build_sections(self.member_user))[
+            "characters_registered"
+        ]
 
         self.assertTrue(item.done)
 
@@ -165,7 +153,6 @@ class TestCountOpen(AuthTestCase):
         MODULE_PATH + ".get_character_audit_active",
         side_effect=lambda chars: {char.character_id for char in chars},
     )
-    @patch(MODULE_PATH + ".get_charlink_missing", return_value={})
     @patch(MODULE_PATH + ".is_installed", return_value=True)
     def test_should_count_characters_and_unconfirmed_ticks(self, *_):
         # Test Data: two characters, nothing done except one Goonfleet tick
@@ -182,7 +169,6 @@ class TestCountOpen(AuthTestCase):
         self.assertEqual(unconfirmed, 1)
 
 
-@patch(MODULE_PATH + ".get_charlink_missing", return_value={})
 @patch(MODULE_PATH + ".is_installed", return_value=False)
 class TestBuildChecklist(AuthTestCase):
     def test_should_create_member_and_report_newbie(self, *_):
@@ -206,45 +192,6 @@ class TestBuildChecklist(AuthTestCase):
         result = checklist.build_checklist(member.user)
 
         self.assertFalse(result.is_newbie)
-
-
-class TestGetCharlinkMissing(AuthTestCase):
-    def test_should_count_default_imports_only(self):
-        # Test Data: a fake charlink with one default and one director import
-        user = UserMainFactory()
-        main = user.profile.main_character
-        default_import = SimpleNamespace(
-            field_label="Member Audit",
-            default_initial_selection=True,
-            get_query_id=lambda: "memberaudit_default",
-        )
-        director_import = SimpleNamespace(
-            field_label="Corporation Audit",
-            default_initial_selection=False,
-            get_query_id=lambda: "corptools_corp",
-        )
-        character = SimpleNamespace(
-            character_id=main.character_id,
-            memberaudit_default=False,
-            corptools_corp=False,
-        )
-        utils = ModuleType("charlink.utils")
-        utils.get_user_linked_chars = lambda _user: {
-            "apps": {
-                "memberaudit": SimpleNamespace(imports=[default_import]),
-                "corptools": SimpleNamespace(imports=[director_import]),
-            },
-            "characters": [character],
-        }
-
-        # Test Action
-        with patch.dict(
-            sys.modules, {"charlink": ModuleType("charlink"), "charlink.utils": utils}
-        ):
-            result = checklist.get_charlink_missing(user)
-
-        # Expected Result
-        self.assertEqual(result, {main.character_id: ["Member Audit"]})
 
 
 class TestGetCharacterAuditActive(AuthTestCase):

@@ -76,7 +76,7 @@ class ForceRefreshRequest(Schema):
 
 
 class ChecklistCharacterSchema(Schema):
-    """One character of a checklist item, e.g. for CharLink or Goonfleet."""
+    """One character of a checklist item, e.g. for All Characters Registered or Goonfleet."""
 
     character_id: int
     character_name: str
