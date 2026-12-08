@@ -3,7 +3,7 @@ from http import HTTPStatus
 from unittest.mock import patch
 
 # Third Party
-from evesde_factory.allianceauth import EveCharacterFactory
+from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
 from evesde_factory.utils import add_character_to_user
 
 # Django
@@ -13,6 +13,7 @@ from django.utils import timezone
 # AA Onboarding
 from onboarding import __app_name__
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
+from onboarding.models.settings import ChecklistSettings
 from onboarding.tests import AuthTestCase
 from onboarding.tests.testdata.app import UserMainFactory
 from onboarding.tests.testdata.member import ChecklistTickFactory, MemberFactory
@@ -254,6 +255,19 @@ class TestMentorEndpoints(AuthTestCase):
         user_ids = [item["user_id"] for item in response.json()]
         self.assertIn(self.newbie.user_id, user_ids)
         self.assertIn(self.veteran.user_id, user_ids)
+
+    def test_list_members_should_only_show_checked_corporations(self, *_):
+        corporation = EveCorporationInfoFactory()
+        main = self.newbie.user.profile.main_character
+        main.corporation_id = corporation.corporation_id
+        main.save()
+        settings = ChecklistSettings.get_solo()
+        settings.corporations.add(corporation)
+
+        response = self.client.get(api_url("members/?newbies_only=false"))
+
+        user_ids = [item["user_id"] for item in response.json()]
+        self.assertEqual(user_ids, [self.newbie.user_id])
 
     def test_member_checklist(self, *_):
         response = self.client.get(api_url(f"members/{self.newbie.user_id}/checklist/"))

@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, call, patch
 import pook
 from aiopenapi3 import RequestError
 from celery.exceptions import Retry
+from evesde_factory.allianceauth import EveCorporationInfoFactory
 
 # Django
 from django.core.cache import cache
@@ -28,6 +29,7 @@ from onboarding.models.helpers.update_manager import (
     UpdateStatus,
 )
 from onboarding.models.member import Member, MemberUpdateStatus
+from onboarding.models.settings import ChecklistSettings
 from onboarding.providers import DOWNTIME_TIMER
 from onboarding.tests import AuthTestCase
 from onboarding.tests.testdata.app import UserMainFactory
@@ -103,6 +105,25 @@ class TestUpdateAllMembers(AuthTestCase):
         self.assertFalse(Member.objects.filter(user=no_access).exists())
         self.assertEqual(count, Member.objects.active().count())
         self.assertEqual(mock_update_member.apply_async.call_count, count)
+
+    def test_should_create_members_only_for_checked_corporations(
+        self, mock_update_member
+    ):
+        # Test Data
+        corporation = EveCorporationInfoFactory()
+        checked = UserMainFactory()
+        main = checked.profile.main_character
+        main.corporation_id = corporation.corporation_id
+        main.save()
+        unchecked = UserMainFactory()
+        ChecklistSettings.get_solo().corporations.add(corporation)
+
+        # Test Action
+        tasks.update_all_members()
+
+        # Expected Result
+        self.assertTrue(Member.objects.filter(user=checked).exists())
+        self.assertFalse(Member.objects.filter(user=unchecked).exists())
 
     def test_should_disable_orphans_before_queueing(self, mock_update_member):
         # Test Data

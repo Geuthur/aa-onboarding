@@ -2,7 +2,11 @@
 
 # Django
 from django.db import models
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+
+# Alliance Auth
+from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 
 # AA Onboarding
 from onboarding.models.checklist import ChecklistStep
@@ -33,6 +37,24 @@ class ChecklistSettings(models.Model):
         help_text=_("Show the step of the GSF Auth (every character registered)."),
     )
 
+    corporations = models.ManyToManyField(
+        EveCorporationInfo,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Corporations"),
+        help_text=_(
+            "Members whose main is in one of these corporations are checked. "
+            "Without corporations and alliances every user with access is checked."
+        ),
+    )
+    alliances = models.ManyToManyField(
+        EveAllianceInfo,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Alliances"),
+        help_text=_("Members whose main is in one of these alliances are checked."),
+    )
+
     def __str__(self) -> str:
         return str(_("Checklist settings"))
 
@@ -47,6 +69,27 @@ class ChecklistSettings(models.Model):
         if step == ChecklistStep.GOONFLEET:
             return self.goonfleet_enabled
         return True
+
+    def checked_users_q(self, prefix: str = "") -> Q:
+        """
+        Q object for the users that are checked, by the corporation or alliance of their main.
+
+        Args:
+            prefix: path from the filtered model to the user, e.g. ``"user__"``
+
+        Returns:
+            An empty Q (all users) when no corporation and no alliance is selected.
+        """
+        corporation_ids = list(
+            self.corporations.values_list("corporation_id", flat=True)
+        )
+        alliance_ids = list(self.alliances.values_list("alliance_id", flat=True))
+        if not corporation_ids and not alliance_ids:
+            return Q()
+        main = f"{prefix}profile__main_character__"
+        return Q(**{f"{main}corporation_id__in": corporation_ids}) | Q(
+            **{f"{main}alliance_id__in": alliance_ids}
+        )
 
     @classmethod
     def get_solo(cls) -> "ChecklistSettings":

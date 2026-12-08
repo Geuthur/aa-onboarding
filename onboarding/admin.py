@@ -2,6 +2,7 @@
 
 # Django
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
 
 # AA Onboarding
 from onboarding.models.settings import ChecklistSettings
@@ -12,6 +13,21 @@ class ChecklistSettingsAdmin(admin.ModelAdmin):
     """One row of settings: it can be changed, but not added twice or deleted."""
 
     list_display = ("__str__", "sigma_enabled", "goonfleet_enabled")
+    fieldsets = (
+        (_("Sections"), {"fields": ("sigma_enabled", "goonfleet_enabled")}),
+        (
+            _("Checked members"),
+            {
+                "fields": ("corporations", "alliances"),
+                "description": _(
+                    "Only members whose main is in one of the selected corporations "
+                    "or alliances are checked and listed. Leave both empty to check "
+                    "every user with access."
+                ),
+            },
+        ),
+    )
+    autocomplete_fields = ("corporations", "alliances")
 
     # pylint: disable=unused-argument
     def has_add_permission(self, request):

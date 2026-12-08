@@ -13,6 +13,7 @@ from allianceauth.services.tasks import QueueOnce
 from onboarding import app_settings
 from onboarding.managers.general import GeneralManager
 from onboarding.models.member import Member
+from onboarding.models.settings import ChecklistSettings
 from onboarding.providers import logger, retry_task_on_esi_error
 
 MAX_RETRIES_DEFAULT = 3
@@ -39,15 +40,17 @@ TASK_DEFAULTS_BIND_ONCE_OWNER = {
 @shared_task(**TASK_DEFAULTS_ONCE)
 def update_all_members(force_refresh: bool = False) -> int:
     """
-    Create the members of all users with `basic_access` and a main character,
-    and queue an update for every active member.
+    Create the members of all checked users with `basic_access` and a main
+    character (corporations and alliances in the checklist settings), and queue an update for every active member.
 
     Returns the number of queued updates.
     """
     Member.objects.disable_members_without_main()
 
-    users = User.objects.filter(profile__main_character__isnull=False).exclude(
-        onboarding_member__isnull=False
+    users = (
+        User.objects.filter(profile__main_character__isnull=False)
+        .filter(ChecklistSettings.get_solo().checked_users_q())
+        .exclude(onboarding_member__isnull=False)
     )
     for user in users:
         if GeneralManager.has_basic_access(user):
