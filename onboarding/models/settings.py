@@ -1,6 +1,7 @@
 """Settings module: which sections of the checklist the auth shows, set in the Django admin."""
 
 # Django
+from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -91,7 +92,7 @@ class ChecklistSettings(models.Model):
             **{f"{main}alliance_id__in": alliance_ids}
         )
 
-    def is_user_checked(self, user) -> bool:
+    def is_user_checked(self, user: User) -> bool:
         """
         Is the user checked, by the corporation or alliance of their main?
 
@@ -101,7 +102,7 @@ class ChecklistSettings(models.Model):
         checked_q = self.checked_users_q()
         if not checked_q:
             return True
-        return type(user).objects.filter(pk=user.pk).filter(checked_q).exists()
+        return User.objects.filter(pk=user.pk).filter(checked_q).exists()
 
     @classmethod
     def get_solo(cls) -> "ChecklistSettings":
