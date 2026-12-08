@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tick or untick a manual step of the own checklist */
+        /** Untick a step of the own checklist that the screenshot scan ticked */
         post: operations["onboarding_api_checklist_tick_step"];
         delete?: never;
         options?: never;
@@ -98,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm a manual step of a member (mentors only) */
+        /** Tick a Sigma step or confirm a Goonfleet character of a member (mentors only) */
         post: operations["onboarding_api_checklist_confirm_step"];
         delete?: never;
         options?: never;
@@ -146,7 +146,7 @@ export interface components {
     schemas: {
         /**
          * ChecklistCharacterSchema
-         * @description One character of a checklist item, e.g. for CharLink or Goonfleet.
+         * @description One character of a checklist item, e.g. for All Characters Registered or Goonfleet.
          */
         ChecklistCharacterSchema: {
             /** Character Id */
@@ -176,6 +176,7 @@ export interface components {
          *         step (str): The step, see `ChecklistStep`.
          *         label (str): The text of the step.
          *         automatic (bool): The auth checks the step itself; the member can not tick it.
+         *         mentor_only (bool): Only a mentor ticks the step; the tick is the confirmation.
          *         done (bool): The step is done (for character steps: for every character).
          *         detail (str | None): Why an automatic step is not done yet.
          *         link (str | None): Where the member does the step.
@@ -192,6 +193,11 @@ export interface components {
             label: string;
             /** Automatic */
             automatic: boolean;
+            /**
+             * Mentor Only
+             * @default false
+             */
+            mentor_only: boolean;
             /** Done */
             done: boolean;
             /** Detail */

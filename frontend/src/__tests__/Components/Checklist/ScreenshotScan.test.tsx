@@ -33,6 +33,7 @@ const item: ChecklistItemSchema = {
   step: "goonfleet",
   label: "Register the character",
   automatic: false,
+  mentor_only: false,
   done: false,
   confirmed: false,
   characters: [character(1, "Alpha Pilot"), character(2, "Bravo Miner", true), character(3, "Delta Hauler")],

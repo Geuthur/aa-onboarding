@@ -94,6 +94,7 @@ class ChecklistItemSchema(Schema):
         step (str): The step, see `ChecklistStep`.
         label (str): The text of the step.
         automatic (bool): The auth checks the step itself; the member can not tick it.
+        mentor_only (bool): Only a mentor ticks the step; the tick is the confirmation.
         done (bool): The step is done (for character steps: for every character).
         detail (str | None): Why an automatic step is not done yet.
         link (str | None): Where the member does the step.
@@ -107,6 +108,7 @@ class ChecklistItemSchema(Schema):
     step: str
     label: str
     automatic: bool
+    mentor_only: bool = False
     done: bool
     detail: str | None = None
     link: str | None = None
