@@ -35,6 +35,7 @@ Section Order:
 - All Characters Registered: checked through Character Audit (`CharacterAudit.active`) instead of the CharLink imports
 - Goonfleet: scan a screenshot of the GSF Auth characters page in the browser and tick the characters with status OK
 - Sigma Auth and Goonfleet sections can be switched off in the Django admin
+- Badge with the open checklist steps at the Onboarding entry of the Alliance Auth menu
 
 ### Changed
 
