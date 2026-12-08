@@ -76,14 +76,24 @@ describe("MembersPage", () => {
     await vi.waitFor(() => expect(api.loadMembers).toHaveBeenCalledWith(false));
   });
 
-  it("should open the checklist of the member on a click on the row", async () => {
+  it("should open the checklist of the member with the button", async () => {
+    vi.mocked(api.loadMembers).mockResolvedValue([member]);
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("link", { name: "Open the checklist of Alice" }));
+
+    expect(await screen.findByText("Member detail")).toBeInTheDocument();
+  });
+
+  it("should not open the checklist on a click on the row", async () => {
     vi.mocked(api.loadMembers).mockResolvedValue([member]);
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByText("Alice"));
 
-    expect(await screen.findByText("Member detail")).toBeInTheDocument();
+    expect(screen.queryByText("Member detail")).not.toBeInTheDocument();
   });
 
   it("should show the empty text without members", async () => {

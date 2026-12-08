@@ -36,6 +36,11 @@ Section Order:
 - Goonfleet: scan a screenshot of the GSF Auth characters page in the browser and tick the characters with status OK
 - Sigma Auth and Goonfleet sections can be switched off in the Django admin
 
+### Changed
+
+- Members list opens the checklist with a button instead of a click on the row; checklist buttons use the theme colors
+- Goonfleet screenshot scan shows an example of the GSF Auth characters page
+
 <!-- Links -->
 
 [in development]: https://github.com/Geuthur/aa-onboarding/commits/master "In Development"

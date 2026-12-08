@@ -103,5 +103,10 @@
   "Scan screenshot": "Scan screenshot",
   "Paste (Ctrl+V) or choose a screenshot of the characters page of the GSF Auth.": "Paste (Ctrl+V) or choose a screenshot of the characters page of the GSF Auth.",
   "Screenshot of the GSF Auth": "Screenshot of the GSF Auth",
-  "{{found}} of {{total}} characters found with the status OK.": "{{found}} of {{total}} characters found with the status OK."
+  "{{found}} of {{total}} characters found with the status OK.": "{{found}} of {{total}} characters found with the status OK.",
+  "Open the checklist of {{name}}": "Open the checklist of {{name}}",
+  "Hide example": "Hide example",
+  "Show example": "Show example",
+  "Example screenshot of the characters page of the GSF Auth": "Example screenshot of the characters page of the GSF Auth",
+  "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name.": "The screenshot must show \"GSF Auth\" at the top and every character with the status \"OK\" below its name."
 }

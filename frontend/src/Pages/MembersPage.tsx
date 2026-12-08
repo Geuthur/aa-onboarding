@@ -1,6 +1,6 @@
 // React
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 // Third Party
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +19,6 @@ const columnHelper = createBaseColumnHelper<MemberSchema>();
 /** The members with their open steps for the mentors. */
 export const MembersPage = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [newbiesOnly, setNewbiesOnly] = useQueryState("newbies", parseAsBoolean.withDefault(true));
 
   const { data, isLoading, isFetching, isError } = useQuery({
@@ -68,6 +67,20 @@ export const MembersPage = () => {
           <span className={`badge ${getValue() > 0 ? "bg-warning text-dark" : "bg-secondary"}`}>{getValue()}</span>
         ),
       }),
+      columnHelper.display({
+        id: "actions",
+        header: "",
+        meta: { align: "right" },
+        cell: ({ row }) => (
+          <Link
+            className="btn btn-sm btn-primary"
+            to={`/${ProjectName}/members/${row.original.user_id}/`}
+            aria-label={t("Open the checklist of {{name}}", { name: row.original.character_name })}
+          >
+            {t("Checklist")}
+          </Link>
+        ),
+      }),
     ],
     [t],
   );
@@ -93,7 +106,6 @@ export const MembersPage = () => {
         emptyText={t("No members found.")}
         exportFileName="members.csv"
         getRowId={(row) => String(row.user_id)}
-        onRowClick={(row) => navigate(`/${ProjectName}/members/${row.original.user_id}/`)}
       />
     </Card>
   );
