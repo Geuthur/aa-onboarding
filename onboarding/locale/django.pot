@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Onboarding\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-onboarding/\n"
-"POT-Creation-Date: 2026-12-08 22:43+0100\n"
+"POT-Creation-Date: 2026-12-08 23:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -95,14 +95,14 @@ msgid "Alliance Auth"
 msgstr ""
 
 #: onboarding/api/helpers/checklist.py:260 onboarding/models/settings.py:32
-msgid "Sigma Auth"
+msgid "SIGMA Auth"
 msgstr ""
 
 #: onboarding/api/helpers/checklist.py:271 onboarding/models/settings.py:37
 msgid "Goonfleet"
 msgstr ""
 
-#: onboarding/models/checklist.py:22
+#: onboarding/models/checklist.py:22 onboarding/models/checklist.py:26
 msgid "All Characters Registered"
 msgstr ""
 
@@ -112,10 +112,6 @@ msgstr ""
 
 #: onboarding/models/checklist.py:24
 msgid "Install Mumble and connect"
-msgstr ""
-
-#: onboarding/models/checklist.py:26
-msgid "Add all characters with CharLink"
 msgstr ""
 
 #: onboarding/models/checklist.py:28
@@ -168,7 +164,7 @@ msgid "Checklist settings"
 msgstr ""
 
 #: onboarding/models/settings.py:33
-msgid "Show the steps of the Sigma Auth (CharLink and Discord)."
+msgid "Show the steps of the SIGMA Auth (CharLink and Discord)."
 msgstr ""
 
 #: onboarding/models/settings.py:38
