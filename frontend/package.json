@@ -16,6 +16,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-table": "^9.3.1",
+    "@tesseract.js-data/eng": "^1.0.0",
     "aa-geuthur-react": "^2.0.0",
     "apexcharts": "^8.9.2",
     "csv-stringify": "^6.9.0",
@@ -30,7 +31,8 @@
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

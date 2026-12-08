@@ -147,6 +147,13 @@ class ChecklistTickRequest(Schema):
     done: bool
 
 
+class ChecklistTickCharactersRequest(Schema):
+    """Request body to tick a character step for several own characters at once."""
+
+    step: str
+    character_ids: list[int]
+
+
 class ChecklistConfirmRequest(Schema):
     """Request body of a mentor to confirm a manual step of a member."""
 

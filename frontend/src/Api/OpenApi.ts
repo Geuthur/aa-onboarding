@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/onboarding/api/checklist/tick-characters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tick a character step for several own characters at once */
+        post: operations["onboarding_api_checklist_tick_characters"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/onboarding/api/members/": {
         parameters: {
             query?: never;
@@ -252,6 +269,16 @@ export interface components {
             done: boolean;
         };
         /**
+         * ChecklistTickCharactersRequest
+         * @description Request body to tick a character step for several own characters at once.
+         */
+        ChecklistTickCharactersRequest: {
+            /** Step */
+            step: string;
+            /** Character Ids */
+            character_ids: number[];
+        };
+        /**
          * MemberSchema
          * @description A member in the overview of the mentors.
          */
@@ -450,6 +477,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChecklistTickRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistSchema"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorSchema"];
+                };
+            };
+        };
+    };
+    onboarding_api_checklist_tick_characters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTickCharactersRequest"];
             };
         };
         responses: {

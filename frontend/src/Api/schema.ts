@@ -13,5 +13,6 @@ export type ChecklistSectionSchema = components['schemas']['ChecklistSectionSche
 export type ChecklistItemSchema = components['schemas']['ChecklistItemSchema']
 export type ChecklistCharacterSchema = components['schemas']['ChecklistCharacterSchema']
 export type ChecklistTickRequest = components['schemas']['ChecklistTickRequest']
+export type ChecklistTickCharactersRequest = components['schemas']['ChecklistTickCharactersRequest']
 export type ChecklistConfirmRequest = components['schemas']['ChecklistConfirmRequest']
 export type MemberSchema = components['schemas']['MemberSchema']
