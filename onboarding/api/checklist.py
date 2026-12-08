@@ -171,8 +171,10 @@ class ApiEndpoints:
             if not GeneralManager.has_management_access(request.user):
                 return HTTPStatus.FORBIDDEN, {"error": _("Permission Denied")}
 
-            members = Member.objects.active().select_related(
-                "user__profile__main_character"
+            members = (
+                Member.objects.active()
+                .filter(ChecklistSettings.get_solo().checked_users_q("user__"))
+                .select_related("user__profile__main_character")
             )
             result = []
             for member in members:

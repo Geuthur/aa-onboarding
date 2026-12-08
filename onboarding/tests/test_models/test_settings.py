@@ -2,8 +2,15 @@
 from http import HTTPStatus
 from unittest.mock import patch
 
+# Third Party
+from evesde_factory.allianceauth import (
+    EveAllianceInfoFactory,
+    EveCorporationInfoFactory,
+)
+
 # Django
 from django.contrib import admin
+from django.contrib.auth.models import User
 from django.test import Client, RequestFactory
 
 # AA Onboarding
@@ -12,6 +19,7 @@ from onboarding.api.helpers import checklist
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
 from onboarding.models.settings import ChecklistSettings
 from onboarding.tests import AuthTestCase
+from onboarding.tests.testdata.app import UserMainFactory
 
 MODULE_PATH = "onboarding.api.helpers.checklist"
 
@@ -43,6 +51,57 @@ class TestChecklistSettings(AuthTestCase):
 
         settings.goonfleet_enabled = False
         self.assertFalse(settings.is_step_enabled(ChecklistStep.GOONFLEET))
+
+
+class TestCheckedUsers(AuthTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.corporation = EveCorporationInfoFactory()
+        cls.alliance = EveAllianceInfoFactory()
+        cls.in_corp = UserMainFactory()
+        cls.in_alliance = UserMainFactory()
+        cls.outside = UserMainFactory()
+        for user, corporation_id, alliance_id in (
+            (cls.in_corp, cls.corporation.corporation_id, None),
+            (cls.in_alliance, 1, cls.alliance.alliance_id),
+            (cls.outside, 2, None),
+        ):
+            main = user.profile.main_character
+            main.corporation_id = corporation_id
+            main.alliance_id = alliance_id
+            main.save()
+
+    def _checked(self, settings) -> set[int]:
+        users = User.objects.filter(
+            pk__in=[self.in_corp.pk, self.in_alliance.pk, self.outside.pk]
+        )
+        return set(
+            users.filter(settings.checked_users_q()).values_list("pk", flat=True)
+        )
+
+    def test_should_check_everyone_without_selection(self):
+        settings = ChecklistSettings.get_solo()
+
+        self.assertEqual(
+            self._checked(settings),
+            {self.in_corp.pk, self.in_alliance.pk, self.outside.pk},
+        )
+
+    def test_should_check_selected_corporations_and_alliances(self):
+        settings = ChecklistSettings.get_solo()
+        settings.corporations.add(self.corporation)
+        settings.alliances.add(self.alliance)
+
+        self.assertEqual(
+            self._checked(settings), {self.in_corp.pk, self.in_alliance.pk}
+        )
+
+    def test_should_check_only_the_selected_alliance(self):
+        settings = ChecklistSettings.get_solo()
+        settings.alliances.add(self.alliance)
+
+        self.assertEqual(self._checked(settings), {self.in_alliance.pk})
 
 
 @patch(MODULE_PATH + ".is_installed", return_value=False)
