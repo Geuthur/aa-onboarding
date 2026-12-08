@@ -39,6 +39,7 @@ Section Order:
 - Corporations and alliances to check can be selected in the checklist settings
 - Selected corporations and alliances check every main, also without `basic_access`
 - Users whose main is outside the selected corporations and alliances have no open steps and no menu badge; the alts of a checked main stay in the checklist
+- Django translation files for cs_CZ, fr_FR, it_IT, ko_KR, nl_NL and pl_PL
 
 ### Changed
 
