@@ -29,6 +29,7 @@ def _items(sections) -> dict:
     return {item.step: item for section in sections for item in section.items}
 
 
+@patch(MODULE_PATH + ".get_character_audit_active", return_value=set())
 @patch(MODULE_PATH + ".get_charlink_missing", return_value={})
 @patch(MODULE_PATH + ".is_installed", return_value=True)
 class TestBuildSections(AuthTestCase):
@@ -48,6 +49,7 @@ class TestBuildSections(AuthTestCase):
             list(_items(sections)),
             [
                 ChecklistStep.CHARLINK,
+                ChecklistStep.CHARACTER_AUDIT,
                 ChecklistStep.DISCORD,
                 ChecklistStep.MUMBLE,
                 ChecklistStep.SIGMA_CHARLINK,
@@ -56,14 +58,16 @@ class TestBuildSections(AuthTestCase):
             ],
         )
 
-    def test_should_leave_out_services_that_are_not_installed(self, mock_installed, _):
+    def test_should_leave_out_services_that_are_not_installed(self, mock_installed, *_):
         mock_installed.side_effect = lambda app: app == checklist.DISCORD_APP
 
         sections = checklist.build_sections(self.member_user)
 
         self.assertEqual([item.step for item in sections[0].items], ["discord"])
 
-    def test_charlink_should_mark_characters_with_missing_apps(self, _, mock_missing):
+    def test_charlink_should_mark_characters_with_missing_apps(
+        self, _, mock_missing, __
+    ):
         mock_missing.return_value = {self.alt.character_id: ["Member Audit"]}
 
         item = _items(checklist.build_sections(self.member_user))["charlink"]
@@ -73,6 +77,29 @@ class TestBuildSections(AuthTestCase):
         self.assertTrue(by_id[self.main.character_id].done)
         self.assertFalse(by_id[self.alt.character_id].done)
         self.assertEqual(by_id[self.alt.character_id].missing, ["Member Audit"])
+
+    def test_character_audit_should_mark_characters_without_active_audit(
+        self, _, __, mock_active
+    ):
+        mock_active.return_value = {self.main.character_id}
+
+        item = _items(checklist.build_sections(self.member_user))["character_audit"]
+
+        self.assertTrue(item.automatic)
+        self.assertFalse(item.done)
+        self.assertEqual(item.link, checklist.CHARACTER_AUDIT_LINK)
+        by_id = {char.character_id: char for char in item.characters}
+        self.assertTrue(by_id[self.main.character_id].done)
+        self.assertFalse(by_id[self.alt.character_id].done)
+
+    def test_character_audit_should_be_done_with_all_audits_active(
+        self, _, __, mock_active
+    ):
+        mock_active.return_value = {self.main.character_id, self.alt.character_id}
+
+        item = _items(checklist.build_sections(self.member_user))["character_audit"]
+
+        self.assertTrue(item.done)
 
     def test_discord_should_be_done_with_linked_account(self, *_):
         user = UserMainFactory()
@@ -134,6 +161,10 @@ class TestBuildSections(AuthTestCase):
 
 
 class TestCountOpen(AuthTestCase):
+    @patch(
+        MODULE_PATH + ".get_character_audit_active",
+        side_effect=lambda chars: {char.character_id for char in chars},
+    )
     @patch(MODULE_PATH + ".get_charlink_missing", return_value={})
     @patch(MODULE_PATH + ".is_installed", return_value=True)
     def test_should_count_characters_and_unconfirmed_ticks(self, *_):
@@ -214,3 +245,29 @@ class TestGetCharlinkMissing(AuthTestCase):
 
         # Expected Result
         self.assertEqual(result, {main.character_id: ["Member Audit"]})
+
+
+class TestGetCharacterAuditActive(AuthTestCase):
+    def test_should_return_characters_with_active_audit(self):
+        # Test Data: corptools is not installed in the tests, fake its model
+        character = EveCharacterFactory()
+        model = SimpleNamespace(objects=SimpleNamespace())
+        query = SimpleNamespace(
+            values_list=lambda *args, **kwargs: [character.character_id]
+        )
+        calls = []
+
+        def _filter(**kwargs):
+            calls.append(kwargs)
+            return query
+
+        model.objects.filter = _filter
+
+        # Test Action
+        with patch(MODULE_PATH + ".apps.get_model", return_value=model) as get_model:
+            result = checklist.get_character_audit_active([character])
+
+        # Expected Result
+        get_model.assert_called_once_with("corptools", "CharacterAudit")
+        self.assertEqual(result, {character.character_id})
+        self.assertEqual(calls, [{"character__in": [character], "active": True}])

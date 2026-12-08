@@ -2,7 +2,8 @@
 Build the checklist of a member.
 
 The steps of this auth are checked live: CharLink (every character added to
-every app it offers by default), Discord (account linked) and Mumble (account
+every app it offers by default), Character Audit (every character has an
+active audit in corptools), Discord (account linked) and Mumble (account
 exists and has connected once). A step whose service is not installed is left
 out. The steps of the Sigma auth and of Goonfleet can not be checked: the
 member ticks them, a mentor confirms them.
@@ -25,11 +26,13 @@ from onboarding.models.member import Member
 from onboarding.providers import logger
 
 CHARLINK_APP = "charlink"
+CORPTOOLS_APP = "corptools"
 DISCORD_APP = "allianceauth.services.modules.discord"
 MUMBLE_APP = "allianceauth.services.modules.mumble"
 
 SERVICES_LINK = "/services/"
 CHARLINK_LINK = "/charlink/"
+CHARACTER_AUDIT_LINK = "/audit/r/"
 
 
 def step_label(step: str) -> str:
@@ -99,6 +102,41 @@ def _charlink_item(user: User, characters) -> schema.ChecklistItemSchema:
         automatic=True,
         done=all(item.done for item in character_items),
         link=CHARLINK_LINK,
+        characters=character_items,
+    )
+
+
+def get_character_audit_active(characters) -> set[int]:
+    """
+    Return the IDs of the characters with an active Character Audit.
+
+    corptools shows the green tick of a character from `CharacterAudit.active`.
+    """
+    character_audit = apps.get_model("corptools", "CharacterAudit")
+    return set(
+        character_audit.objects.filter(
+            character__in=characters, active=True
+        ).values_list("character__character_id", flat=True)
+    )
+
+
+def _character_audit_item(characters) -> schema.ChecklistItemSchema:
+    active = get_character_audit_active(characters)
+    character_items = [
+        schema.ChecklistCharacterSchema(
+            character_id=character.character_id,
+            character_name=character.character_name,
+            portrait_url=get_character_portrait_url(character.character_id, size=32),
+            done=character.character_id in active,
+        )
+        for character in characters
+    ]
+    return schema.ChecklistItemSchema(
+        step=ChecklistStep.CHARACTER_AUDIT,
+        label=step_label(ChecklistStep.CHARACTER_AUDIT),
+        automatic=True,
+        done=all(item.done for item in character_items),
+        link=CHARACTER_AUDIT_LINK,
         characters=character_items,
     )
 
@@ -231,6 +269,10 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
         own_items.append(_charlink_item(user, characters))
     else:
         logger.debug("CharLink is not installed, step left out")
+    if is_installed(CORPTOOLS_APP):
+        own_items.append(_character_audit_item(characters))
+    else:
+        logger.debug("corptools is not installed, step left out")
     if is_installed(DISCORD_APP):
         own_items.append(_discord_item(user))
     if is_installed(MUMBLE_APP):

@@ -36,9 +36,10 @@ A checklist that walks new members through their onboarding:
 
 - **This auth** (checked automatically):
   - **CharLink**: every character is added to every app CharLink offers by default; characters with missing apps are marked
+  - **Character Audit**: every character has an active audit in corptools (green tick); characters without one are marked
   - **Discord**: a Discord account is linked
   - **Mumble**: a Mumble account exists and has connected at least once
-  - A step is left out when its service (CharLink, Discord, Mumble) is not installed
+  - A step is left out when its service (CharLink, corptools, Discord, Mumble) is not installed
 - **Sigma Auth** (ticked by the member): CharLink and Discord
 - **Goonfleet** (ticked by the member, once per character): every character is registered; characters that are not registered stay marked, also characters added later
 - **Mentors** (`manage_access`): see the checklists of all members, filter for new members and confirm the ticked steps after checking them together with the member. A ticked step without confirmation is shown as "Not confirmed"
@@ -69,7 +70,7 @@ Configure your Alliance Auth settings (`local.py`) as follows:
 INSTALLED_APPS = [
     # other apps
     "eve_sde",  # only if it not already existing
-    "onboarding",  # works best together with charlink, Discord and Mumble
+    "onboarding",  # works best together with charlink, corptools, Discord and Mumble
     # other apps?
 ]
 

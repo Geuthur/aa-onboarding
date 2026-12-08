@@ -32,6 +32,7 @@ Section Order:
 
 - App scaffold from the aa-example template
 - Onboarding checklist: CharLink, Discord and Mumble checked automatically, Sigma Auth and Goonfleet ticked by the member and confirmed by mentors
+- Character Audit step: every character needs an active audit in corptools
 
 <!-- Links -->
 
