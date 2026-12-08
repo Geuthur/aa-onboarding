@@ -9,6 +9,7 @@ import {
   loadChecklist,
   loadMemberChecklist,
   loadMembers,
+  tickCharacters,
   tickStep,
 } from "@/Api/calls/checklist";
 import { ProjectName } from "@/constants";
@@ -117,5 +118,20 @@ describe("Checklist API calls", () => {
     vi.spyOn(apiClient, "POST").mockResolvedValueOnce(fail({ error: "Permission Denied" }));
 
     await expect(confirmStep(5, "sigma_discord", true)).rejects.toThrow("Permission Denied");
+  });
+
+  it("tickCharacters should post the step and the characters", async () => {
+    vi.spyOn(apiClient, "POST").mockResolvedValueOnce(ok(checklist));
+
+    await expect(tickCharacters("goonfleet", [1, 2])).resolves.toEqual(checklist);
+    expect(apiClient.POST).toHaveBeenCalledWith(`/${ProjectName}/api/checklist/tick-characters/`, {
+      body: { step: "goonfleet", character_ids: [1, 2] },
+    });
+  });
+
+  it("tickCharacters should throw the message of the API", async () => {
+    vi.spyOn(apiClient, "POST").mockResolvedValueOnce(fail({ error: "Character not found" }));
+
+    await expect(tickCharacters("goonfleet", [9])).rejects.toThrow("Character not found");
   });
 });
