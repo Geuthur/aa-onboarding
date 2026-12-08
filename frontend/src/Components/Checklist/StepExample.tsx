@@ -22,6 +22,15 @@ interface Example {
 /** Example images of the steps that have one, by step. */
 const useExample = (step: string): Example | null => {
   const { t } = useTranslation();
+  if (step === "characters_registered") {
+    return {
+      images: [
+        { src: charlinkImage, alt: t("Example of the CharLink page") },
+        { src: charlinkSelectImage, alt: t("Example of the character selection of the EVE login") },
+      ],
+      caption: t('Open CharLink, press "Login" and select the character. Repeat this for every character.'),
+    };
+  }
   if (step === "sigma_charlink") {
     return {
       images: [

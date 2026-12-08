@@ -32,7 +32,7 @@ const checklist: ChecklistSchema = {
       title: "Auth",
       items: [
         {
-          step: "charlink",
+          step: "characters_registered",
           label: "Register all characters",
           automatic: true,
           mentor_only: false,
@@ -185,6 +185,10 @@ describe("Checklist", () => {
     expect(within(sigma).getByAltText("Example of the character selection of the EVE login")).toBeInTheDocument();
     await user.click(within(sigma).getByRole("button", { name: "Hide example" }));
     expect(within(sigma).queryByAltText("Example of the CharLink page of the SIGMA Auth")).not.toBeInTheDocument();
+
+    const auth = screen.getByTestId("item-characters_registered");
+    await user.click(within(auth).getByRole("button", { name: "Show example" }));
+    expect(within(auth).getByAltText("Example of the CharLink page")).toBeInTheDocument();
 
     const goonfleet = screen.getByTestId("item-goonfleet");
     await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
