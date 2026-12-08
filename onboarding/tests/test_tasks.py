@@ -106,12 +106,12 @@ class TestUpdateAllMembers(AuthTestCase):
         self.assertEqual(count, Member.objects.active().count())
         self.assertEqual(mock_update_member.apply_async.call_count, count)
 
-    def test_should_create_members_only_for_checked_corporations(
+    def test_should_create_members_of_checked_corporations_without_access(
         self, mock_update_member
     ):
         # Test Data
         corporation = EveCorporationInfoFactory()
-        checked = UserMainFactory()
+        checked = UserMainFactory(permissions__=[])
         main = checked.profile.main_character
         main.corporation_id = corporation.corporation_id
         main.save()
