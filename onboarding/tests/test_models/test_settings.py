@@ -5,8 +5,10 @@ from unittest.mock import patch
 # Third Party
 from evesde_factory.allianceauth import (
     EveAllianceInfoFactory,
+    EveCharacterFactory,
     EveCorporationInfoFactory,
 )
+from evesde_factory.utils import add_character_to_user
 
 # Django
 from django.contrib import admin
@@ -102,6 +104,44 @@ class TestCheckedUsers(AuthTestCase):
         settings.alliances.add(self.alliance)
 
         self.assertEqual(self._checked(settings), {self.in_alliance.pk})
+
+    def test_is_user_checked_should_check_everyone_without_selection(self):
+        settings = ChecklistSettings.get_solo()
+
+        self.assertTrue(settings.is_user_checked(self.outside))
+
+    def test_is_user_checked_should_only_check_the_main(self):
+        settings = ChecklistSettings.get_solo()
+        settings.corporations.add(self.corporation)
+
+        self.assertTrue(settings.is_user_checked(self.in_corp))
+        self.assertFalse(settings.is_user_checked(self.outside))
+
+    @patch(MODULE_PATH + ".is_installed", return_value=False)
+    def test_should_count_nothing_open_for_an_unchecked_user(self, _):
+        settings = ChecklistSettings.get_solo()
+        settings.corporations.add(self.corporation)
+
+        sections = checklist.build_sections(self.outside)
+
+        self.assertGreater(checklist.count_open(sections)[0], 0)
+        self.assertEqual(checklist.count_open_for_user(self.outside, sections), (0, 0))
+        self.assertEqual(checklist.build_checklist(self.outside).open_count, 0)
+
+    @patch(MODULE_PATH + ".is_installed", return_value=False)
+    def test_should_keep_the_alts_of_a_checked_user(self, _):
+        settings = ChecklistSettings.get_solo()
+        settings.corporations.add(self.corporation)
+        alt = EveCharacterFactory(corporation_id=2)
+        add_character_to_user(self.in_corp, alt)
+
+        sections = checklist.build_sections(self.in_corp)
+        open_count, _unconfirmed = checklist.count_open_for_user(self.in_corp, sections)
+
+        goonfleet = sections[-1].items[0]
+        self.assertIn(alt.character_id, [c.character_id for c in goonfleet.characters])
+        self.assertEqual(open_count, checklist.count_open(sections)[0])
+        self.assertGreater(open_count, 0)
 
 
 @patch(MODULE_PATH + ".is_installed", return_value=False)

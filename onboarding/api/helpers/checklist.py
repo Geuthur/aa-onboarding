@@ -212,6 +212,19 @@ def count_open(sections: list[schema.ChecklistSectionSchema]) -> tuple[int, int]
     return open_count, unconfirmed_count
 
 
+def count_open_for_user(
+    user: User, sections: list[schema.ChecklistSectionSchema]
+) -> tuple[int, int]:
+    """
+    Count the open and the unconfirmed steps of a user.
+
+    A user whose main is not in a checked corporation or alliance has nothing open.
+    """
+    if not ChecklistSettings.get_solo().is_user_checked(user):
+        return 0, 0
+    return count_open(sections)
+
+
 def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
     """Build the sections of the checklist of a user."""
     characters = list(get_user_characters(user))
@@ -267,7 +280,7 @@ def build_checklist(user: User) -> schema.ChecklistSchema:
     member = Member.objects.get_or_create_for_user(user)
     main = member.main_character
     sections = build_sections(user)
-    open_count, unconfirmed_count = count_open(sections)
+    open_count, unconfirmed_count = count_open_for_user(user, sections)
     return schema.ChecklistSchema(
         user_id=user.pk,
         character_id=main.character_id if main else None,
