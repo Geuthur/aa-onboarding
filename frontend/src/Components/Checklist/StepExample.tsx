@@ -64,7 +64,6 @@ export const StepExampleButton = ({ step, shown, onToggle }: StepExampleButtonPr
     <Button
       size="sm"
       variant="secondary"
-      className="py-0"
       aria-expanded={shown}
       aria-controls={`example-${step}`}
       onClick={onToggle}
