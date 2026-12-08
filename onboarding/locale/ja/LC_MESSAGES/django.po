@@ -1,0 +1,152 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AA Onboarding\n"
+"Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
+"onboarding/\n"
+"POT-Creation-Date: 2026-12-08 22:43+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Sections"
+msgstr ""
+
+msgid "Checked members"
+msgstr ""
+
+msgid ""
+"Only members whose main is in one of the selected corporations or alliances "
+"are checked and listed. Leave both empty to check every user with access."
+msgstr ""
+
+msgid "Permission Denied"
+msgstr ""
+
+msgid "This step can not be ticked"
+msgstr ""
+
+msgid "This step is switched off"
+msgstr ""
+
+msgid "This step has no characters"
+msgstr ""
+
+msgid "This step needs a character"
+msgstr ""
+
+msgid "Character not found"
+msgstr ""
+
+msgid "This step is ticked by a mentor"
+msgstr ""
+
+msgid "This step is ticked by the screenshot scan"
+msgstr ""
+
+msgid "This step can not be ticked with a screenshot"
+msgstr ""
+
+msgid "Member not found"
+msgstr ""
+
+msgid "Checklist"
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "No Discord account linked"
+msgstr ""
+
+msgid "No Mumble account"
+msgstr ""
+
+msgid "Mumble account has never connected"
+msgstr ""
+
+msgid "Alliance Auth"
+msgstr ""
+
+msgid "Sigma Auth"
+msgstr ""
+
+msgid "Goonfleet"
+msgstr ""
+
+msgid "All Characters Registered"
+msgstr ""
+
+msgid "Activate Discord"
+msgstr ""
+
+msgid "Install Mumble and connect"
+msgstr ""
+
+msgid "Add all characters with CharLink"
+msgstr ""
+
+msgid "Register the character"
+msgstr ""
+
+msgid "Can access this app, Onboarding."
+msgstr ""
+
+msgid "Can see the checklists of all members and confirm their steps."
+msgstr ""
+
+msgid "Full access to Onboarding."
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Token Error"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Incomplete"
+msgstr ""
+
+msgid "In Progress"
+msgstr ""
+
+msgid "Corporation History"
+msgstr ""
+
+msgid "Checklist settings"
+msgstr ""
+
+msgid "Show the steps of the Sigma Auth (CharLink and Discord)."
+msgstr ""
+
+msgid "Show the step of the GSF Auth (every character registered)."
+msgstr ""
+
+msgid "Corporations"
+msgstr ""
+
+msgid ""
+"Members whose main is in one of these corporations are checked. Without "
+"corporations and alliances every user with access is checked."
+msgstr ""
+
+msgid "Alliances"
+msgstr ""
+
+msgid "Members whose main is in one of these alliances are checked."
+msgstr ""
