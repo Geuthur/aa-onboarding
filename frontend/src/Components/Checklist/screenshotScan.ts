@@ -59,7 +59,7 @@ export interface ScanResult {
 
 /** The header must be in the upper part of the screenshot. */
 const HEADER_AREA = 0.25;
-/** Names from this length may have one wrong character. */
+/** Names from this length may have one wrong character (a similar letter, or one missing or extra). */
 const FUZZY_MIN_LENGTH = 5;
 
 /**
@@ -75,15 +75,29 @@ export const normalize = (text: string): string =>
     .replace(/rn/g, "m")
     .replace(/vv/g, "w");
 
-/** Levenshtein distance, stops early above `max`. */
-export const editDistance = (a: string, b: string, max = 1): number => {
+/**
+ * Letters Tesseract mixes up, after `normalize`. A wrong letter in a name only counts when it
+ * is one of these, so "Geulhur" stands for Geuthur, but "Garthd" never for Glrthd.
+ */
+const SIMILAR_LETTERS = ["ltfj", "oce", "un", "hb", "gq", "s5", "z2", "b8", "vy"];
+
+/** Can Tesseract have read one letter as the other? */
+export const similarLetters = (a: string, b: string): boolean =>
+  a === b || SIMILAR_LETTERS.some((group) => group.includes(a) && group.includes(b));
+
+/**
+ * Levenshtein distance, stops early above `max`. With `onlySimilar`, a wrong letter costs
+ * `max + 1` unless Tesseract can mix the two up; missing or extra letters cost 1.
+ */
+export const editDistance = (a: string, b: string, max = 1, onlySimilar = false): number => {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const current = [i];
     let rowMin = i;
     for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const same = a[i - 1] === b[j - 1];
+      const cost = same ? 0 : onlySimilar && !similarLetters(a[i - 1], b[j - 1]) ? max + 1 : 1;
       current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
       rowMin = Math.min(rowMin, current[j]);
     }
@@ -108,7 +122,7 @@ const sameName = (read: string, name: string, tolerant: boolean): boolean => {
   if (!tolerant) return false;
   const a = normalize(read);
   const b = normalize(name);
-  return a === b || (b.length >= FUZZY_MIN_LENGTH && editDistance(a, b) <= 1);
+  return a === b || (b.length >= FUZZY_MIN_LENGTH && editDistance(a, b, 1, true) <= 1);
 };
 
 /** Names close to another name of the member are only matched exactly. */
@@ -226,10 +240,15 @@ export const matchScreenshot = (ocr: OcrResult, characters: ScanCharacter[], kin
 const tesseractBase = (): string => new URL(/* @vite-ignore */ "../tesseract/", import.meta.url).href;
 
 /**
- * Screenshots are read at twice their size: small text such as the character badges of the
- * SIGMA Auth is not readable for Tesseract otherwise. Large images are scaled less.
+ * Tesseract reads best when the text is about 20 to 30 pixels high. Screenshots differ in
+ * resolution and zoom, so they are read at twice their size first; when the words are still
+ * small (median below `MIN_WORD_HEIGHT`), they are read again at the size that gives
+ * `WORD_HEIGHT`. Images are never larger than `MAX_SIZE`.
  */
-const SCALE = 2;
+const FIRST_SCALE = 2;
+const MAX_SCALE = 4;
+const MIN_WORD_HEIGHT = 20;
+const WORD_HEIGHT = 26;
 const MAX_SIZE = 8192;
 
 interface ScaledImage {
@@ -238,11 +257,8 @@ interface ScaledImage {
 }
 
 /** Draw the image enlarged on a canvas and read its colors, null when the browser can not. */
-const scaleImage = async (image: Blob): Promise<ScaledImage | null> => {
-  if (typeof createImageBitmap !== "function") return null;
-  const bitmap = await createImageBitmap(image).catch(() => null);
-  if (!bitmap) return null;
-  const scale = Math.max(1, Math.min(SCALE, MAX_SIZE / Math.max(bitmap.width, bitmap.height)));
+const scaleImage = (bitmap: ImageBitmap, wanted: number): ScaledImage | null => {
+  const scale = Math.max(1, Math.min(wanted, MAX_SIZE / Math.max(bitmap.width, bitmap.height)));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -262,6 +278,23 @@ const scaleImage = async (image: Blob): Promise<ScaledImage | null> => {
   };
 };
 
+/** Median height of the words with at least three letters, null without such words. */
+export const medianWordHeight = (lines: OcrLine[]): number | null => {
+  const heights = lines
+    .flatMap((line) => line.words)
+    .filter((word) => /[a-z]{3,}/i.test(word.text))
+    .map((word) => word.bbox.y1 - word.bbox.y0)
+    .sort((a, b) => a - b);
+  return heights.length > 0 ? heights[Math.floor(heights.length / 2)] : null;
+};
+
+/** Scale for a second reading when the words are too small, null when the first one is fine. */
+export const rescaleFor = (lines: OcrLine[], scale: number): number | null => {
+  const height = medianWordHeight(lines);
+  if (height === null || height >= MIN_WORD_HEIGHT || scale >= MAX_SCALE) return null;
+  return Math.min(MAX_SCALE, (scale * WORD_HEIGHT) / height);
+};
+
 /** Read the text of an image with Tesseract.js, loaded on first use. */
 export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
   const { createWorker } = await import("tesseract.js");
@@ -273,16 +306,28 @@ export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
     gzip: true,
   });
   try {
-    const scaled = await scaleImage(image);
-    const { data } = await worker.recognize(scaled?.canvas ?? image, {}, { blocks: true });
-    const lines: OcrLine[] = (data.blocks ?? []).flatMap((block) =>
-      block.paragraphs.flatMap((paragraph) =>
-        paragraph.lines.map((line) => ({
-          bbox: line.bbox,
-          words: line.words.map((word) => ({ text: word.text, bbox: word.bbox })),
-        })),
-      ),
-    );
+    const read = async (source: HTMLCanvasElement | Blob): Promise<OcrLine[]> => {
+      const { data } = await worker.recognize(source, {}, { blocks: true });
+      return (data.blocks ?? []).flatMap((block) =>
+        block.paragraphs.flatMap((paragraph) =>
+          paragraph.lines.map((line) => ({
+            bbox: line.bbox,
+            words: line.words.map((word) => ({ text: word.text, bbox: word.bbox })),
+          })),
+        ),
+      );
+    };
+    const bitmap = typeof createImageBitmap === "function" ? await createImageBitmap(image).catch(() => null) : null;
+    let scaled = bitmap ? scaleImage(bitmap, FIRST_SCALE) : null;
+    let lines = await read(scaled?.canvas ?? image);
+    const rescale = bitmap && scaled ? rescaleFor(lines, scaled.canvas.width / bitmap.width) : null;
+    if (bitmap && rescale) {
+      const larger = scaleImage(bitmap, rescale);
+      if (larger) {
+        scaled = larger;
+        lines = await read(larger.canvas);
+      }
+    }
     const height = lines.reduce((max, line) => Math.max(max, line.bbox.y1), 0);
     return { lines, height: scaled?.canvas.height ?? height, pixel: scaled?.pixel };
   } finally {

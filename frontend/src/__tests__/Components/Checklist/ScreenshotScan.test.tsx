@@ -51,11 +51,11 @@ const gsfPage = {
   ],
 };
 
-const renderScan = () => {
+const renderScan = (scanItem: ChecklistItemSchema = item) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <ScreenshotScan item={item} />
+      <ScreenshotScan item={scanItem} />
     </QueryClientProvider>,
   );
   return client;
@@ -125,6 +125,16 @@ describe("ScreenshotScan", () => {
       "This is not a screenshot of the Character Audit of the SIGMA Auth.",
     );
     expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(api.tickCharacters).not.toHaveBeenCalled();
+  });
+
+  it("should say when a pasted screenshot belongs to a step that is already done", async () => {
+    vi.mocked(scan.recognizeScreenshot).mockResolvedValueOnce(gsfPage);
+    renderScan({ ...item, step: "sigma_charlink" });
+
+    fireEvent.paste(document, { clipboardData: { files: [image()] } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This screenshot belongs to a step that is already done.");
     expect(api.tickCharacters).not.toHaveBeenCalled();
   });
 

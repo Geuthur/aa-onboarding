@@ -51,7 +51,7 @@ Section Order:
 - SIGMA Auth: All Characters Registered is ticked by a screenshot scan of the Character Audit (green border per character) and confirmed by mentors
 - Goonfleet: link to the characters page of the GSF Auth
 - Mentors: Confirm instead of Done for SIGMA Discord, Confirm all per step with characters, Reset for a scanned character without confirmation, no links of the member
-- Screenshot scan reads the image at twice its size, so small text like the SIGMA badges is found
+- Screenshot scan: reads small text again at a larger size, a wrong letter in a name only counts when Tesseract mixes the two up
 
 ### Fixed
 

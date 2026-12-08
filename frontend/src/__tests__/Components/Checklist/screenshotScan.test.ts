@@ -10,6 +10,8 @@ import {
   matchScreenshot,
   normalize,
   type OcrLine,
+  rescaleFor,
+  similarLetters,
   type OcrResult,
   type PixelReader,
 } from "@/Components/Checklist/screenshotScan";
@@ -50,6 +52,38 @@ describe("editDistance", () => {
   });
 });
 
+describe("similarLetters", () => {
+  it("should only pair letters Tesseract mixes up", () => {
+    expect(similarLetters("t", "l")).toBe(true);
+    expect(similarLetters("u", "n")).toBe(true);
+    expect(similarLetters("a", "l")).toBe(false);
+    expect(similarLetters("e", "l")).toBe(false);
+  });
+
+  it("should only allow similar wrong letters in editDistance", () => {
+    expect(editDistance("geulhur", "geuthur", 1, true)).toBe(1);
+    expect(editDistance("garthd", "glrthd", 1, true)).toBe(2);
+    expect(editDistance("geuthr", "geuthur", 1, true)).toBe(1);
+  });
+});
+
+describe("rescaleFor", () => {
+  const words = (height: number): OcrLine[] => [
+    { bbox: { x0: 0, y0: 0, x1: 100, y1: height }, words: [{ text: "Geuthur", bbox: { x0: 0, y0: 0, x1: 100, y1: height } }] },
+  ];
+
+  it("should read small words again at a larger size", () => {
+    expect(rescaleFor(words(13), 2)).toBe(4);
+    expect(rescaleFor(words(16), 2)).toBeCloseTo(3.25);
+  });
+
+  it("should keep words that are large enough or the largest size", () => {
+    expect(rescaleFor(words(24), 2)).toBeNull();
+    expect(rescaleFor(words(10), 4)).toBeNull();
+    expect(rescaleFor([], 2)).toBeNull();
+  });
+});
+
 describe("hasGsfHeader", () => {
   it("should only accept GSF Auth at the top", () => {
     expect(hasGsfHeader(page([]))).toBe(true);
@@ -69,6 +103,22 @@ describe("matchScreenshot", () => {
     );
 
     expect(result).toEqual({ isAuthPage: true, foundIds: [1, 2, 3] });
+  });
+
+  it("should not take another name with one different letter for a character", () => {
+    // Glrthd is not on the page; Garthd and Gerthd belong to someone else
+    const result = matchScreenshot(
+      page([
+        line(300, [["Garthd", 92], ["Gerthd", 391], ["Geulhur", 695]]),
+        line(323, [["ok", 92], ["ok", 391], ["ok", 695]]),
+      ]),
+      [
+        { character_id: 1, character_name: "Geuthur" },
+        { character_id: 2, character_name: "Glrthd" },
+      ],
+    );
+
+    expect(result).toEqual({ isAuthPage: true, foundIds: [1] });
   });
 
   it("should not count a name without OK below", () => {

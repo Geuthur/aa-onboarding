@@ -112,7 +112,15 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
         }
       },
       skip: () => setState(previous.current),
-      fail: (error) => setState({ kind: "error", message: error ? errorMessage(error) : texts.wrongPage }),
+      fail: (error, otherPage) =>
+        setState({
+          kind: "error",
+          message: error
+            ? errorMessage(error)
+            : otherPage
+              ? t("This screenshot belongs to a step that is already done.")
+              : texts.wrongPage,
+        }),
     };
   });
   // Registered once, so the scans keep the order of the page (SIGMA before Goonfleet)
@@ -125,7 +133,7 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
         start: () => pasteTarget.current?.start(),
         scan: async (ocr) => pasteTarget.current?.scan(ocr),
         skip: () => pasteTarget.current?.skip(),
-        fail: (error) => pasteTarget.current?.fail(error),
+        fail: (error, otherPage) => pasteTarget.current?.fail(error, otherPage),
       }),
     [],
   );
