@@ -162,7 +162,9 @@ describe("Checklist", () => {
     const user = userEvent.setup();
     const { invalidate } = setup("own");
 
-    expect(within(screen.getByTestId("item-sigma_charlink")).queryByRole("button")).toBeNull();
+    expect(
+      within(screen.getByTestId("item-sigma_charlink")).queryAllByRole("button").map((button) => button.textContent),
+    ).toEqual(["Show example"]);
     expect(within(screen.getByTestId("item-sigma_discord")).queryByRole("button")).toBeNull();
     expect(within(screen.getByTestId("character-goonfleet-1001")).queryByRole("button")).toBeNull();
 
@@ -170,6 +172,27 @@ describe("Checklist", () => {
     expect(api.tickStep).toHaveBeenCalledWith("goonfleet", false, 1002);
     expect(api.confirmStep).not.toHaveBeenCalled();
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.Menu }));
+  });
+
+  it("should toggle the example next to the name of a step", async () => {
+    const user = userEvent.setup();
+    setup("own");
+
+    const sigma = screen.getByTestId("item-sigma_charlink");
+    expect(within(sigma).queryByAltText("Example of the CharLink page of the SIGMA Auth")).not.toBeInTheDocument();
+    await user.click(within(sigma).getByRole("button", { name: "Show example" }));
+    expect(within(sigma).getByAltText("Example of the CharLink page of the SIGMA Auth")).toBeInTheDocument();
+    expect(within(sigma).getByAltText("Example of the character selection of the EVE login")).toBeInTheDocument();
+    await user.click(within(sigma).getByRole("button", { name: "Hide example" }));
+    expect(within(sigma).queryByAltText("Example of the CharLink page of the SIGMA Auth")).not.toBeInTheDocument();
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
+    expect(
+      within(goonfleet).getByAltText("Example screenshot of the characters page of the GSF Auth"),
+    ).toBeInTheDocument();
+    expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
+    expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
   });
 
   it("mentor mode: Done and Undo for Sigma, Confirm for Goonfleet call confirmStep", async () => {

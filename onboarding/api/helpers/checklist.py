@@ -257,7 +257,7 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
         sections.append(
             schema.ChecklistSectionSchema(
                 key="sigma",
-                title=_("Sigma Auth"),
+                title=_("SIGMA Auth"),
                 items=[
                     _character_item(ChecklistStep.SIGMA_CHARLINK, characters, ticks),
                     _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),

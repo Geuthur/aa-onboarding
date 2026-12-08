@@ -4,15 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // Third Party
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "aa-geuthur-react";
-import { ImageIcon, ScanSearch } from "lucide-react";
-import { Alert, Button, Figure, Spinner } from "react-bootstrap";
+import { ScanSearch } from "lucide-react";
+import { Alert, Button, Spinner } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 // AA Onboarding
 import { checklistQueryKeys, tickCharacters } from "@/Api/calls/checklist";
 import type { ChecklistItemSchema } from "@/Api/schema";
-// Inlined as data URL, so it works from the Django static folder without a base path
-import exampleImage from "@/assets/gsf-auth-example.png?inline";
 import { matchScreenshot, recognizeScreenshot } from "@/Components/Checklist/screenshotScan";
 
 export interface ScreenshotScanProps {
@@ -35,7 +33,6 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<ScanState>({ kind: "idle" });
-  const [showExample, setShowExample] = useState(false);
   const characters = useMemo(() => item.characters ?? [], [item.characters]);
 
   const { mutateAsync } = useMutation({
@@ -94,16 +91,6 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
           {scanning ? <Spinner size="sm" className="me-1" /> : <ScanSearch size={16} className="me-1" />}
           {scanning ? t("Scanning screenshot …") : t("Scan screenshot")}
         </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          aria-expanded={showExample}
-          aria-controls="gsf-auth-example"
-          onClick={() => setShowExample((value) => !value)}
-        >
-          <ImageIcon size={16} className="me-1" />
-          {showExample ? t("Hide example") : t("Show example")}
-        </Button>
         <small className="text-body-secondary">
           {t("Paste (Ctrl+V) or choose a screenshot of the characters page of the GSF Auth.")}
         </small>
@@ -120,22 +107,6 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
           }}
         />
       </div>
-      {showExample && (
-        <Figure id="gsf-auth-example" className="mt-2 mb-0 d-block">
-          <Figure.Image
-            src={exampleImage}
-            alt={t("Example screenshot of the characters page of the GSF Auth")}
-            className="border rounded mb-1"
-            fluid
-            style={{ maxWidth: 600 }}
-          />
-          <Figure.Caption>
-            {t(
-              'The screenshot must show "GSF Auth" at the top and every character with the status "OK" below its name.',
-            )}
-          </Figure.Caption>
-        </Figure>
-      )}
       {state.kind === "error" && (
         <Alert variant="danger" className="mt-2 mb-0 py-2" role="alert">
           {state.message}

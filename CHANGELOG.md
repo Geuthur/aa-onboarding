@@ -46,6 +46,7 @@ Section Order:
 - Goonfleet screenshot scan shows an example of the GSF Auth characters page
 - Migrations squashed into a single `0001_initial` (no release yet)
 - Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
+- SIGMA Auth: section renamed, CharLink step named All Characters Registered with CharLink example images; the Show example button sits next to the step name
 
 <!-- Links -->
 

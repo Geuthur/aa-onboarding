@@ -29,8 +29,8 @@ class ChecklistSettings(models.Model):
 
     sigma_enabled = models.BooleanField(
         default=True,
-        verbose_name=_("Sigma Auth"),
-        help_text=_("Show the steps of the Sigma Auth (CharLink and Discord)."),
+        verbose_name=_("SIGMA Auth"),
+        help_text=_("Show the steps of the SIGMA Auth (CharLink and Discord)."),
     )
     goonfleet_enabled = models.BooleanField(
         default=True,
