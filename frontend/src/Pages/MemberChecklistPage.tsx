@@ -25,7 +25,7 @@ export const MemberChecklistPage = () => {
   return (
     <Card className="border-0 bg-transparent">
       <BaseSectionHeader name={t("Member checklist")}>
-        <Link className="btn btn-sm btn-outline-light" to={`/${ProjectName}/members/`}>
+        <Link className="btn btn-sm btn-secondary" to={`/${ProjectName}/members/`}>
           {t("Back to members")}
         </Link>
       </BaseSectionHeader>

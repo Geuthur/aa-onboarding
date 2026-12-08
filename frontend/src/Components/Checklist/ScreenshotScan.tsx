@@ -87,7 +87,7 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
   return (
     <div className="mt-2" data-testid="screenshot-scan">
       <div className="d-flex flex-wrap align-items-center gap-2">
-        <Button size="sm" variant="outline-info" disabled={scanning} onClick={() => inputRef.current?.click()}>
+        <Button size="sm" variant="primary" disabled={scanning} onClick={() => inputRef.current?.click()}>
           {scanning ? <Spinner size="sm" className="me-1" /> : <ScanSearch size={16} className="me-1" />}
           {scanning ? t("Scanning screenshot …") : t("Scan screenshot")}
         </Button>

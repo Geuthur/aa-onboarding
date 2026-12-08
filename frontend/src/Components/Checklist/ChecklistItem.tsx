@@ -69,7 +69,7 @@ const ActionButton = ({ mode, done, confirmed, disabled, label, onTick, onConfir
     return (
       <Button
         size="sm"
-        variant={done ? "outline-secondary" : "success"}
+        variant={done ? "secondary" : "success"}
         disabled={disabled}
         aria-label={`${done ? t("Undo") : t("Done")}${suffix}`}
         onClick={() => onTick(!done)}
@@ -81,7 +81,7 @@ const ActionButton = ({ mode, done, confirmed, disabled, label, onTick, onConfir
   return (
     <Button
       size="sm"
-      variant={confirmed ? "outline-secondary" : "success"}
+      variant={confirmed ? "secondary" : "success"}
       disabled={disabled}
       aria-label={`${confirmed ? t("Remove confirmation") : t("Confirm")}${suffix}`}
       onClick={() => onConfirm(!confirmed)}
@@ -168,7 +168,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
         </div>
         <div className="d-flex gap-2 flex-shrink-0">
           {item.link && !item.done && (
-            <a className="btn btn-sm btn-outline-light" href={item.link}>
+            <a className="btn btn-sm btn-primary" href={item.link}>
               {t("Open")}
             </a>
           )}
