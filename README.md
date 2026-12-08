@@ -45,6 +45,8 @@ A checklist that walks new members through their onboarding:
 - **New members**: a member counts as new while the main character is in its current corporation for at most `ONBOARDING_NEWBIE_DAYS` days (default 60). The join date comes from the public corporation history (ESI, no token needed) and is updated once a day; until it is known, the member counts as new
 - **Menu badge**: the number of open steps of the user
 
+![Checklist](https://raw.githubusercontent.com/Geuthur/aa-onboarding/master/onboarding/docs/images/preview-1.png)
+
 ## Installation<a name="installation"></a>
 
 > [!NOTE]
