@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/example/api/characters/": {
+    "/onboarding/api/characters/": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** List the characters visible to the user */
-        get: operations["example_api_character_list_characters"];
+        get: operations["onboarding_api_character_list_characters"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21,7 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/example/api/characters/{character_id}/": {
+    "/onboarding/api/characters/{character_id}/": {
         parameters: {
             query?: never;
             header?: never;
@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get a character with the status of its sections */
-        get: operations["example_api_character_get_character"];
+        get: operations["onboarding_api_character_get_character"];
         put?: never;
         post?: never;
         delete?: never;
@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/example/api/characters/{character_id}/update/": {
+    "/onboarding/api/characters/{character_id}/update/": {
         parameters: {
             query?: never;
             header?: never;
@@ -48,22 +48,22 @@ export interface paths {
         get?: never;
         put?: never;
         /** Queue an update of a character */
-        post: operations["example_api_character_update_character"];
+        post: operations["onboarding_api_character_update_character"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/example/api/menu/": {
+    "/onboarding/api/menu/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Example navigation menu */
-        get: operations["example_api_general_get_menu"];
+        /** Get Onboarding navigation menu */
+        get: operations["onboarding_api_general_get_menu"];
         put?: never;
         post?: never;
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/example/api/user/": {
+    "/onboarding/api/user/": {
         parameters: {
             query?: never;
             header?: never;
@@ -80,7 +80,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get User */
-        get: operations["example_api_general_get_user"];
+        get: operations["onboarding_api_general_get_user"];
         put?: never;
         post?: never;
         delete?: never;
@@ -89,7 +89,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/example/api/settings/": {
+    "/onboarding/api/settings/": {
         parameters: {
             query?: never;
             header?: never;
@@ -97,9 +97,9 @@ export interface paths {
             cookie?: never;
         };
         /** Get current user's settings */
-        get: operations["example_api_general_get_user_settings"];
+        get: operations["onboarding_api_general_get_user_settings"];
         /** Update current user's settings */
-        put: operations["example_api_general_update_user_settings"];
+        put: operations["onboarding_api_general_update_user_settings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -258,10 +258,10 @@ export interface components {
         };
         /**
          * MenuModalSchema
-         * @description Schema for menu modals, including the example modal.
+         * @description Schema for menu modals, including the onboarding modal.
          */
         MenuModalSchema: {
-            create_example?: components["schemas"]["ModalSchema"] | null;
+            create_onboarding?: components["schemas"]["ModalSchema"] | null;
         };
         /**
          * MenuSchema
@@ -361,7 +361,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    example_api_character_list_characters: {
+    onboarding_api_character_list_characters: {
         parameters: {
             query?: never;
             header?: never;
@@ -390,7 +390,7 @@ export interface operations {
             };
         };
     };
-    example_api_character_get_character: {
+    onboarding_api_character_get_character: {
         parameters: {
             query?: never;
             header?: never;
@@ -430,7 +430,7 @@ export interface operations {
             };
         };
     };
-    example_api_character_update_character: {
+    onboarding_api_character_update_character: {
         parameters: {
             query?: never;
             header?: never;
@@ -474,7 +474,7 @@ export interface operations {
             };
         };
     };
-    example_api_general_get_menu: {
+    onboarding_api_general_get_menu: {
         parameters: {
             query?: never;
             header?: never;
@@ -503,7 +503,7 @@ export interface operations {
             };
         };
     };
-    example_api_general_get_user: {
+    onboarding_api_general_get_user: {
         parameters: {
             query?: never;
             header?: never;
@@ -532,7 +532,7 @@ export interface operations {
             };
         };
     };
-    example_api_general_get_user_settings: {
+    onboarding_api_general_get_user_settings: {
         parameters: {
             query?: never;
             header?: never;
@@ -561,7 +561,7 @@ export interface operations {
             };
         };
     };
-    example_api_general_update_user_settings: {
+    onboarding_api_general_update_user_settings: {
         parameters: {
             query?: never;
             header?: never;

@@ -1,7 +1,7 @@
 // Third Party
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// AA Example
+// AA Onboarding
 import { apiClient } from "@/Api/Api";
 import { characterQueryKeys, loadCharacter, loadCharacters, updateCharacter } from "@/Api/calls/character";
 import { ProjectName } from "@/constants";

@@ -1,4 +1,4 @@
-// AA Example
+// AA Onboarding
 import type { components } from "@/Api/OpenApi";
 
 // General

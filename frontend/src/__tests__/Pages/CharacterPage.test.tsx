@@ -7,7 +7,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// AA Example
+// AA Onboarding
 import * as characterApi from "@/Api/calls/character";
 import { ProjectName } from "@/constants";
 import { CharacterPage } from "@/Pages/CharacterPage";

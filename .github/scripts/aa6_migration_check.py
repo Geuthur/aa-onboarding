@@ -1,5 +1,5 @@
 """
-Seed and verify Example data across the Alliance Auth 5 -> 6 database upgrade.
+Seed and verify Onboarding data across the Alliance Auth 5 -> 6 database upgrade.
 
 Usage (from the repository root, DJANGO_SETTINGS_MODULE must be set):
     python .github/scripts/aa6_migration_check.py seed <snapshot.json>
@@ -30,8 +30,8 @@ import django  # noqa: E402
 
 django.setup()
 
-# AA Example App
-from example.models import CharacterOwner, CharacterUpdateStatus  # noqa: E402
+# AA Onboarding App
+from onboarding.models import CharacterOwner, CharacterUpdateStatus  # noqa: E402
 
 CHARACTERS = [
     # (character_id, character_name)

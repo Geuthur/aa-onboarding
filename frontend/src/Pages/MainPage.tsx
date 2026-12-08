@@ -12,7 +12,7 @@ function MainPage() {
 			<Card className="mt-3 bg-dark border-secondary">
 				<Card.Body>
 					<div className="d-flex align-items-center justify-content-between gap-3">
-						<span>Example Content</span>
+						<span>Onboarding Content</span>
 						<Link className="btn btn-sm btn-outline-light" to="styleguide/">
 							Style Guide
 						</Link>

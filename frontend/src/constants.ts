@@ -1,2 +1,2 @@
-export const AppName = "aa-example";
-export const ProjectName = "example";
+export const AppName = "aa-onboarding";
+export const ProjectName = "onboarding";

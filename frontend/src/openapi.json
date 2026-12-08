@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Example API",
+    "title": "Onboarding API",
     "version": "0.5.0",
     "description": ""
   },
   "paths": {
-    "/example/api/characters/": {
+    "/onboarding/api/characters/": {
       "get": {
-        "operationId": "example_api_character_list_characters",
+        "operationId": "onboarding_api_character_list_characters",
         "summary": "List the characters visible to the user",
         "parameters": [],
         "responses": {
@@ -47,9 +47,9 @@
         ]
       }
     },
-    "/example/api/characters/{character_id}/": {
+    "/onboarding/api/characters/{character_id}/": {
       "get": {
-        "operationId": "example_api_character_get_character",
+        "operationId": "onboarding_api_character_get_character",
         "summary": "Get a character with the status of its sections",
         "parameters": [
           {
@@ -104,9 +104,9 @@
         ]
       }
     },
-    "/example/api/characters/{character_id}/update/": {
+    "/onboarding/api/characters/{character_id}/update/": {
       "post": {
-        "operationId": "example_api_character_update_character",
+        "operationId": "onboarding_api_character_update_character",
         "summary": "Queue an update of a character",
         "parameters": [
           {
@@ -178,10 +178,10 @@
         ]
       }
     },
-    "/example/api/menu/": {
+    "/onboarding/api/menu/": {
       "get": {
-        "operationId": "example_api_general_get_menu",
-        "summary": "Get Example navigation menu",
+        "operationId": "onboarding_api_general_get_menu",
+        "summary": "Get Onboarding navigation menu",
         "parameters": [],
         "responses": {
           "200": {
@@ -215,9 +215,9 @@
         ]
       }
     },
-    "/example/api/user/": {
+    "/onboarding/api/user/": {
       "get": {
-        "operationId": "example_api_general_get_user",
+        "operationId": "onboarding_api_general_get_user",
         "summary": "Get User",
         "parameters": [],
         "responses": {
@@ -252,9 +252,9 @@
         ]
       }
     },
-    "/example/api/settings/": {
+    "/onboarding/api/settings/": {
       "get": {
-        "operationId": "example_api_general_get_user_settings",
+        "operationId": "onboarding_api_general_get_user_settings",
         "summary": "Get current user's settings",
         "parameters": [],
         "responses": {
@@ -289,7 +289,7 @@
         ]
       },
       "put": {
-        "operationId": "example_api_general_update_user_settings",
+        "operationId": "onboarding_api_general_update_user_settings",
         "summary": "Update current user's settings",
         "parameters": [],
         "responses": {
@@ -648,9 +648,9 @@
         "type": "object"
       },
       "MenuModalSchema": {
-        "description": "Schema for menu modals, including the example modal.",
+        "description": "Schema for menu modals, including the onboarding modal.",
         "properties": {
-          "create_example": {
+          "create_onboarding": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ModalSchema"

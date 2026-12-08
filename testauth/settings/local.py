@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from .base import *
 
-PACKAGE = "example"
+PACKAGE = "onboarding"
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.10/howto/static-files/
