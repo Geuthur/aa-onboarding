@@ -65,14 +65,15 @@ interface ActionButtonProps {
 
 /**
  * Buttons of a manual step:
- * - member: Undo for a character the screenshot scan ticked, nothing else
+ * - member: Undo for a character the screenshot scan ticked and no mentor confirmed yet
  * - mentor: Done/Undo for mentor steps, Confirm/Remove confirmation for scanned characters
  */
 const ActionButton = ({ mode, mentorOnly, done, confirmed, disabled, label, onTick, onConfirm }: ActionButtonProps) => {
   const { t } = useTranslation();
   const suffix = label ? ` ${label}` : "";
   if (mode === "own") {
-    if (mentorOnly || !done) return null;
+    // A confirmed character stays, only the mentor removes the confirmation
+    if (mentorOnly || !done || confirmed) return null;
     return (
       <Button
         size="sm"
