@@ -39,6 +39,7 @@ Section Order:
 ### Changed
 
 - Members list opens the checklist with a button instead of a click on the row; checklist buttons use the theme colors
+- Goonfleet screenshot scan shows an example of the GSF Auth characters page
 
 <!-- Links -->
 
