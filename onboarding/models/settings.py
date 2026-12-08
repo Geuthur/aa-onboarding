@@ -91,6 +91,18 @@ class ChecklistSettings(models.Model):
             **{f"{main}alliance_id__in": alliance_ids}
         )
 
+    def is_user_checked(self, user) -> bool:
+        """
+        Is the user checked, by the corporation or alliance of their main?
+
+        Only the main counts, the alts of a checked user stay in the checklist.
+        Every user is checked when no corporation and no alliance is selected.
+        """
+        checked_q = self.checked_users_q()
+        if not checked_q:
+            return True
+        return type(user).objects.filter(pk=user.pk).filter(checked_q).exists()
+
     @classmethod
     def get_solo(cls) -> "ChecklistSettings":
         """The settings row, created with the defaults if it is missing."""

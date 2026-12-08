@@ -25,7 +25,7 @@ class TestOnboardingMenuItem(AuthTestCase):
         item = OnboardingMenuItem()
         return item, item.render(request)
 
-    @patch(MODULE_PATH + ".count_open", return_value=(3, 1))
+    @patch(MODULE_PATH + ".count_open_for_user", return_value=(3, 1))
     @patch(MODULE_PATH + ".build_sections", return_value=[])
     def test_should_show_the_open_steps_as_badge(self, mock_sections, *_):
         item, html = self._render(self.member_user)
@@ -34,7 +34,7 @@ class TestOnboardingMenuItem(AuthTestCase):
         self.assertEqual(item.count, 3)
         mock_sections.assert_called_once_with(self.member_user)
 
-    @patch(MODULE_PATH + ".count_open", return_value=(0, 2))
+    @patch(MODULE_PATH + ".count_open_for_user", return_value=(0, 2))
     @patch(MODULE_PATH + ".build_sections", return_value=[])
     def test_should_show_no_badge_without_open_steps(self, *_):
         item, _html = self._render(self.member_user)
