@@ -6,6 +6,10 @@ import { useTranslation } from "react-i18next";
 
 // AA Onboarding
 import type { ChecklistCharacterSchema, ChecklistItemSchema } from "@/Api/schema";
+import { ScreenshotScan } from "@/Components/Checklist/ScreenshotScan";
+
+/** Step whose characters can be ticked from a screenshot of the GSF Auth. */
+const SCREENSHOT_STEP = "goonfleet";
 
 export type ChecklistMode = "own" | "mentor";
 
@@ -158,6 +162,9 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
             <small className="text-warning d-block">{t("Not confirmed")}</small>
           )}
           {manual && item.confirmed && !hasCharacters && <ConfirmedText by={item.confirmed_by} at={item.confirmed_at} />}
+          {mode === "own" && item.step === SCREENSHOT_STEP && hasCharacters && !item.done && (
+            <ScreenshotScan item={item} />
+          )}
         </div>
         <div className="d-flex gap-2 flex-shrink-0">
           {item.link && !item.done && (
