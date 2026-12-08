@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test the database upgrade of Example from Alliance Auth 5 to Alliance Auth 6.
+# Test the database upgrade of Onboarding from Alliance Auth 5 to Alliance Auth 6.
 #
 #   1. AA 5: migrate a fresh database with the migrations of the last release
 #      (skipped if there is no release tag or it has no migrations of the app)
@@ -12,7 +12,7 @@
 # Step 1 temporarily replaces the migrations of the app; the script restores it.
 set -euo pipefail
 
-APP=example
+APP=onboarding
 # Apps installed only in the AA 5 test settings (no release for AA 6 yet).
 # Alliance Auth 6 refuses to switch primary keys while migrations of apps that are
 # not installed exist, so these are uninstalled (migrate <app> zero) before step 3.

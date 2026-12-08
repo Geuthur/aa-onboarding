@@ -7,7 +7,7 @@ import { BellOff, Settings2 } from "lucide-react";
 import { Card } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
-// AA Example
+// AA Onboarding
 import type { UserSettingsSchema, UserSettingsUpdateRequest } from "@/Api/schema";
 
 // Styles
@@ -41,7 +41,7 @@ export const SettingsPage: React.FC = () => {
           <Settings2 size={24} aria-hidden="true" />
           <div>
             <h1 className={styles["title"]}>{t("Settings")}</h1>
-            <p className={styles["description"]}>{t("Manage your Example preferences.")}</p>
+            <p className={styles["description"]}>{t("Manage your Onboarding preferences.")}</p>
           </div>
         </Card.Header>
 
@@ -53,7 +53,7 @@ export const SettingsPage: React.FC = () => {
                 <label htmlFor="disable-notifications">{t("Disable all notifications")}</label>
               </div>
               <p className={styles["setting-description"]}>
-                {t("When enabled, Example will not send notifications to your Alliance Auth or Discord account.")}
+                {t("When enabled, Onboarding will not send notifications to your Alliance Auth or Discord account.")}
               </p>
               {updateMutation.isError && (
                 <p className={styles["error-message"]} role="alert">

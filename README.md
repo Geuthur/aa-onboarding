@@ -1,16 +1,12 @@
-# AA Example.<a name="aa-example"></a>
+# AA Onboarding.<a name="aa-onboarding"></a>
 
-> [!NOTE]
-> This repository is a template. Create a new app with `make init-app` instead of renaming by hand, see [Create a New App from this Template](#create-a-new-app-from-this-template).
-
-A Example App that templating example to example
+Onboarding checklist for new members in Alliance Auth.
 
 ______________________________________________________________________
 
 <!-- mdformat-toc start --slug=github --maxlevel=6 --minlevel=1 -->
 
-- [AA Example.](#aa-example)
-  - [Create a New App from this Template](#create-a-new-app-from-this-template)
+- [AA Onboarding.](#aa-onboarding)
   - [Features](#features)
   - [Installation](#installation)
     - [Step 1 - Install the Package](#step-1---install-the-package)
@@ -34,35 +30,6 @@ ______________________________________________________________________
 
 <!-- mdformat-toc end -->
 
-## Create a New App from this Template<a name="create-a-new-app-from-this-template"></a>
-
-Create the repository from this template on GitHub, clone it and run the script once with the Python package name, the repository (PyPI) name and the verbose name of the new app:
-
-```shell
-make init-app NAME=ledger APPNAME=aa-ledger VERBOSE="AA Ledger"
-```
-
-The script `scripts/init_app.py` (Python standard library only) reads the current names from `.make/config.ini` and
-
-- replaces `example` → `ledger`, `Example` → `Ledger`, `EXAMPLE` → `LEDGER`, `aa-example` → `aa-ledger`, `AA Example` → `AA Ledger` and `AA-Example` → `AA-Ledger` in every text file, at word boundaries (`examples` or `example.com` stay as they are; in `LICENSE` only the app names change),
-- renames `example/`, `example/templates/example/`, `example/static/example/` and every other file or directory with the old names,
-- sets `__version__` to `0.1.0` and resets `CHANGELOG.md` to an empty "In Development" section,
-- reports every replacement and rename at the end.
-
-Source maps of the built frontend, the ESI specification `openapi_<date>.json` and files ignored by git are skipped. Options go into `INIT_ARGS`:
-
-| Option                     | Effect                                                                                                                                                                                                                                                            |
-| :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--dry-run`                | Only report what would change.                                                                                                                                                                                                                                    |
-| `--drop-migrations`        | Remove the migrations of the template (`0001_initial.py` of the `character` module). Keep them if the module stays as your pattern, otherwise run `make migrations` afterwards.                                                                                   |
-| `--drop-template-override` | Remove the `TEMPLATE ONLY` override of `permissions` in `tests/testdata/app.py`. Do this together with making the `General` model concrete (remove `abstract = True` and `managed = False` in `models/general.py`), the override only exists for abstract models. |
-
-```shell
-make init-app NAME=ledger APPNAME=aa-ledger VERBOSE="AA Ledger" INIT_ARGS="--drop-migrations --drop-template-override"
-```
-
-The script stays in `scripts/` after the run, so it can be repeated on a fresh copy. Afterwards replace `ledger/docs/images/preview-1.png` with a screenshot of the new app and run `make tox-tests`, `make react-test`, `make react-lint` and `make react-build`.
-
 ## Features<a name="features"></a>
 
 - **Modern React SPA Frontend**:
@@ -73,18 +40,18 @@ The script stays in `scripts/` after the run, so it can be repeated on a fresh c
   - Full internationalization (`i18next` / `react-i18next`) with translations for 12 languages
   - Type-safe API communication using `openapi-fetch` and auto-generated TypeScript schemas
 - **Django Ninja REST API**:
-  - Modular API endpoints (`/example/api/`) with interactive OpenAPI documentation
-  - Central access check: `urls.py` wraps all API URLs in `basic_access_required` (`example/api/auth.py`), so only users with `basic_access` reach an endpoint, the schema or the docs; endpoints only check higher permissions and object access
+  - Modular API endpoints (`/onboarding/api/`) with interactive OpenAPI documentation
+  - Central access check: `urls.py` wraps all API URLs in `basic_access_required` (`onboarding/api/auth.py`), so only users with `basic_access` reach an endpoint, the schema or the docs; endpoints only check higher permissions and object access
   - Automated schema and TypeScript type generation via Makefile
-- **Example Boilerplate**:
+- **Onboarding Boilerplate**:
   - Clean Alliance Auth app architecture (models, managers, tasks, forms, and views)
   - Pre-configured unit tests for backend (`AuthTestCase`) and frontend (`Vitest` + Testing Library)
-  - User notifications (`example/thirdparty/discord.py`): the Celery tasks `send_user_notification` (Alliance Auth notification plus a Discord direct message over `allianceauth-discordbot` or `discordproxy`, skipped for users with `UserSettings.disable_notifications`) and `send_webhook_notification` (Discord webhook over `dhooks-lite`); the Discord packages are optional and the file is the same in every app except for the package name
+  - User notifications (`onboarding/thirdparty/discord.py`): the Celery tasks `send_user_notification` (Alliance Auth notification plus a Discord direct message over `allianceauth-discordbot` or `discordproxy`, skipped for users with `UserSettings.disable_notifications`) and `send_webhook_notification` (Discord webhook over `dhooks-lite`); the Discord packages are optional and the file is the same in every app except for the package name
 
 ## Installation<a name="installation"></a>
 
 > [!NOTE]
-> AA Example needs at least Alliance Auth v5
+> AA Onboarding needs at least Alliance Auth v5
 > Please make sure to update your Alliance Auth before you install this APP
 
 ### Step 1 - Install the Package<a name="step-1---install-the-package"></a>
@@ -92,7 +59,7 @@ The script stays in `scripts/` after the run, so it can be repeated on a fresh c
 Make sure you're in your virtual environment (venv) of your Alliance Auth then install the pakage.
 
 ```shell
-pip install aa-example
+pip install aa-onboarding
 ```
 
 ### Step 2 - Configure Alliance Auth<a name="step-2---configure-alliance-auth"></a>
@@ -103,7 +70,7 @@ Configure your Alliance Auth settings (`local.py`) as follows:
 INSTALLED_APPS = [
     # other apps
     "eve_sde",  # only if it not already existing
-    "example",
+    "onboarding",
     # other apps?
 ]
 
@@ -116,9 +83,9 @@ INSTALLED_APPS = ["modeltranslation"] + INSTALLED_APPS
 To set up the Scheduled Tasks add following code to your `local.py`
 
 ```python
-if "example" in INSTALLED_APPS:
-    CELERYBEAT_SCHEDULE["AA Example :: Update Characters"] = {
-        "task": "example.tasks.update_all_characters",
+if "onboarding" in INSTALLED_APPS:
+    CELERYBEAT_SCHEDULE["AA Onboarding :: Update Characters"] = {
+        "task": "onboarding.tasks.update_all_characters",
         "schedule": crontab(minute="*/30"),
     }
 ```
@@ -129,23 +96,23 @@ To set up the Logger add following code to your `local.py`
 Ensure that you have writing permission in logs folder.
 
 ```python
-LOGGING["handlers"]["example_file"] = {
+LOGGING["handlers"]["onboarding_file"] = {
     "level": "INFO",
     "class": "logging.handlers.RotatingFileHandler",
-    "filename": os.path.join(BASE_DIR, "log/example.log"),
+    "filename": os.path.join(BASE_DIR, "log/onboarding.log"),
     "formatter": "verbose",
     "maxBytes": 1024 * 1024 * 5,
     "backupCount": 5,
 }
-LOGGING["loggers"]["extensions.example"] = {
-    "handlers": ["example_file"],
+LOGGING["loggers"]["extensions.onboarding"] = {
+    "handlers": ["onboarding_file"],
     "level": "DEBUG",
 }
 ```
 
 ### Step 4 - Migrate & Preload EVE SDE Data<a name="step-4---migrate--preload-eve-sde-data"></a>
 
-AA Example uses EVE SDE data to map IDs to names for EveTypes. You will need to preload some data from SDE once.
+AA Onboarding uses EVE SDE data to map IDs to names for EveTypes. You will need to preload some data from SDE once.
 
 ```shell
 python manage.py migrate eve_sde
@@ -157,33 +124,33 @@ python manage.py esde_load_sde
 Migrate the app and collect static.
 
 ```shell
-python manage.py migrate example
+python manage.py migrate onboarding
 python manage.py collectstatic --noinput
 ```
 
 ### Step 5 - Setting up Permissions<a name="step-5---setting-up-permissions"></a>
 
-With the Following IDs you can set up the permissions for the Example
+With the Following IDs you can set up the permissions for the Onboarding
 
-| ID              | Description                   | Details                                                         |
-| :-------------- | :---------------------------- | :-------------------------------------------------------------- |
-| `basic_access`  | Can access the Example module | All members with this permission can access the Example module. |
-| `manage_access` | Can Manage Example module     | Can manage application settings and data.                       |
-| `full_access`   | Full access to Example module | Administrative access with full management permissions.         |
+| ID              | Description                      | Details                                                            |
+| :-------------- | :------------------------------- | :----------------------------------------------------------------- |
+| `basic_access`  | Can access the Onboarding module | All members with this permission can access the Onboarding module. |
+| `manage_access` | Can Manage Onboarding module     | Can manage application settings and data.                          |
+| `full_access`   | Full access to Onboarding module | Administrative access with full management permissions.            |
 
 ### Step 6 - (Optional) Setting up Compatibilies<a name="step-6---optional-setting-up-compatibilies"></a>
 
 The Following Settings can be setting up in the `local.py`
 
-- EXAMPLE_APP_NAME: `"YOURNAME"` - Set the name of the APP
-- EXAMPLE_TASKS_TIME_LIMIT: `1200` - Defines the time (in seconds) a task will timeout
-- EXAMPLE_STALE_TYPES: `{"wallet": 60}` - Minutes after which a section is fetched from ESI again
+- ONBOARDING_APP_NAME: `"YOURNAME"` - Set the name of the APP
+- ONBOARDING_TASKS_TIME_LIMIT: `1200` - Defines the time (in seconds) a task will timeout
+- ONBOARDING_STALE_TYPES: `{"wallet": 60}` - Minutes after which a section is fetched from ESI again
 
-If you set up EXAMPLE_LOGGER_USE to `True` you need to add the following code below:
+If you set up ONBOARDING_LOGGER_USE to `True` you need to add the following code below:
 
 ## Frontend Development (React SPA)<a name="frontend-development-react-spa"></a>
 
-The user interface of AA Example is built as a modern React Single-Page Application (SPA) located in the `frontend/` directory.
+The user interface of AA Onboarding is built as a modern React Single-Page Application (SPA) located in the `frontend/` directory.
 
 ### Tech Stack<a name="tech-stack"></a>
 
@@ -252,18 +219,18 @@ sections, its update status, a task, an API and a page. Copy its files, rename
 
 ### Backend<a name="backend"></a>
 
-| File                                                                         | Purpose                                                                                                                                                                                                                  |
-| :--------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `example/models/<module>.py`                                                 | The owner model with `UpdateManagerMixin`, `get_esi_scopes()`, `get_token()` and one `update_<section>()` method per section; its `<Module>UpdateStatus(UpdateStatusBaseModel)`                                          |
-| `example/models/helpers/update_manager.py`                                   | Shared: add the `<Module>UpdateSection` choices (one value per ESI section) and the stale minutes in `app_settings.EXAMPLE_STALE_TYPES`                                                                                  |
-| `example/managers/<module>.py`                                               | `AccessQuerySet`/`AccessManager` subclasses (`visible_to`, `manage_to`), the ESI fetch (`update_<section>_esi` → `update_section_if_changed`) and the update status manager                                              |
-| `example/api/schema.py`                                                      | The Ninja schemas of the module (response and request separately)                                                                                                                                                        |
-| `example/api/helpers/<module>.py`                                            | `get_<entity>(request, id, manage=False)` on top of `api/helpers/core.get_object_with_access`                                                                                                                            |
-| `example/api/<module>.py`                                                    | `ApiEndpoints` with `tags`, `summary` and every status code in `response`; register it in `example/api/__init__.py`. No check of `basic_access` here: `urls.py` does that for the whole API with `basic_access_required` |
-| `example/tasks.py`                                                           | `update_all_<module>s` (periodic) and `update_<module>` (per owner, inside `retry_task_on_esi_error`)                                                                                                                    |
-| `example/__init__.py`                                                        | Add the ESI operation ids to `__operations__`                                                                                                                                                                            |
-| `example/tests/testdata/<module>.py`                                         | Factories of the module (`aa-evesde-factory` for Alliance Auth objects)                                                                                                                                                  |
-| `example/tests/test_models/`, `test_managers/`, `test_api/`, `test_tasks.py` | Tests; ESI calls with `pook` under the real ESI URL                                                                                                                                                                      |
+| File                                                                            | Purpose                                                                                                                                                                                                                     |
+| :------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onboarding/models/<module>.py`                                                 | The owner model with `UpdateManagerMixin`, `get_esi_scopes()`, `get_token()` and one `update_<section>()` method per section; its `<Module>UpdateStatus(UpdateStatusBaseModel)`                                             |
+| `onboarding/models/helpers/update_manager.py`                                   | Shared: add the `<Module>UpdateSection` choices (one value per ESI section) and the stale minutes in `app_settings.ONBOARDING_STALE_TYPES`                                                                                  |
+| `onboarding/managers/<module>.py`                                               | `AccessQuerySet`/`AccessManager` subclasses (`visible_to`, `manage_to`), the ESI fetch (`update_<section>_esi` → `update_section_if_changed`) and the update status manager                                                 |
+| `onboarding/api/schema.py`                                                      | The Ninja schemas of the module (response and request separately)                                                                                                                                                           |
+| `onboarding/api/helpers/<module>.py`                                            | `get_<entity>(request, id, manage=False)` on top of `api/helpers/core.get_object_with_access`                                                                                                                               |
+| `onboarding/api/<module>.py`                                                    | `ApiEndpoints` with `tags`, `summary` and every status code in `response`; register it in `onboarding/api/__init__.py`. No check of `basic_access` here: `urls.py` does that for the whole API with `basic_access_required` |
+| `onboarding/tasks.py`                                                           | `update_all_<module>s` (periodic) and `update_<module>` (per owner, inside `retry_task_on_esi_error`)                                                                                                                       |
+| `onboarding/__init__.py`                                                        | Add the ESI operation ids to `__operations__`                                                                                                                                                                               |
+| `onboarding/tests/testdata/<module>.py`                                         | Factories of the module (`aa-evesde-factory` for Alliance Auth objects)                                                                                                                                                     |
+| `onboarding/tests/test_models/`, `test_managers/`, `test_api/`, `test_tasks.py` | Tests; ESI calls with `pook` under the real ESI URL                                                                                                                                                                         |
 
 ### Frontend<a name="frontend"></a>
 
@@ -285,7 +252,7 @@ sections, its update status, a task, an API and a page. Copy its files, rename
 
 ## Translations<a name="translations"></a>
 
-[![Translations](https://weblate.geuthur.de/widget/allianceauth/aa-example/multi-auto.svg)](https://weblate.geuthur.de/engage/allianceauth/)
+[![Translations](https://weblate.geuthur.de/widget/allianceauth/aa-onboarding/multi-auto.svg)](https://weblate.geuthur.de/engage/allianceauth/)
 
 The texts of the app live in the namespace `translation` (`frontend/i18n/<lng>/translation.json`). The texts of the shared components live in the namespace `aa-geuthur-react`; the package bundles them and registers them with i18next itself, so the app neither copies nor loads them. Both are translated on Weblate, the package in its own component. The scanner (`make react-translations`) maintains only `en`, which holds the English text as value. The other language files hold only real translations, as Weblate writes them; a missing key falls back to English at runtime (`fallbackLng: "en"`).
 
@@ -298,4 +265,4 @@ Please ensure you read the [Contribution Guidelines]
 
 <!-- MD Links -->
 
-[contribution guidelines]: https://github.com/Geuthur/aa-example/blob/master/CONTRIBUTING.md "Contribution Guidelines"
+[contribution guidelines]: https://github.com/Geuthur/aa-onboarding/blob/master/CONTRIBUTING.md "Contribution Guidelines"

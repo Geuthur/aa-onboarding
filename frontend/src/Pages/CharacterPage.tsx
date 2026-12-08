@@ -4,7 +4,7 @@ import { BaseSectionHeader } from "aa-geuthur-react";
 import { Alert, Card } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
-// AA Example
+// AA Onboarding
 import { characterQueryKeys, loadCharacters, updateCharacter } from "@/Api/calls/character";
 import { CharacterTable } from "@/Components/Character/CharacterTable";
 

@@ -7,7 +7,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
-// AA Example
+// AA Onboarding
 import type { CharacterSchema } from "@/Api/schema";
 import { CharacterStatusBadge } from "@/Components/Character/CharacterStatusBadge";
 

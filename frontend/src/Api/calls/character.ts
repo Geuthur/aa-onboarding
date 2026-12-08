@@ -1,7 +1,7 @@
 // Third Party
 import { apiErrorMessage } from "aa-geuthur-react";
 
-// AA Example
+// AA Onboarding
 import { apiClient } from "@/Api/Api";
 import type { ActionResponse, CharacterDetailSchema, CharacterSchema } from "@/Api/schema";
 import { ProjectName } from "@/constants";

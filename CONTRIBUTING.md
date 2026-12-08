@@ -118,7 +118,7 @@ You can do so by providing a `.make/myauth-path` file in the project root with t
 
 #### React Frontend<a name="react-frontend"></a>
 
-The UI is a React app in `frontend/` that talks to the JSON API (`example/api`).
+The UI is a React app in `frontend/` that talks to the JSON API (`onboarding/api`).
 
 - `make react-dev` - Start the Vite dev server
 - `make react-build` - Build the frontend
