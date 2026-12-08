@@ -49,7 +49,7 @@ Section Order:
 
 ### Fixed
 
-- Translation template regenerated, so Weblate no longer links to removed source files
+- Translation template regenerated, so Weblate no longer links to removed source files; Weblate project slug corrected to `allianceauth`
 
 <!-- Links -->
 
