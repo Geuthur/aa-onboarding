@@ -181,6 +181,12 @@ describe("Checklist", () => {
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.Menu }));
   });
 
+  it("should not show the links of the member to a mentor", () => {
+    setup("mentor");
+
+    expect(screen.queryByRole("link", { name: "Open" })).not.toBeInTheDocument();
+  });
+
   it("should toggle the example next to the name of a step", async () => {
     const user = userEvent.setup();
     setup("own");

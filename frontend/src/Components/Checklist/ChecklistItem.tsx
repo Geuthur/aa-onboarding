@@ -226,7 +226,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm,
           )}
         </div>
         <div className="d-flex gap-2 flex-shrink-0">
-          {item.link && !item.done && (
+          {mode === "own" && item.link && !item.done && (
             <a
               className="btn btn-sm btn-primary"
               href={item.link}

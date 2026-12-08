@@ -225,19 +225,40 @@ export const matchScreenshot = (ocr: OcrResult, characters: ScanCharacter[], kin
 /** Base URL of the Tesseract files, next to the JS chunks of the app (`react/js/` → `react/tesseract/`). */
 const tesseractBase = (): string => new URL(/* @vite-ignore */ "../tesseract/", import.meta.url).href;
 
-/** Read the colors of an image from a canvas, null when the browser has no 2D canvas. */
-const pixelReader = (bitmap: ImageBitmap): PixelReader | undefined => {
+/**
+ * Screenshots are read at twice their size: small text such as the character badges of the
+ * SIGMA Auth is not readable for Tesseract otherwise. Large images are scaled less.
+ */
+const SCALE = 2;
+const MAX_SIZE = 8192;
+
+interface ScaledImage {
+  canvas: HTMLCanvasElement;
+  pixel: PixelReader;
+}
+
+/** Draw the image enlarged on a canvas and read its colors, null when the browser can not. */
+const scaleImage = async (image: Blob): Promise<ScaledImage | null> => {
+  if (typeof createImageBitmap !== "function") return null;
+  const bitmap = await createImageBitmap(image).catch(() => null);
+  if (!bitmap) return null;
+  const scale = Math.max(1, Math.min(SCALE, MAX_SIZE / Math.max(bitmap.width, bitmap.height)));
   const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) return undefined;
-  context.drawImage(bitmap, 0, 0);
-  const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
-  return (x, y) => {
-    if (x < 0 || y < 0 || x >= bitmap.width || y >= bitmap.height) return null;
-    const i = (Math.floor(y) * bitmap.width + Math.floor(x)) * 4;
-    return [data[i], data[i + 1], data[i + 2]];
+  if (!context) return null;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const { width, height } = canvas;
+  const { data } = context.getImageData(0, 0, width, height);
+  return {
+    canvas,
+    pixel: (x, y) => {
+      if (x < 0 || y < 0 || x >= width || y >= height) return null;
+      const i = (Math.floor(y) * width + Math.floor(x)) * 4;
+      return [data[i], data[i + 1], data[i + 2]];
+    },
   };
 };
 
@@ -252,7 +273,8 @@ export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
     gzip: true,
   });
   try {
-    const { data } = await worker.recognize(image, {}, { blocks: true });
+    const scaled = await scaleImage(image);
+    const { data } = await worker.recognize(scaled?.canvas ?? image, {}, { blocks: true });
     const lines: OcrLine[] = (data.blocks ?? []).flatMap((block) =>
       block.paragraphs.flatMap((paragraph) =>
         paragraph.lines.map((line) => ({
@@ -262,8 +284,7 @@ export const recognizeScreenshot = async (image: Blob): Promise<OcrResult> => {
       ),
     );
     const height = lines.reduce((max, line) => Math.max(max, line.bbox.y1), 0);
-    const bitmap = typeof createImageBitmap === "function" ? await createImageBitmap(image).catch(() => null) : null;
-    return { lines, height: bitmap?.height ?? height, pixel: bitmap ? pixelReader(bitmap) : undefined };
+    return { lines, height: scaled?.canvas.height ?? height, pixel: scaled?.pixel };
   } finally {
     await worker.terminate();
   }
