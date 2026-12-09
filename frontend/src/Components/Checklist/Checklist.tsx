@@ -5,7 +5,7 @@ import { Alert, Card } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 // AA Onboarding
-import { checklistQueryKeys, confirmStep, tickStep } from "@/Api/calls/checklist";
+import { checklistQueryKeys, confirmAll, confirmStep, tickStep } from "@/Api/calls/checklist";
 import type { ChecklistSchema } from "@/Api/schema";
 import { ChecklistItem, type ChecklistMode } from "@/Components/Checklist/ChecklistItem";
 
@@ -19,6 +19,8 @@ interface Change {
   step: string;
   value: boolean;
   characterId?: number;
+  /** Mentor: confirm every character of the step. */
+  all?: boolean;
 }
 
 /** The checklist of one member: header, one card per section and the buttons of the mode. */
@@ -27,10 +29,11 @@ export const Checklist = ({ checklist, mode }: ChecklistProps) => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: ({ step, value, characterId }: Change) =>
-      mode === "own"
-        ? tickStep(step, value, characterId)
-        : confirmStep(checklist.user_id, step, value, characterId),
+    mutationFn: ({ step, value, characterId, all }: Change) => {
+      if (mode === "own") return tickStep(step, value, characterId);
+      if (all) return confirmAll(checklist.user_id, step);
+      return confirmStep(checklist.user_id, step, value, characterId);
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(
         mode === "own" ? checklistQueryKeys.own : checklistQueryKeys.member(checklist.user_id),
@@ -91,6 +94,7 @@ export const Checklist = ({ checklist, mode }: ChecklistProps) => {
                 disabled={mutation.isPending}
                 onTick={(step, done, characterId) => mutation.mutate({ step, value: done, characterId })}
                 onConfirm={(step, confirmed, characterId) => mutation.mutate({ step, value: confirmed, characterId })}
+                onConfirmAll={(step) => mutation.mutate({ step, value: true, all: true })}
               />
             ))}
           </ul>

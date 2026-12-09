@@ -17,7 +17,7 @@ from allianceauth.eveonline.models import EveCharacter
 
 # AA Onboarding
 from onboarding.api import schema
-from onboarding.api.helpers.checklist import build_checklist
+from onboarding.api.helpers.checklist import build_checklist, get_user_characters
 from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.managers.general import GeneralManager
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
@@ -67,6 +67,70 @@ def _get_member_user(user_id: int) -> User | None:
     return member.user if member else None
 
 
+def _set_confirmation(
+    mentor: User,
+    user: User,
+    payload: schema.ChecklistConfirmRequest,
+    character: EveCharacter | None,
+):
+    """Confirm a step or take the confirmation back (mentors only)."""
+    ticks = ChecklistTick.objects.filter(
+        user=user, step=payload.step, character=character
+    )
+    if payload.confirmed:
+        # The mentor checks the step together with the member,
+        # so confirming also ticks a step that is not ticked yet.
+        tick = ChecklistTick.objects.get_or_create(
+            user=user, step=payload.step, character=character
+        )[0]
+        tick.confirmed_by = mentor
+        tick.confirmed_at = timezone.now()
+    elif payload.step in ChecklistStep.mentor_steps():
+        # The tick of a mentor step is the confirmation: untick it
+        ticks.delete()
+        return
+    else:
+        tick = ticks.first()
+        if tick is None:
+            return
+        if tick.confirmed_at is None:
+            # Reset: a scanned character without confirmation goes back to open
+            tick.delete()
+            logger.info(
+                "%s reset %s (%s) for %s", mentor, payload.step, character, user
+            )
+            return
+        tick.confirmed_by = None
+        tick.confirmed_at = None
+    tick.save(update_fields=["confirmed_by", "confirmed_at"])
+    logger.info(
+        "%s set confirmation of %s (%s) for %s to %s",
+        mentor,
+        payload.step,
+        character,
+        user,
+        payload.confirmed,
+    )
+
+
+def _confirm_all_characters(mentor: User, user: User, step: str):
+    """Confirm every character of a character step (mentors only)."""
+    # Like a single confirmation, a character that is not ticked yet is
+    # ticked as well; confirmed characters keep their mentor and date.
+    now = timezone.now()
+    count = 0
+    for character in get_user_characters(user):
+        tick = ChecklistTick.objects.get_or_create(
+            user=user, step=step, character=character
+        )[0]
+        if tick.confirmed_at is None:
+            tick.confirmed_by = mentor
+            tick.confirmed_at = now
+            tick.save(update_fields=["confirmed_by", "confirmed_at"])
+            count += 1
+    logger.info("%s confirmed %s for %s characters of %s", mentor, step, count, user)
+
+
 class ApiEndpoints:
     tags = ["Checklist"]
 
@@ -100,7 +164,7 @@ class ApiEndpoints:
             if not error and payload.step in ChecklistStep.mentor_steps():
                 error = _("This step is ticked by a mentor")
             elif not error and payload.done:
-                # Goonfleet: only the screenshot scan ticks, the member can undo it
+                # SIGMA CharLink and Goonfleet: only the screenshot scan ticks, the member can undo it
                 error = _("This step is ticked by the screenshot scan")
             if error:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
@@ -136,7 +200,7 @@ class ApiEndpoints:
         def tick_characters(
             request: WSGIRequest, payload: schema.ChecklistTickCharactersRequest
         ):
-            # Used by the screenshot scan of the Goonfleet auth in the frontend
+            # Used by the screenshot scans of the SIGMA and the Goonfleet auth in the frontend
             if payload.step not in ChecklistStep.scan_steps():
                 return HTTPStatus.BAD_REQUEST, {
                     "error": _("This step can not be ticked with a screenshot")
@@ -235,7 +299,7 @@ class ApiEndpoints:
                 HTTPStatus.NOT_FOUND: schema.ErrorSchema,
             },
             tags=self.tags,
-            summary="Tick a Sigma step or confirm a Goonfleet character of a member (mentors only)",
+            summary="Tick SIGMA Discord or confirm a scanned character of a member (mentors only)",
         )
         def confirm_step(
             request: WSGIRequest,
@@ -253,34 +317,39 @@ class ApiEndpoints:
             if error:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
 
-            if payload.confirmed:
-                # The mentor checks the step together with the member,
-                # so confirming also ticks a step that is not ticked yet.
-                tick = ChecklistTick.objects.get_or_create(
-                    user=user, step=payload.step, character=character
-                )[0]
-                tick.confirmed_by = request.user
-                tick.confirmed_at = timezone.now()
-            else:
-                ticks = ChecklistTick.objects.filter(
-                    user=user, step=payload.step, character=character
-                )
-                if payload.step in ChecklistStep.mentor_steps():
-                    # The tick of a mentor step is the confirmation: untick it
-                    ticks.delete()
-                    return HTTPStatus.OK, build_checklist(user)
-                tick = ticks.first()
-                if tick is None:
-                    return HTTPStatus.OK, build_checklist(user)
-                tick.confirmed_by = None
-                tick.confirmed_at = None
-            tick.save(update_fields=["confirmed_by", "confirmed_at"])
-            logger.info(
-                "%s set confirmation of %s (%s) for %s to %s",
-                request.user,
-                payload.step,
-                character,
-                user,
-                payload.confirmed,
-            )
+            _set_confirmation(request.user, user, payload, character)
+            return HTTPStatus.OK, build_checklist(user)
+
+        @api.post(
+            "members/{user_id}/confirm-all/",
+            response={
+                HTTPStatus.OK: schema.ChecklistSchema,
+                HTTPStatus.BAD_REQUEST: schema.ErrorSchema,
+                HTTPStatus.FORBIDDEN: schema.ErrorSchema,
+                HTTPStatus.NOT_FOUND: schema.ErrorSchema,
+            },
+            tags=self.tags,
+            summary="Confirm every character of a character step of a member (mentors only)",
+        )
+        def confirm_all(
+            request: WSGIRequest,
+            user_id: int,
+            payload: schema.ChecklistConfirmAllRequest,
+        ):
+            if not GeneralManager.has_management_access(request.user):
+                return HTTPStatus.FORBIDDEN, {"error": _("Permission Denied")}
+
+            user = _get_member_user(user_id)
+            if user is None:
+                return HTTPStatus.NOT_FOUND, {"error": _("Member not found")}
+
+            error = None
+            if payload.step not in ChecklistStep.character_steps():
+                error = _("This step has no characters")
+            elif not ChecklistSettings.get_solo().is_step_enabled(payload.step):
+                error = _("This step is switched off")
+            if error:
+                return HTTPStatus.BAD_REQUEST, {"error": error}
+
+            _confirm_all_characters(request.user, user, payload.step)
             return HTTPStatus.OK, build_checklist(user)

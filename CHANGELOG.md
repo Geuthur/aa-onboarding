@@ -48,6 +48,10 @@ Section Order:
 - Migrations squashed into a single `0001_initial` (no release yet)
 - Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
 - SIGMA Auth: section renamed, CharLink step named All Characters Registered with CharLink example images; Show example next to the step name, also for All Characters Registered of this auth
+- SIGMA Auth: All Characters Registered is ticked by a screenshot scan of the Character Audit (green border per character) and confirmed by mentors
+- Goonfleet: link to the characters page of the GSF Auth
+- Mentors: Confirm instead of Done for SIGMA Discord, Confirm all per step with characters, Reset for a scanned character without confirmation, no links of the member
+- Screenshot scan: reads small text again at a larger size, a wrong letter in a name only counts when Tesseract mixes the two up
 
 ### Fixed
 

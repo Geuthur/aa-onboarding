@@ -51,14 +51,24 @@ const gsfPage = {
   ],
 };
 
-const renderScan = () => {
+const renderScan = (scanItem: ChecklistItemSchema = item) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <ScreenshotScan item={item} />
+      <ScreenshotScan item={scanItem} />
     </QueryClientProvider>,
   );
   return client;
+};
+
+const renderBoth = () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ScreenshotScan item={{ ...item, step: "sigma_charlink" }} />
+      <ScreenshotScan item={item} />
+    </QueryClientProvider>,
+  );
 };
 
 const image = () => new File(["png"], "gsf.png", { type: "image/png" });
@@ -89,6 +99,43 @@ describe("ScreenshotScan", () => {
 
     await waitFor(() => expect(scan.recognizeScreenshot).toHaveBeenCalledOnce());
     await waitFor(() => expect(api.tickCharacters).toHaveBeenCalledWith("goonfleet", [1]));
+  });
+
+  it("should read a pasted screenshot once and only scan with the scan of its page", async () => {
+    vi.mocked(scan.recognizeScreenshot).mockResolvedValueOnce(gsfPage);
+    vi.mocked(api.tickCharacters).mockResolvedValueOnce({ user_id: 7 } as ChecklistSchema);
+    renderBoth();
+
+    fireEvent.paste(document, { clipboardData: { files: [image()] } });
+
+    await waitFor(() => expect(api.tickCharacters).toHaveBeenCalledWith("goonfleet", [1]));
+    expect(api.tickCharacters).toHaveBeenCalledOnce();
+    expect(scan.recognizeScreenshot).toHaveBeenCalledOnce();
+    expect(await screen.findByRole("status")).toHaveTextContent("2 of 3 characters found with the status OK.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("should show one error when a pasted screenshot shows no known page", async () => {
+    vi.mocked(scan.recognizeScreenshot).mockResolvedValueOnce({ ...gsfPage, lines: gsfPage.lines.slice(1) });
+    renderBoth();
+
+    fireEvent.paste(document, { clipboardData: { files: [image()] } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This is not a screenshot of the Character Audit of the SIGMA Auth.",
+    );
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(api.tickCharacters).not.toHaveBeenCalled();
+  });
+
+  it("should say when a pasted screenshot belongs to a step that is already done", async () => {
+    vi.mocked(scan.recognizeScreenshot).mockResolvedValueOnce(gsfPage);
+    renderScan({ ...item, step: "sigma_charlink" });
+
+    fireEvent.paste(document, { clipboardData: { files: [image()] } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("This screenshot belongs to a step that is already done.");
+    expect(api.tickCharacters).not.toHaveBeenCalled();
   });
 
   it("should reject a screenshot of another page", async () => {

@@ -114,5 +114,13 @@
   "Example of the character selection of the EVE login": "Example of the character selection of the EVE login",
   "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character.": "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character.",
   "Example of the CharLink page": "Example of the CharLink page",
-  "Open CharLink, press \"Login\" and select the character. Repeat this for every character.": "Open CharLink, press \"Login\" and select the character. Repeat this for every character."
+  "Open CharLink, press \"Login\" and select the character. Repeat this for every character.": "Open CharLink, press \"Login\" and select the character. Repeat this for every character.",
+  "This is not a screenshot of the Character Audit of the SIGMA Auth.": "This is not a screenshot of the Character Audit of the SIGMA Auth.",
+  "Paste (Ctrl+V) or choose a screenshot of the Character Audit of the SIGMA Auth.": "Paste (Ctrl+V) or choose a screenshot of the Character Audit of the SIGMA Auth.",
+  "Screenshot of the SIGMA Auth": "Screenshot of the SIGMA Auth",
+  "{{found}} of {{total}} characters found as active.": "{{found}} of {{total}} characters found as active.",
+  "Example screenshot of the Character Audit of the SIGMA Auth": "Example screenshot of the Character Audit of the SIGMA Auth",
+  "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show \"Sigma Grindset\" at the top and every character with a green border.": "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show \"Sigma Grindset\" at the top and every character with a green border.",
+  "Confirm all": "Confirm all",
+  "This screenshot belongs to a step that is already done.": "This screenshot belongs to a step that is already done."
 }

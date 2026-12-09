@@ -9,12 +9,10 @@ import { useTranslation } from "react-i18next";
 
 // AA Onboarding
 import type { ChecklistCharacterSchema, ChecklistItemSchema } from "@/Api/schema";
+import { SCAN_KINDS } from "@/Components/Checklist/screenshotScan";
 import { ScreenshotScan } from "@/Components/Checklist/ScreenshotScan";
 import { StepExample, StepExampleButton } from "@/Components/Checklist/StepExample";
 import { hasStepExample } from "@/Components/Checklist/stepExamples";
-
-/** Step whose characters can be ticked from a screenshot of the GSF Auth. */
-const SCREENSHOT_STEP = "goonfleet";
 
 export type ChecklistMode = "own" | "mentor";
 
@@ -25,8 +23,13 @@ export interface ChecklistItemProps {
   disabled?: boolean;
   /** Own mode: untick a character the screenshot scan ticked (`done` false). */
   onTick: (step: string, done: boolean, characterId?: number) => void;
-  /** Mentor mode: tick a mentor step or confirm a scanned character, and undo it. */
+  /**
+   * Mentor mode: tick a mentor step or confirm a character, and undo it; `false` on a
+   * scanned character without confirmation resets it to open.
+   */
   onConfirm: (step: string, confirmed: boolean, characterId?: number) => void;
+  /** Mentor mode: confirm every character of a step. */
+  onConfirmAll?: (step: string) => void;
 }
 
 type Status = "confirmed" | "unconfirmed" | "done" | "open";
@@ -71,7 +74,7 @@ interface ActionButtonProps {
 /**
  * Buttons of a manual step:
  * - member: Undo for a character the screenshot scan ticked and no mentor confirmed yet
- * - mentor: Done/Undo for mentor steps, Confirm/Remove confirmation for scanned characters
+ * - mentor: Confirm/Remove confirmation, and Reset for a scanned character without confirmation
  */
 const ActionButton = ({ mode, mentorOnly, done, confirmed, disabled, label, onTick, onConfirm }: ActionButtonProps) => {
   const { t } = useTranslation();
@@ -91,29 +94,44 @@ const ActionButton = ({ mode, mentorOnly, done, confirmed, disabled, label, onTi
       </Button>
     );
   }
-  if (mentorOnly) {
+  // The tick of a mentor step is its confirmation
+  const isConfirmed = mentorOnly ? done : confirmed;
+  if (isConfirmed) {
     return (
       <Button
         size="sm"
-        variant={done ? "secondary" : "success"}
+        variant="secondary"
         disabled={disabled}
-        aria-label={`${done ? t("Undo") : t("Done")}${suffix}`}
-        onClick={() => onConfirm(!done)}
+        aria-label={`${t("Remove confirmation")}${suffix}`}
+        onClick={() => onConfirm(false)}
       >
-        {done ? t("Undo") : t("Done")}
+        {t("Remove confirmation")}
       </Button>
     );
   }
   return (
-    <Button
-      size="sm"
-      variant={confirmed ? "secondary" : "success"}
-      disabled={disabled}
-      aria-label={`${confirmed ? t("Remove confirmation") : t("Confirm")}${suffix}`}
-      onClick={() => onConfirm(!confirmed)}
-    >
-      {confirmed ? t("Remove confirmation") : t("Confirm")}
-    </Button>
+    <div className="d-flex gap-2">
+      <Button
+        size="sm"
+        variant="success"
+        disabled={disabled}
+        aria-label={`${t("Confirm")}${suffix}`}
+        onClick={() => onConfirm(true)}
+      >
+        {t("Confirm")}
+      </Button>
+      {!mentorOnly && done && (
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={disabled}
+          aria-label={`${t("Reset")}${suffix}`}
+          onClick={() => onConfirm(false)}
+        >
+          {t("Reset")}
+        </Button>
+      )}
+    </div>
   );
 };
 
@@ -172,7 +190,7 @@ const CharacterRow = ({
 };
 
 /** One step of the checklist with status, detail, link and the buttons of the mode. */
-export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm }: ChecklistItemProps) => {
+export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm, onConfirmAll }: ChecklistItemProps) => {
   const { t } = useTranslation();
   const manual = !item.automatic;
   const hasCharacters = (item.characters?.length ?? 0) > 0;
@@ -203,15 +221,25 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm 
           {mode === "own" && item.mentor_only && !item.done && (
             <small className="text-body-secondary d-block">{t("A mentor ticks this step with you.")}</small>
           )}
-          {mode === "own" && item.step === SCREENSHOT_STEP && hasCharacters && !item.done && (
+          {mode === "own" && item.step in SCAN_KINDS && hasCharacters && !item.done && (
             <ScreenshotScan item={item} />
           )}
         </div>
         <div className="d-flex gap-2 flex-shrink-0">
-          {item.link && !item.done && (
-            <a className="btn btn-sm btn-primary" href={item.link}>
+          {mode === "own" && item.link && !item.done && (
+            <a
+              className="btn btn-sm btn-primary"
+              href={item.link}
+              // Links to another auth open in a new tab, the checklist stays open
+              {...(item.link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
               {t("Open")}
             </a>
+          )}
+          {mode === "mentor" && manual && hasCharacters && !item.confirmed && onConfirmAll && (
+            <Button size="sm" variant="success" disabled={disabled} onClick={() => onConfirmAll(item.step)}>
+              {t("Confirm all")}
+            </Button>
           )}
           {manual && !hasCharacters && (
             <ActionButton

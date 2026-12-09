@@ -33,6 +33,7 @@ MUMBLE_APP = "allianceauth.services.modules.mumble"
 
 SERVICES_LINK = "/services/"
 CHARLINK_LINK = "/charlink/"
+GOONFLEET_LINK = "https://gice.goonfleet.com/Manage/Characters"
 
 
 def step_label(step: str) -> str:
@@ -156,7 +157,7 @@ def _manual_item(step: ChecklistStep, ticks: dict) -> schema.ChecklistItemSchema
 
 
 def _character_item(
-    step: ChecklistStep, characters, ticks: dict
+    step: ChecklistStep, characters, ticks: dict, link: str | None = None
 ) -> schema.ChecklistItemSchema:
     """A manual step that is ticked once per character."""
     character_items = []
@@ -178,6 +179,7 @@ def _character_item(
         label=step_label(step),
         automatic=False,
         mentor_only=step in ChecklistStep.mentor_steps(),
+        link=link,
         done=all(item.done for item in character_items),
         confirmed=all(item.confirmed for item in character_items),
         characters=character_items,
@@ -269,7 +271,11 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
             schema.ChecklistSectionSchema(
                 key="goonfleet",
                 title=_("Goonfleet"),
-                items=[_character_item(ChecklistStep.GOONFLEET, characters, ticks)],
+                items=[
+                    _character_item(
+                        ChecklistStep.GOONFLEET, characters, ticks, GOONFLEET_LINK
+                    )
+                ],
             )
         )
     return sections

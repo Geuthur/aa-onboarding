@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/Api/Api";
 import {
   checklistQueryKeys,
+  confirmAll,
   confirmStep,
   loadChecklist,
   loadMemberChecklist,
@@ -118,6 +119,22 @@ describe("Checklist API calls", () => {
     vi.spyOn(apiClient, "POST").mockResolvedValueOnce(fail({ error: "Permission Denied" }));
 
     await expect(confirmStep(5, "sigma_discord", true)).rejects.toThrow("Permission Denied");
+  });
+
+  it("confirmAll should post the step", async () => {
+    vi.spyOn(apiClient, "POST").mockResolvedValueOnce(ok(checklist));
+
+    await expect(confirmAll(5, "goonfleet")).resolves.toEqual(checklist);
+    expect(apiClient.POST).toHaveBeenCalledWith(`/${ProjectName}/api/members/{user_id}/confirm-all/`, {
+      params: { path: { user_id: 5 } },
+      body: { step: "goonfleet" },
+    });
+  });
+
+  it("confirmAll should throw the message of the API", async () => {
+    vi.spyOn(apiClient, "POST").mockResolvedValueOnce(fail({ error: "This step has no characters" }));
+
+    await expect(confirmAll(5, "sigma_discord")).rejects.toThrow("This step has no characters");
   });
 
   it("tickCharacters should post the step and the characters", async () => {
