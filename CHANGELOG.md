@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.1.0] - 2026-12-09
+
 ### Added
 
 - App scaffold from the aa-example template
@@ -42,22 +44,21 @@ Section Order:
 - Users whose main is outside the selected corporations and alliances have no open steps and no menu badge; the alts of a checked main stay in the checklist
 - Django translation files for cs_CZ, fr_FR, it_IT, ko_KR, nl_NL and pl_PL
 
-### Changed
-
-- Members list opens the checklist with a button instead of a click on the row; checklist buttons use the theme colors
-- Goonfleet screenshot scan shows an example of the GSF Auth characters page
-- Migrations squashed into a single `0001_initial` (no release yet)
-- Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
-- SIGMA Auth: section renamed, CharLink step named All Characters Registered with CharLink example images; Show example next to the step name, also for All Characters Registered of this auth
-- SIGMA Auth: All Characters Registered is ticked by a screenshot scan of the Character Audit (green border per character) and confirmed by mentors
-- Goonfleet: link to the characters page of the GSF Auth
-- Mentors: Confirm instead of Done for SIGMA Discord, Confirm all per step with characters, Reset for a scanned character without confirmation, no links of the member
-- Screenshot scan: reads small text again at a larger size, a wrong letter in a name only counts when Tesseract mixes the two up
-
 ### Fixed
 
 - Translation template regenerated, so Weblate no longer links to removed source files; Weblate project slug corrected to `allianceauth`
 
+### Changed
+
+- Members list opens the checklist with a button instead of a click on the row; checklist buttons use the theme colors
+- Goonfleet screenshot scan shows an example of the GSF Auth characters page
+- Sigma Auth is ticked by mentors, CharLink once per character; Goonfleet is only ticked by the screenshot scan
+- SIGMA Auth: section renamed, All Characters Registered with CharLink example images and Show example next to the step name, ticked by a screenshot scan of the Character Audit (green border per character) and confirmed by mentors
+- Goonfleet: link to the characters page of the GSF Auth
+- Mentors: Confirm instead of Done for SIGMA Discord, Confirm all per step with characters, Reset for a scanned character without confirmation, no links of the member
+- Screenshot scan: reads small text again at a larger size, a wrong letter in a name only counts when Tesseract mixes the two up
+
 <!-- Links -->
 
-[in development]: https://github.com/Geuthur/aa-onboarding/commits/master "In Development"
+[0.1.0]: https://github.com/Geuthur/aa-onboarding/releases/tag/v0.1.0 "v0.1.0"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...HEAD "In Development"

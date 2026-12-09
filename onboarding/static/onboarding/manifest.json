@@ -1,55 +1,67 @@
 {
-  "_@bootstrap-libs-CYGwCRaj.js": {
-    "file": "react/js/@bootstrap-libs-CYGwCRaj.js",
+  "_@bootstrap-libs-olhDf3BX.js": {
+    "file": "react/js/@bootstrap-libs-olhDf3BX.js",
     "name": "@bootstrap-libs",
     "imports": [
-      "_rolldown-runtime-WkwZ5CU-.js"
+      "_rolldown-runtime-DUjHZjTj.js"
     ]
   },
-  "_@lang-libs-BU0aY6RL.js": {
-    "file": "react/js/@lang-libs-BU0aY6RL.js",
+  "_@lang-libs-CdQsVtU7.js": {
+    "file": "react/js/@lang-libs-CdQsVtU7.js",
     "name": "@lang-libs",
     "imports": [
-      "_rolldown-runtime-WkwZ5CU-.js",
-      "_@bootstrap-libs-CYGwCRaj.js"
+      "_rolldown-runtime-DUjHZjTj.js",
+      "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@react-libs-DZ6NcZ6A.js": {
-    "file": "react/js/@react-libs-DZ6NcZ6A.js",
+  "_@react-libs-BrYT3FZ_.js": {
+    "file": "react/js/@react-libs-BrYT3FZ_.js",
     "name": "@react-libs",
     "imports": [
-      "_rolldown-runtime-WkwZ5CU-.js",
-      "_@bootstrap-libs-CYGwCRaj.js"
+      "_rolldown-runtime-DUjHZjTj.js",
+      "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@vendor-COTAKX4Q.js": {
-    "file": "react/js/@vendor-COTAKX4Q.js",
+  "_@vendor-D55y0fqc.js": {
+    "file": "react/js/@vendor-D55y0fqc.js",
     "name": "@vendor",
     "imports": [
-      "_rolldown-runtime-WkwZ5CU-.js",
-      "_@bootstrap-libs-CYGwCRaj.js",
-      "_@react-libs-DZ6NcZ6A.js",
-      "_@lang-libs-BU0aY6RL.js"
+      "_rolldown-runtime-DUjHZjTj.js",
+      "_@bootstrap-libs-olhDf3BX.js",
+      "_@lang-libs-CdQsVtU7.js",
+      "_@react-libs-BrYT3FZ_.js"
     ]
   },
-  "_rolldown-runtime-WkwZ5CU-.js": {
-    "file": "react/js/rolldown-runtime-WkwZ5CU-.js",
+  "_rolldown-runtime-DUjHZjTj.js": {
+    "file": "react/js/rolldown-runtime-DUjHZjTj.js",
     "name": "rolldown-runtime"
   },
   "index.html": {
-    "file": "react/js/index-CoYCrJwM.js",
+    "file": "react/js/index-DFwddW3d.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
-      "_rolldown-runtime-WkwZ5CU-.js",
-      "_@bootstrap-libs-CYGwCRaj.js",
-      "_@vendor-COTAKX4Q.js",
-      "_@lang-libs-BU0aY6RL.js",
-      "_@react-libs-DZ6NcZ6A.js"
+      "_rolldown-runtime-DUjHZjTj.js",
+      "_@bootstrap-libs-olhDf3BX.js",
+      "_@vendor-D55y0fqc.js",
+      "_@react-libs-BrYT3FZ_.js",
+      "_@lang-libs-CdQsVtU7.js"
+    ],
+    "dynamicImports": [
+      "node_modules/tesseract.js/src/index.js"
     ],
     "css": [
-      "react/css/index-C56f-v7R.css"
+      "react/css/index-Dviwn3Rn.css"
+    ]
+  },
+  "node_modules/tesseract.js/src/index.js": {
+    "file": "react/js/@ocr-libs-BGJKKbXh.js",
+    "name": "@ocr-libs",
+    "src": "node_modules/tesseract.js/src/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-DUjHZjTj.js"
     ]
   }
 }

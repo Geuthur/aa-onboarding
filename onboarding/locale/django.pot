@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Onboarding\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-onboarding/\n"
-"POT-Creation-Date: 2026-12-08 23:27+0100\n"
+"POT-Creation-Date: 2026-12-09 13:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,92 +29,94 @@ msgstr ""
 msgid "Only members whose main is in one of the selected corporations or alliances are checked and listed. Leave both empty to check every user with access."
 msgstr ""
 
-#: onboarding/api/auth.py:28 onboarding/api/checklist.py:177
-#: onboarding/api/checklist.py:222 onboarding/api/checklist.py:246
+#: onboarding/api/auth.py:28 onboarding/api/checklist.py:247
+#: onboarding/api/checklist.py:292 onboarding/api/checklist.py:316
+#: onboarding/api/checklist.py:347
 msgid "Permission Denied"
 msgstr ""
 
-#: onboarding/api/checklist.py:38
+#: onboarding/api/checklist.py:42
 msgid "This step can not be ticked"
 msgstr ""
 
-#: onboarding/api/checklist.py:40
+#: onboarding/api/checklist.py:44 onboarding/api/checklist.py:357
 msgid "This step is switched off"
 msgstr ""
 
-#: onboarding/api/checklist.py:46
+#: onboarding/api/checklist.py:50 onboarding/api/checklist.py:355
 msgid "This step has no characters"
 msgstr ""
 
-#: onboarding/api/checklist.py:50
+#: onboarding/api/checklist.py:54
 msgid "This step needs a character"
 msgstr ""
 
-#: onboarding/api/checklist.py:56 onboarding/api/checklist.py:152
+#: onboarding/api/checklist.py:60 onboarding/api/checklist.py:221
 msgid "Character not found"
 msgstr ""
 
-#: onboarding/api/checklist.py:101
+#: onboarding/api/checklist.py:169
 msgid "This step is ticked by a mentor"
 msgstr ""
 
-#: onboarding/api/checklist.py:104
+#: onboarding/api/checklist.py:172
 msgid "This step is ticked by the screenshot scan"
 msgstr ""
 
-#: onboarding/api/checklist.py:142
+#: onboarding/api/checklist.py:211
 msgid "This step can not be ticked with a screenshot"
 msgstr ""
 
-#: onboarding/api/checklist.py:226 onboarding/api/checklist.py:250
+#: onboarding/api/checklist.py:296 onboarding/api/checklist.py:320
+#: onboarding/api/checklist.py:351
 msgid "Member not found"
 msgstr ""
 
-#: onboarding/api/general.py:35
+#: onboarding/api/general.py:38
 msgid "Checklist"
 msgstr ""
 
-#: onboarding/api/general.py:42
+#: onboarding/api/general.py:49
 msgid "Members"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:99
+#: onboarding/api/helpers/checklist.py:105
 msgid "No Discord account linked"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:109
+#: onboarding/api/helpers/checklist.py:115
 msgid "No Mumble account"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:111
+#: onboarding/api/helpers/checklist.py:117
 msgid "Mumble account has never connected"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:253
+#: onboarding/api/helpers/checklist.py:260
 msgid "Alliance Auth"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:260 onboarding/models/settings.py:32
+#: onboarding/api/helpers/checklist.py:267 onboarding/models/settings.py:32
 msgid "SIGMA Auth"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:271 onboarding/models/settings.py:37
+#: onboarding/api/helpers/checklist.py:278 onboarding/models/settings.py:37
 msgid "Goonfleet"
 msgstr ""
 
-#: onboarding/models/checklist.py:22 onboarding/models/checklist.py:26
+#: onboarding/models/checklist.py:23 onboarding/models/checklist.py:27
 msgid "All Characters Registered"
 msgstr ""
 
-#: onboarding/models/checklist.py:23 onboarding/models/checklist.py:27
+#: onboarding/models/checklist.py:24 onboarding/models/checklist.py:28
 msgid "Activate Discord"
 msgstr ""
 
-#: onboarding/models/checklist.py:24
+#: onboarding/models/checklist.py:25
 msgid "Install Mumble and connect"
 msgstr ""
 
-#: onboarding/models/checklist.py:28
+#: onboarding/models/checklist.py:29
 msgid "Register the character"
 msgstr ""
 
