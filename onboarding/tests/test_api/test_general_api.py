@@ -10,6 +10,7 @@ from onboarding.tests import AuthTestCase
 from onboarding.tests.testdata.app import UserMainFactory
 
 BUILD_CHECKLIST = "onboarding.api.general.build_checklist"
+COUNT_MEMBERS = "onboarding.api.general.count_members_with_open_points"
 
 
 class TestGeneralApi(AuthTestCase):
@@ -92,9 +93,10 @@ class TestGeneralApi(AuthTestCase):
         self.assertIsNone(link["badge"])
         self.assertFalse(link["has_errors"])
 
+    @patch(COUNT_MEMBERS, return_value=0)
     @patch(BUILD_CHECKLIST)
     def test_get_menu_should_show_members_with_management_access(
-        self, mock_build_checklist
+        self, mock_build_checklist, _mock_count
     ):
         # Test Data
         mock_build_checklist.return_value = MagicMock(open_count=0)
@@ -114,6 +116,27 @@ class TestGeneralApi(AuthTestCase):
                     [(link["name"], link["link"]) for link in links],
                     [("Checklist", "/"), ("Members", "/members/")],
                 )
+
+    @patch(COUNT_MEMBERS, return_value=5)
+    @patch(BUILD_CHECKLIST)
+    def test_get_menu_should_show_the_accounts_with_open_points_at_members(
+        self, mock_build_checklist, _mock_count
+    ):
+        # Test Data
+        mock_build_checklist.return_value = MagicMock(open_count=0)
+        manager = UserMainFactory(
+            permissions__=["onboarding.basic_access", "onboarding.manage_access"]
+        )
+        self.client.force_login(manager)
+
+        # Test Action
+        response = self.client.get(self.api_url + "menu/")
+
+        # Expected Result
+        members = response.json()["left_links"][1]
+        self.assertEqual(members["name"], "Members")
+        self.assertEqual(members["badge"], 5)
+        self.assertTrue(members["has_errors"])
 
     @patch(BUILD_CHECKLIST)
     def test_get_menu_should_hide_members_without_management_access(

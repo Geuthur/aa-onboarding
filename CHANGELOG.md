@@ -36,6 +36,7 @@ Section Order:
 - Goonfleet: scan a screenshot of the GSF Auth characters page in the browser and tick the characters with status OK
 - Sigma Auth and Goonfleet sections can be switched off in the Django admin
 - Badge with the open checklist steps at the Onboarding entry of the Alliance Auth menu
+- Mentors: badge with the accounts that have open or unconfirmed steps (new and old members, 1 per account) at Members and in the Alliance Auth menu
 - Corporations and alliances to check can be selected in the checklist settings
 - Selected corporations and alliances check every main, also without `basic_access`
 - Users whose main is outside the selected corporations and alliances have no open steps and no menu badge; the alts of a checked main stay in the checklist

@@ -7,11 +7,13 @@ from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoF
 from evesde_factory.utils import add_character_to_user
 
 # Django
+from django.core.cache import cache
 from django.test import Client
 from django.utils import timezone
 
 # AA Onboarding
 from onboarding import __app_name__
+from onboarding.api.helpers.checklist import OPEN_MEMBERS_CACHE_KEY
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
 from onboarding.models.settings import ChecklistSettings
 from onboarding.tests import AuthTestCase
@@ -145,6 +147,21 @@ class TestOwnChecklist(AuthTestCase):
         )
         goonfleet = response.json()["sections"][2]["items"][0]
         self.assertTrue(goonfleet["done"])
+
+    def test_tick_characters_should_reset_the_count_of_the_mentors(self, *_):
+        # Test Data
+        main = self.user.profile.main_character
+        cache.set(OPEN_MEMBERS_CACHE_KEY, 7)
+
+        # Test Action
+        self.client.post(
+            api_url("checklist/tick-characters/"),
+            {"step": ChecklistStep.GOONFLEET, "character_ids": [main.character_id]},
+            content_type="application/json",
+        )
+
+        # Expected Result
+        self.assertIsNone(cache.get(OPEN_MEMBERS_CACHE_KEY))
 
     def test_tick_characters_should_keep_existing_ticks(self, *_):
         main = self.user.profile.main_character
@@ -351,6 +368,8 @@ class TestMentorEndpoints(AuthTestCase):
             confirmed_at=confirmed_at,
         )
 
+        cache.set(OPEN_MEMBERS_CACHE_KEY, 7)
+
         response = self.client.post(
             api_url(f"members/{user.pk}/confirm-all/"),
             {"step": ChecklistStep.SIGMA_CHARLINK},
@@ -358,6 +377,7 @@ class TestMentorEndpoints(AuthTestCase):
         )
 
         self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertIsNone(cache.get(OPEN_MEMBERS_CACHE_KEY))
         ticks = {
             tick.character_id: tick
             for tick in ChecklistTick.objects.filter(

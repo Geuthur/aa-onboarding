@@ -47,7 +47,7 @@ A checklist that walks new members through their onboarding:
 - **Sections**: the SIGMA Auth and Goonfleet sections can be switched off in the Django admin (Onboarding › Checklist settings); the section of this auth is always shown
 - **Checked members**: in the same settings, select the corporations and alliances whose members are checked and listed for mentors, also mains without `basic_access`; without a selection every user with access is checked. Only the main decides: a user whose main is outside the selection has no open steps and no menu badge, while the alts of a checked main stay in the checklist, whatever their corporation
 - **New members**: a member counts as new while the main character is in its current corporation for at most `ONBOARDING_NEWBIE_DAYS` days (default 60). The join date comes from the public corporation history (ESI, no token needed) and is updated once a day; until it is known, the member counts as new
-- **Menu badge**: the number of open steps of the user
+- **Menu badge**: the number of open steps of the user; mentors see the number of accounts with open or unconfirmed steps instead, new and old members, at most 1 per account (also at Members in the app menu, cached for 5 minutes)
 
 ![Checklist](https://raw.githubusercontent.com/Geuthur/aa-onboarding/master/onboarding/docs/images/preview-1.png)
 
