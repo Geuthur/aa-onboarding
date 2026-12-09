@@ -28,14 +28,6 @@ Section Order:
 
 <!-- Your changes go here -->
 
-### Added
-
-- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
-
-### Fixed
-
-- [FIX] Log entries show the calling module again (e.g. `onboarding.tasks`) instead of `onboarding.providers` for every message: `AppLogger` names each entry after the module it comes from
-
 ## [0.1.0] - 2026-12-09
 
 ### Added
@@ -51,10 +43,12 @@ Section Order:
 - Selected corporations and alliances check every main, also without `basic_access`
 - Users whose main is outside the selected corporations and alliances have no open steps and no menu badge; the alts of a checked main stay in the checklist
 - Django translation files for cs_CZ, fr_FR, it_IT, ko_KR, nl_NL and pl_PL
+- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
 
 ### Fixed
 
 - Translation template regenerated, so Weblate no longer links to removed source files; Weblate project slug corrected to `allianceauth`
+- Log entries show the calling module again (e.g. `onboarding.tasks`) instead of `onboarding.providers` for every message: `AppLogger` names each entry after the module it comes from
 
 ### Changed
 
