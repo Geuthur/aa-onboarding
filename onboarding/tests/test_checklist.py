@@ -3,10 +3,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 # Third Party
-from evesde_factory.allianceauth import EveCharacterFactory
+from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
 from evesde_factory.utils import add_character_to_user
 
 # Django
+from django.core.cache import cache
 from django.utils import timezone
 
 # Alliance Auth
@@ -16,6 +17,7 @@ from allianceauth.services.modules.mumble.models import MumbleUser
 # AA Onboarding
 from onboarding.api.helpers import checklist
 from onboarding.models.checklist import ChecklistStep
+from onboarding.models.settings import ChecklistSettings
 from onboarding.tests import AuthTestCase
 from onboarding.tests.testdata.app import UserMainFactory
 from onboarding.tests.testdata.member import ChecklistTickFactory, MemberFactory
@@ -188,6 +190,56 @@ class TestCountOpen(AuthTestCase):
         # 1 goonfleet character open; only the scan tick waits for a mentor
         self.assertEqual(open_count, 6)
         self.assertEqual(unconfirmed, 1)
+
+
+@patch(MODULE_PATH + ".build_sections", side_effect=lambda user: user)
+class TestCountMembersWithOpenPoints(AuthTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.newbie = MemberFactory(user=UserMainFactory())
+        cls.veteran = MemberFactory(
+            user=UserMainFactory(),
+            joined_corporation_at=timezone.now() - timezone.timedelta(days=400),
+        )
+        cls.done = MemberFactory(user=UserMainFactory())
+        # Open and unconfirmed steps per user; build_sections passes the user through
+        cls.counts = {
+            cls.newbie.user: (3, 0),
+            cls.veteran.user: (0, 2),
+            cls.done.user: (0, 0),
+        }
+
+    def setUp(self):
+        cache.delete(checklist.OPEN_MEMBERS_CACHE_KEY)
+
+    def _count_open(self, user):
+        return self.counts.get(user, (0, 0))
+
+    def test_should_count_each_account_with_open_points_once(self, *_):
+        with patch(MODULE_PATH + ".count_open", side_effect=self._count_open):
+            self.assertEqual(checklist.count_members_with_open_points(), 2)
+
+    def test_should_only_count_checked_corporations(self, *_):
+        corporation = EveCorporationInfoFactory()
+        main = self.veteran.user.profile.main_character
+        main.corporation_id = corporation.corporation_id
+        main.save()
+        ChecklistSettings.get_solo().corporations.add(corporation)
+
+        with patch(MODULE_PATH + ".count_open", side_effect=self._count_open):
+            self.assertEqual(checklist.count_members_with_open_points(), 1)
+
+    def test_should_cache_the_count_until_it_is_reset(self, mock_sections):
+        with patch(MODULE_PATH + ".count_open", side_effect=self._count_open):
+            checklist.count_members_with_open_points()
+            calls = mock_sections.call_count
+            self.assertEqual(checklist.count_members_with_open_points(), 2)
+            self.assertEqual(mock_sections.call_count, calls)
+
+            checklist.reset_members_with_open_points()
+            checklist.count_members_with_open_points()
+            self.assertGreater(mock_sections.call_count, calls)
 
 
 @patch(MODULE_PATH + ".is_installed", return_value=False)

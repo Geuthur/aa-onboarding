@@ -9,7 +9,10 @@ from django.utils.translation import gettext as _
 
 # AA Onboarding
 from onboarding.api import schema
-from onboarding.api.helpers.checklist import build_checklist
+from onboarding.api.helpers.checklist import (
+    build_checklist,
+    count_members_with_open_points,
+)
 from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.managers.general import GeneralManager
 
@@ -39,7 +42,16 @@ class ApiEndpoints:
                 )
             )
             if GeneralManager.has_management_access(request.user):
-                left_menu.append(schema.MenuLink(name=_("Members"), link="/members/"))
+                # Accounts with open points, old members too, at most 1 per account
+                open_members = count_members_with_open_points()
+                left_menu.append(
+                    schema.MenuLink(
+                        name=_("Members"),
+                        link="/members/",
+                        badge=open_members or None,
+                        has_errors=open_members > 0,
+                    )
+                )
 
             right_menu: list[schema.MenuLink] = []
             return schema.MenuSchema(

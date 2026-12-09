@@ -12,6 +12,7 @@ in the Django admin (`ChecklistSettings`).
 
 # Django
 from django.apps import apps
+from django.core.cache import cache
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 
@@ -34,6 +35,10 @@ MUMBLE_APP = "allianceauth.services.modules.mumble"
 SERVICES_LINK = "/services/"
 CHARLINK_LINK = "/charlink/"
 GOONFLEET_LINK = "https://gice.goonfleet.com/Manage/Characters"
+
+# The count of the mentors is shown on every page of the auth (menu hook), so it is cached
+OPEN_MEMBERS_CACHE_KEY = "onboarding:members-with-open-points"
+OPEN_MEMBERS_CACHE_SECONDS = 300
 
 
 def step_label(step: str) -> str:
@@ -300,3 +305,29 @@ def build_checklist(user: User) -> schema.ChecklistSchema:
         unconfirmed_count=unconfirmed_count,
         sections=sections,
     )
+
+
+def count_members_with_open_points() -> int:
+    """
+    Count the accounts with open or unconfirmed steps, at most 1 per account.
+
+    For the mentors: every active member whose main is checked, new or not. Cached for
+    a few minutes, the API resets it when a step is ticked or confirmed.
+    """
+    count = cache.get(OPEN_MEMBERS_CACHE_KEY)
+    if count is None:
+        members = (
+            Member.objects.active()
+            .filter(ChecklistSettings.get_solo().checked_users_q("user__"))
+            .select_related("user")
+        )
+        count = sum(
+            1 for member in members if any(count_open(build_sections(member.user)))
+        )
+        cache.set(OPEN_MEMBERS_CACHE_KEY, count, OPEN_MEMBERS_CACHE_SECONDS)
+    return count
+
+
+def reset_members_with_open_points():
+    """Count the accounts with open steps again on the next request."""
+    cache.delete(OPEN_MEMBERS_CACHE_KEY)

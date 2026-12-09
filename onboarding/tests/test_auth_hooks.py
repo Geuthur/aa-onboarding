@@ -41,6 +41,31 @@ class TestOnboardingMenuItem(AuthTestCase):
 
         self.assertIsNone(item.count)
 
+    @patch(MODULE_PATH + ".count_members_with_open_points", return_value=4)
+    @patch(MODULE_PATH + ".build_sections")
+    def test_should_show_the_accounts_with_open_points_to_a_mentor(
+        self, mock_sections, *_
+    ):
+        mentor = UserMainFactory(
+            permissions__=["onboarding.basic_access", "onboarding.manage_access"]
+        )
+
+        item, html = self._render(mentor)
+
+        self.assertEqual(html, "menu")
+        self.assertEqual(item.count, 4)
+        mock_sections.assert_not_called()
+
+    @patch(MODULE_PATH + ".count_members_with_open_points", return_value=0)
+    def test_should_show_no_badge_to_a_mentor_without_open_points(self, *_):
+        mentor = UserMainFactory(
+            permissions__=["onboarding.basic_access", "onboarding.manage_access"]
+        )
+
+        item, _html = self._render(mentor)
+
+        self.assertIsNone(item.count)
+
     @patch(MODULE_PATH + ".build_sections")
     def test_should_hide_the_menu_without_access(self, mock_sections, mock_render):
         user = UserMainFactory(permissions__=[])

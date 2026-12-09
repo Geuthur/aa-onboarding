@@ -9,7 +9,11 @@ from allianceauth.services.hooks import MenuItemHook, UrlHook
 
 # AA Onboarding
 from onboarding import app_settings, urls
-from onboarding.api.helpers.checklist import build_sections, count_open_for_user
+from onboarding.api.helpers.checklist import (
+    build_sections,
+    count_members_with_open_points,
+    count_open_for_user,
+)
 from onboarding.managers.general import GeneralManager
 
 
@@ -25,6 +29,10 @@ class OnboardingMenuItem(MenuItemHook):
         )
 
     def render(self, request):
+        if GeneralManager.has_management_access(request.user):
+            # Mentors: the accounts with open points, the own account counts as one of them
+            self.count = count_members_with_open_points() or None
+            return MenuItemHook.render(self, request)
         if GeneralManager.has_basic_access(request.user):
             # Badge with the open steps of the own checklist, same count as in the app menu
             open_count, _unconfirmed = count_open_for_user(

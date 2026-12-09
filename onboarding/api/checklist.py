@@ -17,7 +17,11 @@ from allianceauth.eveonline.models import EveCharacter
 
 # AA Onboarding
 from onboarding.api import schema
-from onboarding.api.helpers.checklist import build_checklist, get_user_characters
+from onboarding.api.helpers.checklist import (
+    build_checklist,
+    get_user_characters,
+    reset_members_with_open_points,
+)
 from onboarding.helpers.eveonline import get_character_portrait_url
 from onboarding.managers.general import GeneralManager
 from onboarding.models.checklist import ChecklistStep, ChecklistTick
@@ -185,6 +189,7 @@ class ApiEndpoints:
                 character,
                 payload.done,
             )
+            reset_members_with_open_points()
             return HTTPStatus.OK, build_checklist(request.user)
 
         @api.post(
@@ -225,6 +230,7 @@ class ApiEndpoints:
                 payload.step,
                 len(characters),
             )
+            reset_members_with_open_points()
             return HTTPStatus.OK, build_checklist(request.user)
 
         @api.get(
@@ -318,6 +324,7 @@ class ApiEndpoints:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
 
             _set_confirmation(request.user, user, payload, character)
+            reset_members_with_open_points()
             return HTTPStatus.OK, build_checklist(user)
 
         @api.post(
@@ -352,4 +359,5 @@ class ApiEndpoints:
                 return HTTPStatus.BAD_REQUEST, {"error": error}
 
             _confirm_all_characters(request.user, user, payload.step)
+            reset_members_with_open_points()
             return HTTPStatus.OK, build_checklist(user)
