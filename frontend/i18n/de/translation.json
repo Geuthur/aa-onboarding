@@ -114,5 +114,13 @@
   "Example of the character selection of the EVE login": "Beispiel der Charakterauswahl beim EVE-Login",
   "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character.": "Öffnen Sie CharLink in der SIGMA Auth, klicken Sie auf „Login“ und wählen Sie den Charakter aus. Wiederholen Sie das für jeden Charakter.",
   "Example of the CharLink page": "Beispiel der CharLink-Seite",
-  "Open CharLink, press \"Login\" and select the character. Repeat this for every character.": "Öffnen Sie CharLink, klicken Sie auf „Login“ und wählen Sie den Charakter aus. Wiederholen Sie das für jeden Charakter."
+  "Open CharLink, press \"Login\" and select the character. Repeat this for every character.": "Öffnen Sie CharLink, klicken Sie auf „Login“ und wählen Sie den Charakter aus. Wiederholen Sie das für jeden Charakter.",
+  "This is not a screenshot of the Character Audit of the SIGMA Auth.": "Das ist kein Screenshot des Character Audits der SIGMA Auth.",
+  "Paste (Ctrl+V) or choose a screenshot of the Character Audit of the SIGMA Auth.": "Füge einen Screenshot des Character Audits der SIGMA Auth ein (Strg+V) oder wähle ihn aus.",
+  "Screenshot of the SIGMA Auth": "Screenshot der SIGMA Auth",
+  "{{found}} of {{total}} characters found as active.": "{{found}} von {{total}} Charakteren als aktiv erkannt.",
+  "Example screenshot of the Character Audit of the SIGMA Auth": "Beispiel-Screenshot des Character Audits der SIGMA Auth",
+  "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show \"Sigma Grindset\" at the top and every character with a green border.": "Öffne CharLink in der SIGMA Auth, drücke „Login“ und wähle den Charakter aus. Wiederhole das für jeden Charakter. Scanne danach einen Screenshot des Character Audits: Oben muss „Sigma Grindset“ stehen und jeder Charakter einen grünen Rahmen haben.",
+  "Confirm all": "Alle bestätigen",
+  "This screenshot belongs to a step that is already done.": "Dieser Screenshot gehört zu einem Schritt, der schon erledigt ist."
 }
