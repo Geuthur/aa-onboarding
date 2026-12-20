@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.3.0] - 2026-12-20
+
 ### Changed
 
 - Frontend: aa-geuthur-react 2.1.0, more contrast for small texts, tables can be sorted with the keyboard, button styles come from the package
@@ -74,4 +76,5 @@ Section Order:
 
 [0.1.0]: https://github.com/Geuthur/aa-onboarding/releases/tag/v0.1.0 "v0.1.0"
 [0.2.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...v0.2.0 "v0.2.0"
-[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...HEAD "In Development"
+[0.3.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...v0.3.0 "v0.3.0"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.0...HEAD "In Development"
