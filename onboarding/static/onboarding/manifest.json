@@ -6,30 +6,30 @@
       "_rolldown-runtime-DUjHZjTj.js"
     ]
   },
-  "_@lang-libs-CdQsVtU7.js": {
-    "file": "react/js/@lang-libs-CdQsVtU7.js",
+  "_@lang-libs-DDY36dEf.js": {
+    "file": "react/js/@lang-libs-DDY36dEf.js",
     "name": "@lang-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
       "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@react-libs-BrYT3FZ_.js": {
-    "file": "react/js/@react-libs-BrYT3FZ_.js",
+  "_@react-libs-Bo1LGPq2.js": {
+    "file": "react/js/@react-libs-Bo1LGPq2.js",
     "name": "@react-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
       "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@vendor-D55y0fqc.js": {
-    "file": "react/js/@vendor-D55y0fqc.js",
+  "_@vendor-DEA3yE5Y.js": {
+    "file": "react/js/@vendor-DEA3yE5Y.js",
     "name": "@vendor",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
       "_@bootstrap-libs-olhDf3BX.js",
-      "_@lang-libs-CdQsVtU7.js",
-      "_@react-libs-BrYT3FZ_.js"
+      "_@lang-libs-DDY36dEf.js",
+      "_@react-libs-Bo1LGPq2.js"
     ]
   },
   "_rolldown-runtime-DUjHZjTj.js": {
@@ -37,16 +37,16 @@
     "name": "rolldown-runtime"
   },
   "index.html": {
-    "file": "react/js/index-DFwddW3d.js",
+    "file": "react/js/index-Cy8HFCZ0.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
       "_@bootstrap-libs-olhDf3BX.js",
-      "_@vendor-D55y0fqc.js",
-      "_@react-libs-BrYT3FZ_.js",
-      "_@lang-libs-CdQsVtU7.js"
+      "_@vendor-DEA3yE5Y.js",
+      "_@react-libs-Bo1LGPq2.js",
+      "_@lang-libs-DDY36dEf.js"
     ],
     "dynamicImports": [
       "node_modules/tesseract.js/src/index.js"

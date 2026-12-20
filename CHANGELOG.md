@@ -28,6 +28,12 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.2.0] - 2026-12-20
+
+### Changed
+
+- Frontend: aa-geuthur-react 2.0.1, the language files are revalidated on every page load, so new translations show up without a hard reload
+
 ## [0.1.0] - 2026-12-09
 
 ### Added
@@ -63,4 +69,5 @@ Section Order:
 <!-- Links -->
 
 [0.1.0]: https://github.com/Geuthur/aa-onboarding/releases/tag/v0.1.0 "v0.1.0"
-[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...HEAD "In Development"
+[0.2.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...v0.2.0 "v0.2.0"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...HEAD "In Development"
