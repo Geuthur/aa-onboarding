@@ -1,8 +1,5 @@
 """Shared helpers of the API: object access."""
 
-# Standard Library
-from typing import TypeVar
-
 # Django
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
@@ -10,10 +7,8 @@ from django.db import models
 # AA Onboarding
 from onboarding.managers.general import AccessManager
 
-T = TypeVar("T", bound=models.Model)
 
-
-def get_object_with_access(
+def get_object_with_access[T: models.Model](
     request, manager: AccessManager[T], manage: bool = False, **lookup
 ) -> tuple[bool, T | None]:
     """

@@ -2,10 +2,6 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
-# Third Party
-from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
-from evesde_factory.utils import add_character_to_user
-
 # Django
 from django.core.cache import cache
 from django.utils import timezone
@@ -13,6 +9,10 @@ from django.utils import timezone
 # Alliance Auth
 from allianceauth.services.modules.discord.models import DiscordUser
 from allianceauth.services.modules.mumble.models import MumbleUser
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
+from evesde_factory.utils import add_character_to_user
 
 # AA Onboarding
 from onboarding.api.helpers import checklist

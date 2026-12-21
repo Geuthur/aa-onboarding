@@ -1,13 +1,14 @@
 # Standard Library
-from datetime import datetime
-from datetime import timezone as dt_timezone
+from datetime import UTC, datetime
 
 # Third Party
 import pook
-from evesde_factory.allianceauth import UserFactory
 
 # Django
 from django.utils import timezone
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import UserFactory
 
 # AA Onboarding
 from onboarding.models.helpers.update_manager import MemberUpdateSection
@@ -60,7 +61,7 @@ class TestFetchCorporationHistory(AuthTestCase):
         self.assertEqual(self.member.corporation_id, 98000002)
         self.assertEqual(
             self.member.joined_corporation_at,
-            datetime(2026, 11, 20, 12, 0, tzinfo=dt_timezone.utc),
+            datetime(2026, 11, 20, 12, 0, tzinfo=UTC),
         )
 
     @pook.on

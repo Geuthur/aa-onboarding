@@ -7,7 +7,6 @@ from unittest.mock import MagicMock, call, patch
 import pook
 from aiopenapi3 import RequestError
 from celery.exceptions import Retry
-from evesde_factory.allianceauth import EveCorporationInfoFactory
 
 # Django
 from django.core.cache import cache
@@ -19,6 +18,9 @@ from esi.exceptions import (
     ESIErrorLimitException,
     HTTPServerError,
 )
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import EveCorporationInfoFactory
 
 # AA Onboarding
 from onboarding import tasks

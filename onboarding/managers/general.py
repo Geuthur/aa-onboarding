@@ -1,8 +1,5 @@
 """Access control for the app: querysets and managers with `visible_to` and `manage_to`."""
 
-# Standard Library
-from typing import Generic, TypeVar
-
 # Django
 from django.db import models
 
@@ -11,8 +8,6 @@ from allianceauth.eveonline.models import EveCharacter
 
 # AA Onboarding
 from onboarding.providers import logger
-
-T = TypeVar("T", bound=models.Model)
 
 
 class GeneralManager(models.Manager):
@@ -43,7 +38,7 @@ class GeneralManager(models.Manager):
         )
 
 
-class AccessQuerySet(models.QuerySet[T], Generic[T]):
+class AccessQuerySet[T: models.Model](models.QuerySet[T]):
     """
     A QuerySet with access control methods for the whole Application.
 
@@ -88,7 +83,7 @@ class AccessQuerySet(models.QuerySet[T], Generic[T]):
         return self._restricted_to(user, self.manage_q(user), "manageable")
 
 
-class AccessManager(models.Manager[T], Generic[T]):
+class AccessManager[T: models.Model](models.Manager[T]):
     """
     A Manager with access control methods for the whole Application
 
