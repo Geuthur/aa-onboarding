@@ -1,6 +1,5 @@
 # Standard Library
 from datetime import UTC, datetime
-from datetime import timezone as dt_timezone
 
 # Third Party
 import pook
