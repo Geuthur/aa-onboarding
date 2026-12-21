@@ -1,4 +1,4 @@
-# flake8: noqa
+# ruff: noqa: F403
 from .checklist import *
 from .general import *
 from .member import *

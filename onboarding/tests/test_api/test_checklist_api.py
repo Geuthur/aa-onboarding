@@ -2,14 +2,14 @@
 from http import HTTPStatus
 from unittest.mock import patch
 
-# Third Party
-from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
-from evesde_factory.utils import add_character_to_user
-
 # Django
 from django.core.cache import cache
 from django.test import Client
 from django.utils import timezone
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import EveCharacterFactory, EveCorporationInfoFactory
+from evesde_factory.utils import add_character_to_user
 
 # AA Onboarding
 from onboarding import __app_name__
