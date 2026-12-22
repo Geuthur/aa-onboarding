@@ -30,6 +30,7 @@ Section Order:
 
 ### Added
 
+- [ADD] SIGMA Auth: new step "Install Mumble and connect", ticked by a mentor, with an explanation and an example video
 - [ADD] Videos in "Show example" of "All Characters Registered" (Alliance Auth and SIGMA) and Goonfleet, set in the Django admin (Checklist settings), and an explanation of the screenshot check
 
 ### Fixed

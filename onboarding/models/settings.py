@@ -37,7 +37,9 @@ class ChecklistSettings(models.Model):
     sigma_enabled = models.BooleanField(
         default=True,
         verbose_name=_("SIGMA Auth"),
-        help_text=_("Show the steps of the SIGMA Auth (CharLink and Discord)."),
+        help_text=_(
+            "Show the steps of the SIGMA Auth (characters, Discord and Mumble)."
+        ),
     )
     goonfleet_enabled = models.BooleanField(
         default=True,
@@ -66,6 +68,18 @@ class ChecklistSettings(models.Model):
             "MP4 shown in the example of the SIGMA step, e.g. how to add a character "
             "to the Character Audit. Address (https://…) or path on this auth "
             "(/static/…)."
+        ),
+    )
+    sigma_mumble_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: SIGMA Mumble"),
+        help_text=_(
+            "MP4 shown in the example of the Mumble step of the SIGMA Auth, e.g. how "
+            "to connect and set the push-to-talk keys. Address (https://…) or path on "
+            "this auth (/static/…)."
         ),
     )
     goonfleet_video_url = models.CharField(
@@ -107,7 +121,11 @@ class ChecklistSettings(models.Model):
 
     def is_step_enabled(self, step: str) -> bool:
         """Is the step part of a section that is switched on?"""
-        if step in (ChecklistStep.SIGMA_CHARLINK, ChecklistStep.SIGMA_DISCORD):
+        if step in (
+            ChecklistStep.SIGMA_CHARLINK,
+            ChecklistStep.SIGMA_DISCORD,
+            ChecklistStep.SIGMA_MUMBLE,
+        ):
             return self.sigma_enabled
         if step == ChecklistStep.GOONFLEET:
             return self.goonfleet_enabled

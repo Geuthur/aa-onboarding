@@ -281,7 +281,10 @@ class TestMentorEndpoints(AuthTestCase):
 
     def test_mentor_should_tick_and_untick_sigma_steps(self, *_):
         url = api_url(f"members/{self.newbie.user_id}/confirm/")
-        for payload in ({"step": ChecklistStep.SIGMA_DISCORD},):
+        for payload in (
+            {"step": ChecklistStep.SIGMA_DISCORD},
+            {"step": ChecklistStep.SIGMA_MUMBLE},
+        ):
             with self.subTest(payload=payload):
                 # Test Action
                 response = self.client.post(
