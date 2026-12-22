@@ -28,20 +28,26 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.3.0] - 2026-12-22
+
+> [!IMPORTANT]
+>
+> Run `migrate` after the update. With the SIGMA Auth section switched on, every checked member has one more open step until a mentor ticks SIGMA Mumble.
+
 ### Added
 
-- [ADD] SIGMA Auth: new step "Install Mumble and connect", ticked by a mentor, with an explanation and an example video
-- [ADD] Videos in "Show example" of "All Characters Registered" (Alliance Auth and SIGMA) and Goonfleet with a switch between video and pictures, set in the Django admin (Checklist settings), and an explanation of the screenshot check
+- SIGMA Auth: new step "Install Mumble and connect", ticked by a mentor, with an explanation and an example video
+- Videos in "Show example" of "All Characters Registered" (Alliance Auth and SIGMA) and Goonfleet with a switch between video and pictures, set in the Django admin (Checklist settings), and an explanation of the screenshot check
 
 ### Fixed
 
-- [FIX] Example pictures no longer run out of the page on a phone
-- [FIX] The SIGMA example describes "Character/Corp Audits" > "Character Audit" > "Add Character" instead of CharLink, the screenshot comes from the "Account List"
+- Example pictures no longer run out of the page on a phone
+- The SIGMA example describes "Character/Corp Audits" > "Character Audit" > "Add Character" instead of CharLink, the screenshot comes from the "Account List"
 
 ### Changed
 
 - Checklist: characters are shown side by side with the open ones first, more than 8 finished characters are folded
-- [CHANGE] Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
+- Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
 
 ## [0.2.1] - 2026-12-20
 
@@ -92,4 +98,5 @@ Section Order:
 [0.1.0]: https://github.com/Geuthur/aa-onboarding/releases/tag/v0.1.0 "v0.1.0"
 [0.2.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...v0.2.0 "v0.2.0"
 [0.2.1]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...v0.2.1 "v0.2.1"
-[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.1...HEAD "In Development"
+[0.3.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.1...v0.3.0 "v0.3.0"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.0...HEAD "In Development"

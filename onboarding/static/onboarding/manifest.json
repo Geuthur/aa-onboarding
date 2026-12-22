@@ -1,35 +1,35 @@
 {
-  "_@bootstrap-libs-Cvdw-IHO.js": {
-    "file": "react/js/@bootstrap-libs-Cvdw-IHO.js",
+  "_@bootstrap-libs-olhDf3BX.js": {
+    "file": "react/js/@bootstrap-libs-olhDf3BX.js",
     "name": "@bootstrap-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js"
     ]
   },
-  "_@lang-libs-B6RVYc8A.js": {
-    "file": "react/js/@lang-libs-B6RVYc8A.js",
+  "_@lang-libs-DDY36dEf.js": {
+    "file": "react/js/@lang-libs-DDY36dEf.js",
     "name": "@lang-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-Cvdw-IHO.js"
+      "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@react-libs-9oe5oE3D.js": {
-    "file": "react/js/@react-libs-9oe5oE3D.js",
+  "_@react-libs-Bo1LGPq2.js": {
+    "file": "react/js/@react-libs-Bo1LGPq2.js",
     "name": "@react-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-Cvdw-IHO.js"
+      "_@bootstrap-libs-olhDf3BX.js"
     ]
   },
-  "_@vendor-DH5TJk-f.js": {
-    "file": "react/js/@vendor-DH5TJk-f.js",
+  "_@vendor-CDMbDX5U.js": {
+    "file": "react/js/@vendor-CDMbDX5U.js",
     "name": "@vendor",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-Cvdw-IHO.js",
-      "_@lang-libs-B6RVYc8A.js",
-      "_@react-libs-9oe5oE3D.js"
+      "_@bootstrap-libs-olhDf3BX.js",
+      "_@lang-libs-DDY36dEf.js",
+      "_@react-libs-Bo1LGPq2.js"
     ]
   },
   "_rolldown-runtime-DUjHZjTj.js": {
@@ -37,16 +37,16 @@
     "name": "rolldown-runtime"
   },
   "index.html": {
-    "file": "react/js/index-D2z9yr2j.js",
+    "file": "react/js/index-MNAOxaNd.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-Cvdw-IHO.js",
-      "_@vendor-DH5TJk-f.js",
-      "_@react-libs-9oe5oE3D.js",
-      "_@lang-libs-B6RVYc8A.js"
+      "_@bootstrap-libs-olhDf3BX.js",
+      "_@vendor-CDMbDX5U.js",
+      "_@react-libs-Bo1LGPq2.js",
+      "_@lang-libs-DDY36dEf.js"
     ],
     "dynamicImports": [
       "node_modules/tesseract.js/src/index.js"
