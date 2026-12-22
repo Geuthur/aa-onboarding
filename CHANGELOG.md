@@ -28,6 +28,14 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Added
+
+- [ADD] Videos in "Show example" of "All Characters Registered" (Alliance Auth) and Goonfleet, set in the Django admin (Checklist settings), and an explanation of the screenshot check
+
+### Fixed
+
+- [FIX] Example pictures no longer run out of the page on a phone
+
 ### Changed
 
 - [CHANGE] Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)

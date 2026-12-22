@@ -111,12 +111,12 @@ const checklist: ChecklistSchema = {
   ],
 };
 
-const setup = (mode: "own" | "mentor") => {
+const setup = (mode: "own" | "mentor", data: ChecklistSchema = checklist) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const invalidate = vi.spyOn(queryClient, "invalidateQueries");
   render(
     <QueryClientProvider client={queryClient}>
-      <Checklist checklist={checklist} mode={mode} />
+      <Checklist checklist={data} mode={mode} />
     </QueryClientProvider>,
   );
   return { queryClient, invalidate };
@@ -210,6 +210,50 @@ describe("Checklist", () => {
     ).toBeInTheDocument();
     expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
     expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
+  });
+
+  it("should show the video of a step only when one is set", async () => {
+    const user = userEvent.setup();
+    const videoUrl = "/static/videos/goonfleet.mp4";
+    setup("own", {
+      ...checklist,
+      sections: checklist.sections.map((section) => ({
+        ...section,
+        items: section.items.map((item) => (item.step === "goonfleet" ? { ...item, video_url: videoUrl } : item)),
+      })),
+    });
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    expect(within(goonfleet).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+    await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
+    expect(within(goonfleet).getByLabelText("Video of the step")).toHaveAttribute("src", videoUrl);
+
+    const auth = screen.getByTestId("item-characters_registered");
+    await user.click(within(auth).getByRole("button", { name: "Show example" }));
+    expect(within(auth).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+  });
+
+  it("should explain the screenshot check only where the member can scan", async () => {
+    const user = userEvent.setup();
+    setup("own");
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
+    expect(within(goonfleet).getByText(/^Check it yourself/)).toBeInTheDocument();
+    // Alliance Auth checks its characters itself
+    const auth = screen.getByTestId("item-characters_registered");
+    await user.click(within(auth).getByRole("button", { name: "Show example" }));
+    expect(within(auth).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
+  });
+
+  it("mentor mode: no explanation of the screenshot check", async () => {
+    const user = userEvent.setup();
+    setup("mentor");
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
+    expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
+    expect(within(goonfleet).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
   });
 
   it("mentor mode: Remove confirmation for SIGMA Discord, Confirm for characters call confirmStep", async () => {

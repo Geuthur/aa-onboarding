@@ -122,5 +122,7 @@
   "Example screenshot of the Character Audit of the SIGMA Auth": "Example screenshot of the Character Audit of the SIGMA Auth",
   "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show \"Sigma Grindset\" at the top and every character with a green border.": "Open CharLink on the SIGMA Auth, press \"Login\" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show \"Sigma Grindset\" at the top and every character with a green border.",
   "Confirm all": "Confirm all",
-  "This screenshot belongs to a step that is already done.": "This screenshot belongs to a step that is already done."
+  "This screenshot belongs to a step that is already done.": "This screenshot belongs to a step that is already done.",
+  "Video of the step": "Video of the step",
+  "Check it yourself: take a screenshot of the page and paste it here with Ctrl+V, or choose the file with \"Scan screenshot\". Your browser reads the picture, it is not uploaded. Every character found is ticked, then a mentor confirms it.": "Check it yourself: take a screenshot of the page and paste it here with Ctrl+V, or choose the file with \"Scan screenshot\". Your browser reads the picture, it is not uploaded. Every character found is ticked, then a mentor confirms it."
 }

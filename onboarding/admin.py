@@ -16,6 +16,17 @@ class ChecklistSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
         (_("Sections"), {"fields": ("sigma_enabled", "goonfleet_enabled")}),
         (
+            _("Example videos"),
+            {
+                "fields": ("characters_video_url", "goonfleet_video_url"),
+                "description": _(
+                    "Members see the video under “Show example” of the step, above the "
+                    "pictures. Leave a field empty to show only the pictures. Another "
+                    "server must allow its videos to be embedded here."
+                ),
+            },
+        ),
+        (
             _("Checked members"),
             {
                 "fields": ("corporations", "alliances"),

@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 # Django
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.test import Client, RequestFactory
 
 # Alliance Auth
@@ -55,6 +56,50 @@ class TestChecklistSettings(AuthTestCase):
 
         settings.goonfleet_enabled = False
         self.assertFalse(settings.is_step_enabled(ChecklistStep.GOONFLEET))
+
+
+class TestExampleVideos(AuthTestCase):
+    def test_should_accept_an_address_or_a_path(self):
+        for url in ("", "https://example.com/a.mp4", "/static/videos/a.mp4"):
+            with self.subTest(url=url):
+                ChecklistSettings(
+                    pk=1, characters_video_url=url, goonfleet_video_url=url
+                ).clean_fields()
+
+    def test_should_reject_everything_else(self):
+        for url in ("a.mp4", "//example.com/a.mp4", "javascript:alert(1)", "/a b.mp4"):
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                ChecklistSettings(pk=1, goonfleet_video_url=url).clean_fields()
+
+    @patch(MODULE_PATH + ".get_character_audit_active", return_value=set())
+    @patch(MODULE_PATH + ".is_installed", side_effect=lambda app: app == "corptools")
+    def test_should_only_add_the_video_to_its_step(self, _installed, _active):
+        ChecklistSettings(
+            characters_video_url="/static/charlink.mp4",
+            goonfleet_video_url="https://example.com/goonfleet.mp4",
+        ).save()
+
+        videos = {
+            item.step: item.video_url
+            for section in checklist.build_sections(self.user)
+            for item in section.items
+        }
+
+        self.assertEqual(
+            videos,
+            {
+                ChecklistStep.CHARACTERS_REGISTERED: "/static/charlink.mp4",
+                ChecklistStep.SIGMA_CHARLINK: None,
+                ChecklistStep.SIGMA_DISCORD: None,
+                ChecklistStep.GOONFLEET: "https://example.com/goonfleet.mp4",
+            },
+        )
+
+    @patch(MODULE_PATH + ".is_installed", return_value=False)
+    def test_should_have_no_video_without_setting(self, _):
+        goonfleet = checklist.build_sections(self.user)[-1].items[0]
+
+        self.assertIsNone(goonfleet.video_url)
 
 
 class TestCheckedUsers(AuthTestCase):

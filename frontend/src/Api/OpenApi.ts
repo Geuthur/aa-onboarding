@@ -197,6 +197,7 @@ export interface components {
          *         done (bool): The step is done (for character steps: for every character).
          *         detail (str | None): Why an automatic step is not done yet.
          *         link (str | None): Where the member does the step.
+         *         video_url (str | None): Video of the example, set in the Django admin.
          *         done_at (datetime | None): When the member ticked a manual step.
          *         confirmed (bool): A mentor confirmed a manual step.
          *         confirmed_by (str | None): Name of the mentor.
@@ -221,6 +222,8 @@ export interface components {
             detail?: string | null;
             /** Link */
             link?: string | null;
+            /** Video Url */
+            video_url?: string | null;
             /** Done At */
             done_at?: string | null;
             /**

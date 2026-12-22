@@ -78,12 +78,34 @@ export const StepExampleButton = ({ step, shown, onToggle }: StepExampleButtonPr
   );
 };
 
-/** The example images of a step with their caption. */
-export const StepExample = ({ step }: { step: string }) => {
+export interface StepExampleProps {
+  step: string;
+  /** Video of the step, set in the Django admin. */
+  videoUrl?: string | null;
+  /** The step has a screenshot scan: explain how the member checks it. */
+  scan?: boolean;
+}
+
+/** The example of a step: the video if there is one, the images with their caption and the screenshot check. */
+export const StepExample = ({ step, videoUrl, scan = false }: StepExampleProps) => {
+  const { t } = useTranslation();
   const example = useExample(step);
   if (!example) return null;
   return (
     <Figure id={`example-${step}`} className="mt-2 mb-0 d-block">
+      {videoUrl && (
+        // The videos have no sound and explain the steps as text in the picture
+        <video
+          src={videoUrl}
+          aria-label={t("Video of the step")}
+          className="border rounded d-block w-100 mb-2"
+          style={{ maxWidth: 600 }}
+          controls
+          muted
+          playsInline
+          preload="metadata"
+        />
+      )}
       <div className="d-flex flex-wrap align-items-start gap-2 mb-1">
         {example.images.map((image) => (
           <Figure.Image
@@ -91,12 +113,21 @@ export const StepExample = ({ step }: { step: string }) => {
             src={image.src}
             alt={image.alt}
             className="border rounded mb-0"
-            fluid
-            style={{ maxWidth: 600 }}
+            // Not `fluid`: a fixed max-width would let the image run out of a phone
+            style={{ maxWidth: "min(100%, 600px)", height: "auto" }}
           />
         ))}
       </div>
-      <Figure.Caption>{example.caption}</Figure.Caption>
+      <Figure.Caption>
+        {example.caption}
+        {scan && (
+          <span className="d-block mt-1">
+            {t(
+              'Check it yourself: take a screenshot of the page and paste it here with Ctrl+V, or choose the file with "Scan screenshot". Your browser reads the picture, it is not uploaded. Every character found is ticked, then a mentor confirms it.',
+            )}
+          </span>
+        )}
+      </Figure.Caption>
     </Figure>
   );
 };

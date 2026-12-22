@@ -72,7 +72,9 @@ def get_character_audit_active(characters) -> set[int]:
     )
 
 
-def _characters_registered_item(characters) -> schema.ChecklistItemSchema:
+def _characters_registered_item(
+    characters, video_url: str | None = None
+) -> schema.ChecklistItemSchema:
     active = get_character_audit_active(characters)
     character_items = [
         schema.ChecklistCharacterSchema(
@@ -90,6 +92,7 @@ def _characters_registered_item(characters) -> schema.ChecklistItemSchema:
         done=all(item.done for item in character_items),
         # CharLink adds a character to every app, Character Audit included
         link=CHARLINK_LINK,
+        video_url=video_url,
         characters=character_items,
     )
 
@@ -162,7 +165,11 @@ def _manual_item(step: ChecklistStep, ticks: dict) -> schema.ChecklistItemSchema
 
 
 def _character_item(
-    step: ChecklistStep, characters, ticks: dict, link: str | None = None
+    step: ChecklistStep,
+    characters,
+    ticks: dict,
+    link: str | None = None,
+    video_url: str | None = None,
 ) -> schema.ChecklistItemSchema:
     """A manual step that is ticked once per character."""
     character_items = []
@@ -185,6 +192,7 @@ def _character_item(
         automatic=False,
         mentor_only=step in ChecklistStep.mentor_steps(),
         link=link,
+        video_url=video_url,
         done=all(item.done for item in character_items),
         confirmed=all(item.confirmed for item in character_items),
         characters=character_items,
@@ -242,9 +250,14 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
         )
     }
 
+    settings = ChecklistSettings.get_solo()
     own_items = []
     if is_installed(CORPTOOLS_APP):
-        own_items.append(_characters_registered_item(characters))
+        own_items.append(
+            _characters_registered_item(
+                characters, video_url=settings.characters_video_url or None
+            )
+        )
     else:
         logger.debug("corptools is not installed, step left out")
     if is_installed(DISCORD_APP):
@@ -254,7 +267,6 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
 
     # The section of this auth is always shown, Sigma and Goonfleet can be
     # switched off in the Django admin (ChecklistSettings)
-    settings = ChecklistSettings.get_solo()
     sections = [
         schema.ChecklistSectionSchema(
             key="auth", title=_("Alliance Auth"), items=own_items
@@ -278,7 +290,11 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
                 title=_("Goonfleet"),
                 items=[
                     _character_item(
-                        ChecklistStep.GOONFLEET, characters, ticks, GOONFLEET_LINK
+                        ChecklistStep.GOONFLEET,
+                        characters,
+                        ticks,
+                        link=GOONFLEET_LINK,
+                        video_url=settings.goonfleet_video_url or None,
                     )
                 ],
             )
