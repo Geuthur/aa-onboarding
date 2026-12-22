@@ -223,6 +223,41 @@ describe("Checklist", () => {
     expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
   });
 
+  it("should show open characters first and fold many finished ones", async () => {
+    const user = userEvent.setup();
+    const characters = Array.from({ length: 12 }, (_, index) => ({
+      character_id: 2000 + index,
+      character_name: `Pilot ${index}`,
+      portrait_url: portrait,
+      // Pilot 5 is open, pilot 3 waits for a mentor
+      done: index !== 5,
+      confirmed: index !== 5 && index !== 3,
+      missing: [],
+    }));
+    setup("own", {
+      ...checklist,
+      sections: checklist.sections.map((section) => ({
+        ...section,
+        items: section.items.map((item) => (item.step === "goonfleet" ? { ...item, characters } : item)),
+      })),
+    });
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    const ids = () => within(goonfleet).getAllByTestId(/^character-/).map((row) => row.dataset.testid);
+    expect(ids()).toEqual(["character-goonfleet-2005", "character-goonfleet-2003"]);
+    expect(within(goonfleet).getByText("10 of 12 characters done")).toBeInTheDocument();
+
+    await user.click(within(goonfleet).getByRole("button", { name: "Show finished characters" }));
+    expect(ids()).toHaveLength(12);
+    expect(ids().slice(0, 3)).toEqual(["character-goonfleet-2005", "character-goonfleet-2003", "character-goonfleet-2000"]);
+    await user.click(within(goonfleet).getByRole("button", { name: "Hide finished characters" }));
+    expect(ids()).toHaveLength(2);
+
+    // Few characters: nothing is folded
+    const sigma = screen.getByTestId("item-sigma_charlink");
+    expect(within(sigma).queryByRole("button", { name: /finished characters/ })).not.toBeInTheDocument();
+  });
+
   it("should show the video of a step only when one is set", async () => {
     const user = userEvent.setup();
     const videoUrl = "/static/videos/goonfleet.mp4";

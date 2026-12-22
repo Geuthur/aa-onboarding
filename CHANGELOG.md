@@ -40,6 +40,7 @@ Section Order:
 
 ### Changed
 
+- Checklist: characters are shown side by side with the open ones first, more than 8 finished characters are folded
 - [CHANGE] Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
 
 ## [0.2.1] - 2026-12-20

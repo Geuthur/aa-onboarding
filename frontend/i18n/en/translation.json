@@ -130,5 +130,8 @@
   "Install Mumble. On the SIGMA Auth open \"Services\", activate Mumble and copy the password. Then press the green arrow and enter the password in Mumble: you are connected when you see the channels. Finally set your push-to-talk keys.": "Install Mumble. On the SIGMA Auth open \"Services\", activate Mumble and copy the password. Then press the green arrow and enter the password in Mumble: you are connected when you see the channels. Finally set your push-to-talk keys.",
   "Video or pictures": "Video or pictures",
   "Video": "Video",
-  "Pictures": "Pictures"
+  "Pictures": "Pictures",
+  "{{done}} of {{total}} characters done": "{{done}} of {{total}} characters done",
+  "Hide finished characters": "Hide finished characters",
+  "Show finished characters": "Show finished characters"
 }
