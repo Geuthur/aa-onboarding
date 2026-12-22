@@ -196,12 +196,14 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm,
   const hasCharacters = (item.characters?.length ?? 0) > 0;
   const status: Status = manual ? manualStatus(item.done, item.confirmed) : item.done ? "done" : "open";
   const [showExample, setShowExample] = useState(false);
+  const canScan = mode === "own" && item.step in SCAN_KINDS && hasCharacters && !item.done;
 
   return (
     <li className="list-group-item bg-transparent" data-testid={`item-${item.step}`}>
       <div className="d-flex align-items-start gap-2">
         <StatusIcon status={status} />
-        <div className="flex-grow-1">
+        {/* minWidth 0: the video and the images of the example shrink on a phone */}
+        <div className="flex-grow-1" style={{ minWidth: 0 }}>
           <div className="d-flex flex-wrap align-items-center gap-2">
             <span className="fw-semibold">{item.label}</span>
             {hasStepExample(item.step) && (
@@ -212,7 +214,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm,
               />
             )}
           </div>
-          {showExample && <StepExample step={item.step} />}
+          {showExample && <StepExample step={item.step} videoUrl={item.video_url} scan={canScan} />}
           {item.detail && <small className="text-body-secondary d-block">{item.detail}</small>}
           {manual && status === "unconfirmed" && !hasCharacters && (
             <small className="text-warning d-block">{t("Not confirmed")}</small>
@@ -221,9 +223,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm,
           {mode === "own" && item.mentor_only && !item.done && (
             <small className="text-body-secondary d-block">{t("A mentor ticks this step with you.")}</small>
           )}
-          {mode === "own" && item.step in SCAN_KINDS && hasCharacters && !item.done && (
-            <ScreenshotScan item={item} />
-          )}
+          {canScan && <ScreenshotScan item={item} />}
         </div>
         <div className="d-flex gap-2 flex-shrink-0">
           {mode === "own" && item.link && !item.done && (

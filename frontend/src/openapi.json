@@ -540,7 +540,7 @@
         "type": "object"
       },
       "ChecklistItemSchema": {
-        "description": "One step of the checklist.\n\nParameters:\n    step (str): The step, see `ChecklistStep`.\n    label (str): The text of the step.\n    automatic (bool): The auth checks the step itself; the member can not tick it.\n    mentor_only (bool): Only a mentor ticks the step; the tick is the confirmation.\n    done (bool): The step is done (for character steps: for every character).\n    detail (str | None): Why an automatic step is not done yet.\n    link (str | None): Where the member does the step.\n    done_at (datetime | None): When the member ticked a manual step.\n    confirmed (bool): A mentor confirmed a manual step.\n    confirmed_by (str | None): Name of the mentor.\n    confirmed_at (datetime | None): When the mentor confirmed it.\n    characters (list[ChecklistCharacterSchema] | None): The characters of the step.",
+        "description": "One step of the checklist.\n\nParameters:\n    step (str): The step, see `ChecklistStep`.\n    label (str): The text of the step.\n    automatic (bool): The auth checks the step itself; the member can not tick it.\n    mentor_only (bool): Only a mentor ticks the step; the tick is the confirmation.\n    done (bool): The step is done (for character steps: for every character).\n    detail (str | None): Why an automatic step is not done yet.\n    link (str | None): Where the member does the step.\n    video_url (str | None): Video of the example, set in the Django admin.\n    done_at (datetime | None): When the member ticked a manual step.\n    confirmed (bool): A mentor confirmed a manual step.\n    confirmed_by (str | None): Name of the mentor.\n    confirmed_at (datetime | None): When the mentor confirmed it.\n    characters (list[ChecklistCharacterSchema] | None): The characters of the step.",
         "properties": {
           "step": {
             "title": "Step",
@@ -584,6 +584,17 @@
               }
             ],
             "title": "Link"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
           },
           "done_at": {
             "anyOf": [

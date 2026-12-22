@@ -1,6 +1,7 @@
 """Settings module: which sections of the checklist the auth shows, set in the Django admin."""
 
 # Django
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +12,12 @@ from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 
 # AA Onboarding
 from onboarding.models.checklist import ChecklistStep
+
+validate_video_url = RegexValidator(
+    # A full address or a path on this auth, "//host" is neither
+    regex=r"^(https?://|/(?!/))\S+$",
+    message=_("Enter an address (https://…) or a path on this auth (/static/…)."),
+)
 
 
 class ChecklistSettings(models.Model):
@@ -36,6 +43,41 @@ class ChecklistSettings(models.Model):
         default=True,
         verbose_name=_("Goonfleet"),
         help_text=_("Show the step of the GSF Auth (every character registered)."),
+    )
+
+    characters_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: All Characters Registered"),
+        help_text=_(
+            "MP4 shown in the example of the step of this auth, e.g. how CharLink "
+            "works. Address (https://…) or path on this auth (/static/…)."
+        ),
+    )
+    sigma_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: SIGMA Auth"),
+        help_text=_(
+            "MP4 shown in the example of the SIGMA step, e.g. how to add a character "
+            "to the Character Audit. Address (https://…) or path on this auth "
+            "(/static/…)."
+        ),
+    )
+    goonfleet_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: Goonfleet"),
+        help_text=_(
+            "MP4 shown in the example of the Goonfleet step, e.g. how to register a "
+            "character. Address (https://…) or path on this auth (/static/…)."
+        ),
     )
 
     corporations = models.ManyToManyField(

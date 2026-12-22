@@ -41,7 +41,7 @@ export const ScreenshotScan = ({ item }: ScreenshotScanProps) => {
     kind === "sigma"
       ? {
           wrongPage: t("This is not a screenshot of the Character Audit of the SIGMA Auth."),
-          hint: t("Paste (Ctrl+V) or choose a screenshot of the Character Audit of the SIGMA Auth."),
+          hint: t('Paste (Ctrl+V) or choose a screenshot of the "Account List" in the Character Audit of the SIGMA Auth.'),
           input: t("Screenshot of the SIGMA Auth"),
         }
       : {
