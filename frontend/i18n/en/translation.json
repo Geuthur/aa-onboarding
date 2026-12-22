@@ -133,5 +133,6 @@
   "Pictures": "Pictures",
   "{{done}} of {{total}} characters done": "{{done}} of {{total}} characters done",
   "Hide finished characters": "Hide finished characters",
-  "Show finished characters": "Show finished characters"
+  "Show finished characters": "Show finished characters",
+  "Open \"Services\", press the yellow button with the check mark at Discord and log in at Discord. Then press \"Authorize\": you are back at \"Services\" and Discord is activated. A Discord account can only be linked to one account of this auth.": "Open \"Services\", press the yellow button with the check mark at Discord and log in at Discord. Then press \"Authorize\": you are back at \"Services\" and Discord is activated. A Discord account can only be linked to one account of this auth."
 }
