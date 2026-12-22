@@ -58,6 +58,7 @@ const checklist: ChecklistSchema = {
           done: false,
           confirmed: false,
           detail: "No Discord account linked",
+          video_url: "/static/videos/discord.mp4",
           link: "/services/",
         },
       ],
@@ -170,7 +171,7 @@ describe("Checklist", () => {
     setup("own");
 
     const item = screen.getByTestId("item-discord");
-    expect(within(item).queryByRole("button")).toBeNull();
+    expect(within(item).queryAllByRole("button").map((button) => button.textContent)).toEqual(["Show example"]);
   });
 
   it("own mode: no buttons for mentor steps, scan and Undo for character steps", async () => {
@@ -220,7 +221,8 @@ describe("Checklist", () => {
       within(goonfleet).getByAltText("Example screenshot of the characters page of the GSF Auth"),
     ).toBeInTheDocument();
     expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
-    expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
+    const discordButtons = within(screen.getByTestId("item-discord")).queryAllByRole("button");
+    expect(discordButtons.map((button) => button.textContent)).toEqual(["Show example"]);
   });
 
   it("should show open characters first and fold many finished ones", async () => {
@@ -303,6 +305,18 @@ describe("Checklist", () => {
     expect(within(mumble).queryByRole("button", { name: "Pictures" })).not.toBeInTheDocument();
     expect(within(mumble).getByText(/^Install Mumble\. On the SIGMA Auth open "Services"/)).toBeInTheDocument();
     expect(within(mumble).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
+  });
+
+  it("should show the video and the explanation of Discord", async () => {
+    const user = userEvent.setup();
+    setup("own");
+
+    const discord = screen.getByTestId("item-discord");
+    await user.click(within(discord).getByRole("button", { name: "Show example" }));
+    expect(within(discord).getByLabelText("Video of the step")).toHaveAttribute("src", "/static/videos/discord.mp4");
+    expect(within(discord).getByText(/press "Authorize"/)).toBeInTheDocument();
+    // The video shows another auth, the SIGMA step has no example
+    expect(within(screen.getByTestId("item-sigma_discord")).queryByRole("button", { name: "Show example" })).toBeNull();
   });
 
   it("should explain the screenshot check only where the member can scan", async () => {

@@ -58,6 +58,18 @@ class ChecklistSettings(models.Model):
             "works. Address (https://…) or path on this auth (/static/…)."
         ),
     )
+    discord_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: Discord"),
+        help_text=_(
+            "MP4 shown in the example of the Discord step of this auth, e.g. how to "
+            "link the Discord account. Address (https://…) or path on this auth "
+            "(/static/…)."
+        ),
+    )
     sigma_video_url = models.CharField(
         max_length=500,
         blank=True,

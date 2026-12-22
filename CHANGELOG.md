@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Added
+
+- Alliance Auth: "Activate Discord" has a "Show example" with an explanation and an example video, set in the Django admin (Checklist settings)
+
 ## [0.3.0] - 2026-12-22
 
 > [!IMPORTANT]

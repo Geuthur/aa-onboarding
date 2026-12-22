@@ -35,6 +35,15 @@ const useExample = (step: string): Example | null => {
       caption: t('Open CharLink, press "Login" and select the character. Repeat this for every character.'),
     };
   }
+  if (step === "discord") {
+    return {
+      // The video shows everything, there are no pictures
+      images: [],
+      caption: t(
+        'Open "Services", press the yellow button with the check mark at Discord and log in at Discord. Then press "Authorize": you are back at "Services" and Discord is activated. A Discord account can only be linked to one account of this auth.',
+      ),
+    };
+  }
   if (step === "sigma_charlink") {
     return {
       images: [

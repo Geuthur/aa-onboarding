@@ -97,7 +97,9 @@ def _characters_registered_item(
     )
 
 
-def _discord_item(user: User) -> schema.ChecklistItemSchema:
+def _discord_item(
+    user: User, video_url: str | None = None
+) -> schema.ChecklistItemSchema:
     discord_user = apps.get_model("discord", "DiscordUser")
     done = discord_user.objects.filter(user=user).exists()
     return schema.ChecklistItemSchema(
@@ -107,6 +109,7 @@ def _discord_item(user: User) -> schema.ChecklistItemSchema:
         done=done,
         detail=None if done else _("No Discord account linked"),
         link=SERVICES_LINK,
+        video_url=video_url,
     )
 
 
@@ -264,7 +267,9 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
     else:
         logger.debug("corptools is not installed, step left out")
     if is_installed(DISCORD_APP):
-        own_items.append(_discord_item(user))
+        own_items.append(
+            _discord_item(user, video_url=settings.discord_video_url or None)
+        )
     if is_installed(MUMBLE_APP):
         own_items.append(_mumble_item(user))
 

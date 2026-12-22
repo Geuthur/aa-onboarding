@@ -73,10 +73,14 @@ class TestExampleVideos(AuthTestCase):
                 ChecklistSettings(pk=1, goonfleet_video_url=url).clean_fields()
 
     @patch(MODULE_PATH + ".get_character_audit_active", return_value=set())
-    @patch(MODULE_PATH + ".is_installed", side_effect=lambda app: app == "corptools")
+    @patch(
+        MODULE_PATH + ".is_installed",
+        side_effect=lambda app: app in ("corptools", checklist.DISCORD_APP),
+    )
     def test_should_only_add_the_video_to_its_step(self, _installed, _active):
         ChecklistSettings(
             characters_video_url="/static/charlink.mp4",
+            discord_video_url="/static/discord.mp4",
             sigma_video_url="/static/sigma.mp4",
             sigma_mumble_video_url="/static/mumble.mp4",
             goonfleet_video_url="https://example.com/goonfleet.mp4",
@@ -92,6 +96,7 @@ class TestExampleVideos(AuthTestCase):
             videos,
             {
                 ChecklistStep.CHARACTERS_REGISTERED: "/static/charlink.mp4",
+                ChecklistStep.DISCORD: "/static/discord.mp4",
                 ChecklistStep.SIGMA_CHARLINK: "/static/sigma.mp4",
                 ChecklistStep.SIGMA_DISCORD: None,
                 ChecklistStep.SIGMA_MUMBLE: "/static/mumble.mp4",

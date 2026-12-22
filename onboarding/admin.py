@@ -20,6 +20,7 @@ class ChecklistSettingsAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "characters_video_url",
+                    "discord_video_url",
                     "sigma_video_url",
                     "sigma_mumble_video_url",
                     "goonfleet_video_url",
