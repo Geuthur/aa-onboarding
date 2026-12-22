@@ -98,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tick SIGMA Discord or confirm a scanned character of a member (mentors only) */
+        /** Tick SIGMA Discord or Mumble or confirm a scanned character of a member (mentors only) */
         post: operations["onboarding_api_checklist_confirm_step"];
         delete?: never;
         options?: never;

@@ -269,7 +269,7 @@
     "/onboarding/api/members/{user_id}/confirm/": {
       "post": {
         "operationId": "onboarding_api_checklist_confirm_step",
-        "summary": "Tick SIGMA Discord or confirm a scanned character of a member (mentors only)",
+        "summary": "Tick SIGMA Discord or Mumble or confirm a scanned character of a member (mentors only)",
         "parameters": [
           {
             "in": "path",

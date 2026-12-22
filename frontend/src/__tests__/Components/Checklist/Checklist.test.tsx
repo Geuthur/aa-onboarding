@@ -87,6 +87,15 @@ const checklist: ChecklistSchema = {
           confirmed_by: "Mentor Bob",
           confirmed_at: "2026-12-02T10:00:00Z",
         },
+        {
+          step: "sigma_mumble",
+          label: "Sigma Mumble",
+          automatic: false,
+          mentor_only: true,
+          done: false,
+          confirmed: false,
+          video_url: "/static/videos/mumble.mp4",
+        },
       ],
     },
     {
@@ -233,6 +242,20 @@ describe("Checklist", () => {
     const auth = screen.getByTestId("item-characters_registered");
     await user.click(within(auth).getByRole("button", { name: "Show example" }));
     expect(within(auth).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+  });
+
+  it("should explain SIGMA Mumble with a video and without pictures, a mentor ticks it", async () => {
+    const user = userEvent.setup();
+    setup("own");
+
+    const mumble = screen.getByTestId("item-sigma_mumble");
+    expect(within(mumble).getByText("A mentor ticks this step with you.")).toBeInTheDocument();
+    expect(within(mumble).queryAllByRole("button").map((button) => button.textContent)).toEqual(["Show example"]);
+    await user.click(within(mumble).getByRole("button", { name: "Show example" }));
+    expect(within(mumble).getByLabelText("Video of the step")).toHaveAttribute("src", "/static/videos/mumble.mp4");
+    expect(within(mumble).queryByRole("img", { name: /Example/ })).not.toBeInTheDocument();
+    expect(within(mumble).getByText(/^Install Mumble\. On the SIGMA Auth open "Services"/)).toBeInTheDocument();
+    expect(within(mumble).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
   });
 
   it("should explain the screenshot check only where the member can scan", async () => {

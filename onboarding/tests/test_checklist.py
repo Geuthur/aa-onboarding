@@ -53,6 +53,7 @@ class TestBuildSections(AuthTestCase):
                 ChecklistStep.MUMBLE,
                 ChecklistStep.SIGMA_CHARLINK,
                 ChecklistStep.SIGMA_DISCORD,
+                ChecklistStep.SIGMA_MUMBLE,
                 ChecklistStep.GOONFLEET,
             ],
         )
@@ -121,11 +122,21 @@ class TestBuildSections(AuthTestCase):
         user = UserMainFactory()
         # An old tick of the member without confirmation does not count
         ChecklistTickFactory(user=user, step=ChecklistStep.SIGMA_DISCORD)
+        ChecklistTickFactory(
+            user=user,
+            step=ChecklistStep.SIGMA_MUMBLE,
+            confirmed_by=self.member_user,
+            confirmed_at=timezone.now(),
+        )
 
         items = _items(checklist.build_sections(user))
 
         self.assertFalse(items["sigma_discord"].done)
         self.assertTrue(items["sigma_discord"].mentor_only)
+        self.assertTrue(items["sigma_mumble"].done)
+        self.assertTrue(items["sigma_mumble"].mentor_only)
+        # Mumble of this auth is another step
+        self.assertFalse(items["mumble"].done)
 
     def test_sigma_charlink_is_ticked_by_the_scan_and_confirmed_by_a_mentor(self, *_):
         user = UserMainFactory()
@@ -187,8 +198,8 @@ class TestCountOpen(AuthTestCase):
         open_count, unconfirmed = checklist.count_open(checklist.build_sections(user))
 
         # Expected Result: discord, mumble, 2 sigma characters, sigma discord,
-        # 1 goonfleet character open; only the scan tick waits for a mentor
-        self.assertEqual(open_count, 6)
+        # sigma mumble, 1 goonfleet character open; only the scan tick waits for a mentor
+        self.assertEqual(open_count, 7)
         self.assertEqual(unconfirmed, 1)
 
 

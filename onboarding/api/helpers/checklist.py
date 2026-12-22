@@ -154,12 +154,15 @@ def _tick_fields(tick: ChecklistTick | None, step: str) -> dict:
     }
 
 
-def _manual_item(step: ChecklistStep, ticks: dict) -> schema.ChecklistItemSchema:
+def _manual_item(
+    step: ChecklistStep, ticks: dict, video_url: str | None = None
+) -> schema.ChecklistItemSchema:
     return schema.ChecklistItemSchema(
         step=step,
         label=step_label(step),
         automatic=False,
         mentor_only=step in ChecklistStep.mentor_steps(),
+        video_url=video_url,
         **_tick_fields(ticks.get((step.value, None)), step),
     )
 
@@ -285,6 +288,11 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
                         video_url=settings.sigma_video_url or None,
                     ),
                     _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),
+                    _manual_item(
+                        ChecklistStep.SIGMA_MUMBLE,
+                        ticks,
+                        video_url=settings.sigma_mumble_video_url or None,
+                    ),
                 ],
             )
         )

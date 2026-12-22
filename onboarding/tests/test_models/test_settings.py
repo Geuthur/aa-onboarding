@@ -51,6 +51,7 @@ class TestChecklistSettings(AuthTestCase):
 
         self.assertFalse(settings.is_step_enabled(ChecklistStep.SIGMA_CHARLINK))
         self.assertFalse(settings.is_step_enabled(ChecklistStep.SIGMA_DISCORD))
+        self.assertFalse(settings.is_step_enabled(ChecklistStep.SIGMA_MUMBLE))
         self.assertTrue(settings.is_step_enabled(ChecklistStep.GOONFLEET))
         self.assertTrue(settings.is_step_enabled(ChecklistStep.DISCORD))
 
@@ -77,6 +78,7 @@ class TestExampleVideos(AuthTestCase):
         ChecklistSettings(
             characters_video_url="/static/charlink.mp4",
             sigma_video_url="/static/sigma.mp4",
+            sigma_mumble_video_url="/static/mumble.mp4",
             goonfleet_video_url="https://example.com/goonfleet.mp4",
         ).save()
 
@@ -92,6 +94,7 @@ class TestExampleVideos(AuthTestCase):
                 ChecklistStep.CHARACTERS_REGISTERED: "/static/charlink.mp4",
                 ChecklistStep.SIGMA_CHARLINK: "/static/sigma.mp4",
                 ChecklistStep.SIGMA_DISCORD: None,
+                ChecklistStep.SIGMA_MUMBLE: "/static/mumble.mp4",
                 ChecklistStep.GOONFLEET: "https://example.com/goonfleet.mp4",
             },
         )

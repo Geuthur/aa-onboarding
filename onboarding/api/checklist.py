@@ -305,7 +305,7 @@ class ApiEndpoints:
                 HTTPStatus.NOT_FOUND: schema.ErrorSchema,
             },
             tags=self.tags,
-            summary="Tick SIGMA Discord or confirm a scanned character of a member (mentors only)",
+            summary="Tick SIGMA Discord or Mumble or confirm a scanned character of a member (mentors only)",
         )
         def confirm_step(
             request: WSGIRequest,

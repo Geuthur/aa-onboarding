@@ -20,7 +20,7 @@ interface Example {
   caption: string;
 }
 
-/** Example images of the steps that have one, by step. */
+/** Example images and explanation of the steps that have one, by step. */
 const useExample = (step: string): Example | null => {
   const { t } = useTranslation();
   if (step === "characters_registered") {
@@ -40,6 +40,15 @@ const useExample = (step: string): Example | null => {
       ],
       caption: t(
         'On the SIGMA Auth open "Character/Corp Audits" > "Character Audit", press "Add Character" at the top right and select the character. Repeat this for every character. Then open the "Account List" and take the screenshot there: it must show "Sigma Grindset" at the top and every character with a green border.',
+      ),
+    };
+  }
+  if (step === "sigma_mumble") {
+    return {
+      // The video shows everything, there are no pictures
+      images: [],
+      caption: t(
+        'Install Mumble. On the SIGMA Auth open "Services", activate Mumble and copy the password. Then press the green arrow and enter the password in Mumble: you are connected when you see the channels. Finally set your push-to-talk keys.',
       ),
     };
   }
