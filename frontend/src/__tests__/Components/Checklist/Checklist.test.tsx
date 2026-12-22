@@ -238,10 +238,21 @@ describe("Checklist", () => {
     expect(within(goonfleet).queryByLabelText("Video of the step")).not.toBeInTheDocument();
     await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
     expect(within(goonfleet).getByLabelText("Video of the step")).toHaveAttribute("src", videoUrl);
+    // The video comes first, the explanation stays
+    expect(within(goonfleet).queryByAltText("Example screenshot of the characters page of the GSF Auth")).not.toBeInTheDocument();
+    expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
+
+    await user.click(within(goonfleet).getByRole("button", { name: "Pictures" }));
+    expect(within(goonfleet).getByAltText("Example screenshot of the characters page of the GSF Auth")).toBeInTheDocument();
+    expect(within(goonfleet).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+    await user.click(within(goonfleet).getByRole("button", { name: "Video" }));
+    expect(within(goonfleet).getByLabelText("Video of the step")).toBeInTheDocument();
 
     const auth = screen.getByTestId("item-characters_registered");
     await user.click(within(auth).getByRole("button", { name: "Show example" }));
     expect(within(auth).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+    expect(within(auth).getByAltText("Example of the CharLink page")).toBeInTheDocument();
+    expect(within(auth).queryByRole("button", { name: "Pictures" })).not.toBeInTheDocument();
   });
 
   it("should explain SIGMA Mumble with a video and without pictures, a mentor ticks it", async () => {
@@ -254,6 +265,7 @@ describe("Checklist", () => {
     await user.click(within(mumble).getByRole("button", { name: "Show example" }));
     expect(within(mumble).getByLabelText("Video of the step")).toHaveAttribute("src", "/static/videos/mumble.mp4");
     expect(within(mumble).queryByRole("img", { name: /Example/ })).not.toBeInTheDocument();
+    expect(within(mumble).queryByRole("button", { name: "Pictures" })).not.toBeInTheDocument();
     expect(within(mumble).getByText(/^Install Mumble\. On the SIGMA Auth open "Services"/)).toBeInTheDocument();
     expect(within(mumble).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
   });
