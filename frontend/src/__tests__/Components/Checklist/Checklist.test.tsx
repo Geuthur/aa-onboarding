@@ -192,12 +192,14 @@ describe("Checklist", () => {
     setup("own");
 
     const sigma = screen.getByTestId("item-sigma_charlink");
-    expect(within(sigma).queryByAltText("Example of the CharLink page of the SIGMA Auth")).not.toBeInTheDocument();
+    expect(within(sigma).queryByAltText("Example screenshot of the Character Audit of the SIGMA Auth")).not.toBeInTheDocument();
     await user.click(within(sigma).getByRole("button", { name: "Show example" }));
-    expect(within(sigma).getByAltText("Example of the CharLink page of the SIGMA Auth")).toBeInTheDocument();
+    expect(within(sigma).getByAltText("Example screenshot of the Character Audit of the SIGMA Auth")).toBeInTheDocument();
     expect(within(sigma).getByAltText("Example of the character selection of the EVE login")).toBeInTheDocument();
+    expect(within(sigma).getByText(/open "Tools" > "Character Audit", press "Add Character"/)).toBeInTheDocument();
+    expect(within(sigma).queryByAltText(/CharLink/)).not.toBeInTheDocument();
     await user.click(within(sigma).getByRole("button", { name: "Hide example" }));
-    expect(within(sigma).queryByAltText("Example of the CharLink page of the SIGMA Auth")).not.toBeInTheDocument();
+    expect(within(sigma).queryByAltText("Example screenshot of the Character Audit of the SIGMA Auth")).not.toBeInTheDocument();
 
     const auth = screen.getByTestId("item-characters_registered");
     await user.click(within(auth).getByRole("button", { name: "Show example" }));

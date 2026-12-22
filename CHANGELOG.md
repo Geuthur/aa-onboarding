@@ -30,11 +30,12 @@ Section Order:
 
 ### Added
 
-- [ADD] Videos in "Show example" of "All Characters Registered" (Alliance Auth) and Goonfleet, set in the Django admin (Checklist settings), and an explanation of the screenshot check
+- [ADD] Videos in "Show example" of "All Characters Registered" (Alliance Auth and SIGMA) and Goonfleet, set in the Django admin (Checklist settings), and an explanation of the screenshot check
 
 ### Fixed
 
 - [FIX] Example pictures no longer run out of the page on a phone
+- [FIX] The SIGMA example describes "Tools" > "Character Audit" > "Add Character" instead of CharLink
 
 ### Changed
 

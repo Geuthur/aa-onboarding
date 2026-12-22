@@ -35,12 +35,11 @@ const useExample = (step: string): Example | null => {
   if (step === "sigma_charlink") {
     return {
       images: [
-        { src: charlinkImage, alt: t("Example of the CharLink page of the SIGMA Auth") },
         { src: charlinkSelectImage, alt: t("Example of the character selection of the EVE login") },
         { src: sigmaAuditImage, alt: t("Example screenshot of the Character Audit of the SIGMA Auth") },
       ],
       caption: t(
-        'Open CharLink on the SIGMA Auth, press "Login" and select the character. Repeat this for every character. Then scan a screenshot of the Character Audit: it must show "Sigma Grindset" at the top and every character with a green border.',
+        'On the SIGMA Auth open "Tools" > "Character Audit", press "Add Character" at the top right and select the character. Repeat this for every character. The screenshot of the Character Audit must show "Sigma Grindset" at the top and every character with a green border.',
       ),
     };
   }

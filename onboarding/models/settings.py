@@ -56,6 +56,18 @@ class ChecklistSettings(models.Model):
             "works. Address (https://…) or path on this auth (/static/…)."
         ),
     )
+    sigma_video_url = models.CharField(
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_video_url],
+        verbose_name=_("Video: SIGMA Auth"),
+        help_text=_(
+            "MP4 shown in the example of the SIGMA step, e.g. how to add a character "
+            "to the Character Audit. Address (https://…) or path on this auth "
+            "(/static/…)."
+        ),
+    )
     goonfleet_video_url = models.CharField(
         max_length=500,
         blank=True,

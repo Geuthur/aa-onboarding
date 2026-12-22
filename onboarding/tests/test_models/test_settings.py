@@ -76,6 +76,7 @@ class TestExampleVideos(AuthTestCase):
     def test_should_only_add_the_video_to_its_step(self, _installed, _active):
         ChecklistSettings(
             characters_video_url="/static/charlink.mp4",
+            sigma_video_url="/static/sigma.mp4",
             goonfleet_video_url="https://example.com/goonfleet.mp4",
         ).save()
 
@@ -89,7 +90,7 @@ class TestExampleVideos(AuthTestCase):
             videos,
             {
                 ChecklistStep.CHARACTERS_REGISTERED: "/static/charlink.mp4",
-                ChecklistStep.SIGMA_CHARLINK: None,
+                ChecklistStep.SIGMA_CHARLINK: "/static/sigma.mp4",
                 ChecklistStep.SIGMA_DISCORD: None,
                 ChecklistStep.GOONFLEET: "https://example.com/goonfleet.mp4",
             },

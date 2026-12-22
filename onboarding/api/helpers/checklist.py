@@ -278,7 +278,12 @@ def build_sections(user: User) -> list[schema.ChecklistSectionSchema]:
                 key="sigma",
                 title=_("SIGMA Auth"),
                 items=[
-                    _character_item(ChecklistStep.SIGMA_CHARLINK, characters, ticks),
+                    _character_item(
+                        ChecklistStep.SIGMA_CHARLINK,
+                        characters,
+                        ticks,
+                        video_url=settings.sigma_video_url or None,
+                    ),
                     _manual_item(ChecklistStep.SIGMA_DISCORD, ticks),
                 ],
             )

@@ -18,7 +18,11 @@ class ChecklistSettingsAdmin(admin.ModelAdmin):
         (
             _("Example videos"),
             {
-                "fields": ("characters_video_url", "goonfleet_video_url"),
+                "fields": (
+                    "characters_video_url",
+                    "sigma_video_url",
+                    "goonfleet_video_url",
+                ),
                 "description": _(
                     "Members see the video under “Show example” of the step, above the "
                     "pictures. Leave a field empty to show only the pictures. Another "
