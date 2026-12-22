@@ -196,7 +196,7 @@ describe("Checklist", () => {
     await user.click(within(sigma).getByRole("button", { name: "Show example" }));
     expect(within(sigma).getByAltText("Example screenshot of the Character Audit of the SIGMA Auth")).toBeInTheDocument();
     expect(within(sigma).getByAltText("Example of the character selection of the EVE login")).toBeInTheDocument();
-    expect(within(sigma).getByText(/open "Tools" > "Character Audit", press "Add Character"/)).toBeInTheDocument();
+    expect(within(sigma).getByText(/open "Character\/Corp Audits" > "Character Audit", press "Add Character"/)).toBeInTheDocument();
     expect(within(sigma).queryByAltText(/CharLink/)).not.toBeInTheDocument();
     await user.click(within(sigma).getByRole("button", { name: "Hide example" }));
     expect(within(sigma).queryByAltText("Example screenshot of the Character Audit of the SIGMA Auth")).not.toBeInTheDocument();

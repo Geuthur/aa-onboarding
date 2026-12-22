@@ -39,7 +39,7 @@ const useExample = (step: string): Example | null => {
         { src: sigmaAuditImage, alt: t("Example screenshot of the Character Audit of the SIGMA Auth") },
       ],
       caption: t(
-        'On the SIGMA Auth open "Tools" > "Character Audit", press "Add Character" at the top right and select the character. Repeat this for every character. Then open the "Account List" and take the screenshot there: it must show "Sigma Grindset" at the top and every character with a green border.',
+        'On the SIGMA Auth open "Character/Corp Audits" > "Character Audit", press "Add Character" at the top right and select the character. Repeat this for every character. Then open the "Account List" and take the screenshot there: it must show "Sigma Grindset" at the top and every character with a green border.',
       ),
     };
   }

@@ -35,7 +35,7 @@ Section Order:
 ### Fixed
 
 - [FIX] Example pictures no longer run out of the page on a phone
-- [FIX] The SIGMA example describes "Tools" > "Character Audit" > "Add Character" instead of CharLink, the screenshot comes from the "Account List"
+- [FIX] The SIGMA example describes "Character/Corp Audits" > "Character Audit" > "Add Character" instead of CharLink, the screenshot comes from the "Account List"
 
 ### Changed
 
