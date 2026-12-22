@@ -1,6 +1,9 @@
+// React
+import { useState } from "react";
+
 // Third Party
 import { ImageIcon } from "lucide-react";
-import { Button, Figure } from "react-bootstrap";
+import { Button, ButtonGroup, Figure } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 // AA Onboarding
@@ -94,14 +97,35 @@ export interface StepExampleProps {
   scan?: boolean;
 }
 
-/** The example of a step: the video if there is one, the images with their caption and the screenshot check. */
+/** The example of a step: the video or the images, with the caption and the screenshot check.
+ * With both, the video comes first and the member can switch to the images. */
 export const StepExample = ({ step, videoUrl, scan = false }: StepExampleProps) => {
   const { t } = useTranslation();
   const example = useExample(step);
+  const [showImages, setShowImages] = useState(false);
   if (!example) return null;
+  const canSwitch = Boolean(videoUrl) && example.images.length > 0;
   return (
     <Figure id={`example-${step}`} className="mt-2 mb-0 d-block">
-      {videoUrl && (
+      {canSwitch && (
+        <ButtonGroup size="sm" className="mb-2" aria-label={t("Video or pictures")}>
+          <Button
+            variant={showImages ? "secondary" : "primary"}
+            aria-pressed={!showImages}
+            onClick={() => setShowImages(false)}
+          >
+            {t("Video")}
+          </Button>
+          <Button
+            variant={showImages ? "primary" : "secondary"}
+            aria-pressed={showImages}
+            onClick={() => setShowImages(true)}
+          >
+            {t("Pictures")}
+          </Button>
+        </ButtonGroup>
+      )}
+      {videoUrl && !showImages ? (
         // The videos have no sound and explain the steps as text in the picture
         <video
           src={videoUrl}
@@ -113,19 +137,20 @@ export const StepExample = ({ step, videoUrl, scan = false }: StepExampleProps) 
           playsInline
           preload="metadata"
         />
+      ) : (
+        <div className="d-flex flex-wrap align-items-start gap-2 mb-1">
+          {example.images.map((image) => (
+            <Figure.Image
+              key={image.src}
+              src={image.src}
+              alt={image.alt}
+              className="border rounded mb-0"
+              // Not `fluid`: a fixed max-width would let the image run out of a phone
+              style={{ maxWidth: "min(100%, 600px)", height: "auto" }}
+            />
+          ))}
+        </div>
       )}
-      <div className="d-flex flex-wrap align-items-start gap-2 mb-1">
-        {example.images.map((image) => (
-          <Figure.Image
-            key={image.src}
-            src={image.src}
-            alt={image.alt}
-            className="border rounded mb-0"
-            // Not `fluid`: a fixed max-width would let the image run out of a phone
-            style={{ maxWidth: "min(100%, 600px)", height: "auto" }}
-          />
-        ))}
-      </div>
       <Figure.Caption>
         {example.caption}
         {scan && (

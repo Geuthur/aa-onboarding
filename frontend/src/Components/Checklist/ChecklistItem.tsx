@@ -145,6 +145,12 @@ const ConfirmedText = ({ by, at }: { by?: string | null; at?: string | null }) =
   );
 };
 
+/** Status of a character: automatic steps know only done and open. */
+const characterStatus = (item: ChecklistItemSchema, character: ChecklistCharacterSchema): Status => {
+  if (!item.automatic) return manualStatus(character.done, character.confirmed);
+  return character.done ? "done" : "open";
+};
+
 const CharacterRow = ({
   item,
   character,
@@ -158,13 +164,13 @@ const CharacterRow = ({
 } & Omit<ChecklistItemProps, "item">) => {
   const { t } = useTranslation();
   const manual = !item.automatic;
-  const status: Status = manual ? manualStatus(character.done, character.confirmed) : character.done ? "done" : "open";
+  const status = characterStatus(item, character);
 
   return (
     <li className="d-flex align-items-center gap-2 py-1" data-testid={`character-${item.step}-${character.character_id}`}>
       <StatusIcon status={status} />
       <img src={character.portrait_url} alt="" className="rounded" width={24} height={24} />
-      <div className="flex-grow-1">
+      <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <span className={status === "open" ? "text-danger fw-semibold" : ""}>{character.character_name}</span>
         {status === "open" && manual && <small className="text-danger ms-2">{t("Not registered")}</small>}
         {status === "unconfirmed" && <small className="text-warning ms-2">{t("Not confirmed")}</small>}
@@ -186,6 +192,57 @@ const CharacterRow = ({
         />
       )}
     </li>
+  );
+};
+
+/** More finished characters than this are folded away, so the open ones stay in view. */
+const MAX_FINISHED_SHOWN = 8;
+
+/**
+ * The characters of a step, side by side where the page is wide enough: first the ones
+ * that need something (open, then not confirmed), then the finished ones.
+ */
+const CharacterList = ({ item, ...rowProps }: ChecklistItemProps) => {
+  const { t } = useTranslation();
+  const [showFinished, setShowFinished] = useState(false);
+  const characters = item.characters ?? [];
+  const withStatus = (...statuses: Status[]) =>
+    characters.filter((character) => statuses.includes(characterStatus(item, character)));
+  const pending = [...withStatus("open"), ...withStatus("unconfirmed")];
+  const finished = withStatus("done", "confirmed");
+  const canFold = finished.length > MAX_FINISHED_SHOWN;
+  // Room for the name, for the status and Undo, or for the buttons of a mentor
+  const columnWidth = item.automatic ? 240 : rowProps.mode === "own" ? 320 : 420;
+  const shown = canFold && !showFinished ? pending : [...pending, ...finished];
+
+  return (
+    <div className="ms-4 mt-2">
+      {canFold && (
+        <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <small className="text-body-secondary">
+            {t("{{done}} of {{total}} characters done", { done: finished.length, total: characters.length })}
+          </small>
+          <Button
+            size="sm"
+            variant="secondary"
+            aria-expanded={showFinished}
+            onClick={() => setShowFinished((value) => !value)}
+          >
+            {showFinished ? t("Hide finished characters") : t("Show finished characters")}
+          </Button>
+        </div>
+      )}
+      {shown.length > 0 && (
+        <ul
+          className="list-unstyled mb-0 d-grid column-gap-4"
+          style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${columnWidth}px), 1fr))` }}
+        >
+          {shown.map((character) => (
+            <CharacterRow key={character.character_id} item={item} character={character} {...rowProps} />
+          ))}
+        </ul>
+      )}
+    </div>
   );
 };
 
@@ -255,19 +312,7 @@ export const ChecklistItem = ({ item, mode, disabled = false, onTick, onConfirm,
         </div>
       </div>
       {hasCharacters && (
-        <ul className="list-unstyled ms-4 mt-2 mb-0">
-          {item.characters?.map((character) => (
-            <CharacterRow
-              key={character.character_id}
-              item={item}
-              character={character}
-              mode={mode}
-              disabled={disabled}
-              onTick={onTick}
-              onConfirm={onConfirm}
-            />
-          ))}
-        </ul>
+        <CharacterList item={item} mode={mode} disabled={disabled} onTick={onTick} onConfirm={onConfirm} />
       )}
     </li>
   );

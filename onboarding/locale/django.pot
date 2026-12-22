@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Onboarding\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-onboarding/\n"
-"POT-Creation-Date: 2026-12-20 17:41+0100\n"
+"POT-Creation-Date: 2026-12-22 22:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,10 +22,18 @@ msgid "Sections"
 msgstr ""
 
 #: onboarding/admin.py:19
+msgid "Example videos"
+msgstr ""
+
+#: onboarding/admin.py:28
+msgid "Members see the video under “Show example” of the step and can switch to the pictures. Leave a field empty to show only the pictures. Another server must allow its videos to be embedded here."
+msgstr ""
+
+#: onboarding/admin.py:35
 msgid "Checked members"
 msgstr ""
 
-#: onboarding/admin.py:23
+#: onboarding/admin.py:39
 msgid "Only members whose main is in one of the selected corporations or alliances are checked and listed. Leave both empty to check every user with access."
 msgstr ""
 
@@ -80,27 +88,27 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:105
+#: onboarding/api/helpers/checklist.py:108
 msgid "No Discord account linked"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:115
+#: onboarding/api/helpers/checklist.py:118
 msgid "No Mumble account"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:117
+#: onboarding/api/helpers/checklist.py:120
 msgid "Mumble account has never connected"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:260
+#: onboarding/api/helpers/checklist.py:275
 msgid "Alliance Auth"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:267 onboarding/models/settings.py:32
+#: onboarding/api/helpers/checklist.py:282 onboarding/models/settings.py:39
 msgid "SIGMA Auth"
 msgstr ""
 
-#: onboarding/api/helpers/checklist.py:278 onboarding/models/settings.py:37
+#: onboarding/api/helpers/checklist.py:303 onboarding/models/settings.py:46
 msgid "Goonfleet"
 msgstr ""
 
@@ -112,11 +120,11 @@ msgstr ""
 msgid "Activate Discord"
 msgstr ""
 
-#: onboarding/models/checklist.py:25
+#: onboarding/models/checklist.py:25 onboarding/models/checklist.py:29
 msgid "Install Mumble and connect"
 msgstr ""
 
-#: onboarding/models/checklist.py:29
+#: onboarding/models/checklist.py:30
 msgid "Register the character"
 msgstr ""
 
@@ -160,31 +168,67 @@ msgstr ""
 msgid "Corporation History"
 msgstr ""
 
-#: onboarding/models/settings.py:27 onboarding/models/settings.py:28
-#: onboarding/models/settings.py:60
+#: onboarding/models/settings.py:19
+msgid "Enter an address (https://…) or a path on this auth (/static/…)."
+msgstr ""
+
+#: onboarding/models/settings.py:34 onboarding/models/settings.py:35
+#: onboarding/models/settings.py:116
 msgid "Checklist settings"
 msgstr ""
 
-#: onboarding/models/settings.py:33
-msgid "Show the steps of the SIGMA Auth (CharLink and Discord)."
-msgstr ""
-
-#: onboarding/models/settings.py:38
-msgid "Show the step of the GSF Auth (every character registered)."
-msgstr ""
-
-#: onboarding/models/settings.py:45
-msgid "Corporations"
+#: onboarding/models/settings.py:41
+msgid "Show the steps of the SIGMA Auth (characters, Discord and Mumble)."
 msgstr ""
 
 #: onboarding/models/settings.py:47
-msgid "Members whose main is in one of these corporations are checked. Without corporations and alliances every user with access is checked."
+msgid "Show the step of the GSF Auth (every character registered)."
 msgstr ""
 
 #: onboarding/models/settings.py:55
+msgid "Video: All Characters Registered"
+msgstr ""
+
+#: onboarding/models/settings.py:57
+msgid "MP4 shown in the example of the step of this auth, e.g. how CharLink works. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+#: onboarding/models/settings.py:66
+msgid "Video: SIGMA Auth"
+msgstr ""
+
+#: onboarding/models/settings.py:68
+msgid "MP4 shown in the example of the SIGMA step, e.g. how to add a character to the Character Audit. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+#: onboarding/models/settings.py:78
+msgid "Video: SIGMA Mumble"
+msgstr ""
+
+#: onboarding/models/settings.py:80
+msgid "MP4 shown in the example of the Mumble step of the SIGMA Auth, e.g. how to connect and set the push-to-talk keys. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+#: onboarding/models/settings.py:90
+msgid "Video: Goonfleet"
+msgstr ""
+
+#: onboarding/models/settings.py:92
+msgid "MP4 shown in the example of the Goonfleet step, e.g. how to register a character. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+#: onboarding/models/settings.py:101
+msgid "Corporations"
+msgstr ""
+
+#: onboarding/models/settings.py:103
+msgid "Members whose main is in one of these corporations are checked. Without corporations and alliances every user with access is checked."
+msgstr ""
+
+#: onboarding/models/settings.py:111
 msgid "Alliances"
 msgstr ""
 
-#: onboarding/models/settings.py:56
+#: onboarding/models/settings.py:112
 msgid "Members whose main is in one of these alliances are checked."
 msgstr ""

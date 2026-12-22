@@ -223,6 +223,41 @@ describe("Checklist", () => {
     expect(within(screen.getByTestId("item-discord")).queryByRole("button")).toBeNull();
   });
 
+  it("should show open characters first and fold many finished ones", async () => {
+    const user = userEvent.setup();
+    const characters = Array.from({ length: 12 }, (_, index) => ({
+      character_id: 2000 + index,
+      character_name: `Pilot ${index}`,
+      portrait_url: portrait,
+      // Pilot 5 is open, pilot 3 waits for a mentor
+      done: index !== 5,
+      confirmed: index !== 5 && index !== 3,
+      missing: [],
+    }));
+    setup("own", {
+      ...checklist,
+      sections: checklist.sections.map((section) => ({
+        ...section,
+        items: section.items.map((item) => (item.step === "goonfleet" ? { ...item, characters } : item)),
+      })),
+    });
+
+    const goonfleet = screen.getByTestId("item-goonfleet");
+    const ids = () => within(goonfleet).getAllByTestId(/^character-/).map((row) => row.dataset.testid);
+    expect(ids()).toEqual(["character-goonfleet-2005", "character-goonfleet-2003"]);
+    expect(within(goonfleet).getByText("10 of 12 characters done")).toBeInTheDocument();
+
+    await user.click(within(goonfleet).getByRole("button", { name: "Show finished characters" }));
+    expect(ids()).toHaveLength(12);
+    expect(ids().slice(0, 3)).toEqual(["character-goonfleet-2005", "character-goonfleet-2003", "character-goonfleet-2000"]);
+    await user.click(within(goonfleet).getByRole("button", { name: "Hide finished characters" }));
+    expect(ids()).toHaveLength(2);
+
+    // Few characters: nothing is folded
+    const sigma = screen.getByTestId("item-sigma_charlink");
+    expect(within(sigma).queryByRole("button", { name: /finished characters/ })).not.toBeInTheDocument();
+  });
+
   it("should show the video of a step only when one is set", async () => {
     const user = userEvent.setup();
     const videoUrl = "/static/videos/goonfleet.mp4";
@@ -238,10 +273,21 @@ describe("Checklist", () => {
     expect(within(goonfleet).queryByLabelText("Video of the step")).not.toBeInTheDocument();
     await user.click(within(goonfleet).getByRole("button", { name: "Show example" }));
     expect(within(goonfleet).getByLabelText("Video of the step")).toHaveAttribute("src", videoUrl);
+    // The video comes first, the explanation stays
+    expect(within(goonfleet).queryByAltText("Example screenshot of the characters page of the GSF Auth")).not.toBeInTheDocument();
+    expect(within(goonfleet).getByText(/must show "GSF Auth" at the top/)).toBeInTheDocument();
+
+    await user.click(within(goonfleet).getByRole("button", { name: "Pictures" }));
+    expect(within(goonfleet).getByAltText("Example screenshot of the characters page of the GSF Auth")).toBeInTheDocument();
+    expect(within(goonfleet).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+    await user.click(within(goonfleet).getByRole("button", { name: "Video" }));
+    expect(within(goonfleet).getByLabelText("Video of the step")).toBeInTheDocument();
 
     const auth = screen.getByTestId("item-characters_registered");
     await user.click(within(auth).getByRole("button", { name: "Show example" }));
     expect(within(auth).queryByLabelText("Video of the step")).not.toBeInTheDocument();
+    expect(within(auth).getByAltText("Example of the CharLink page")).toBeInTheDocument();
+    expect(within(auth).queryByRole("button", { name: "Pictures" })).not.toBeInTheDocument();
   });
 
   it("should explain SIGMA Mumble with a video and without pictures, a mentor ticks it", async () => {
@@ -254,6 +300,7 @@ describe("Checklist", () => {
     await user.click(within(mumble).getByRole("button", { name: "Show example" }));
     expect(within(mumble).getByLabelText("Video of the step")).toHaveAttribute("src", "/static/videos/mumble.mp4");
     expect(within(mumble).queryByRole("img", { name: /Example/ })).not.toBeInTheDocument();
+    expect(within(mumble).queryByRole("button", { name: "Pictures" })).not.toBeInTheDocument();
     expect(within(mumble).getByText(/^Install Mumble\. On the SIGMA Auth open "Services"/)).toBeInTheDocument();
     expect(within(mumble).queryByText(/^Check it yourself/)).not.toBeInTheDocument();
   });
