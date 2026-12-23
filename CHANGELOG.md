@@ -28,6 +28,12 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.3.1] - 2026-12-22
+
+> [!IMPORTANT]
+>
+> Run `migrate` after the update.
+
 ### Added
 
 - Alliance Auth: "Activate Discord" has a "Show example" with an explanation and an example video, set in the Django admin (Checklist settings)
@@ -103,4 +109,5 @@ Section Order:
 [0.2.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.1.0...v0.2.0 "v0.2.0"
 [0.2.1]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...v0.2.1 "v0.2.1"
 [0.3.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.1...v0.3.0 "v0.3.0"
-[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.0...HEAD "In Development"
+[0.3.1]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.0...v0.3.1 "v0.3.1"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.1...HEAD "In Development"
