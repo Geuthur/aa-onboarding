@@ -1,35 +1,35 @@
 {
-  "_@bootstrap-libs-olhDf3BX.js": {
-    "file": "react/js/@bootstrap-libs-olhDf3BX.js",
+  "_@bootstrap-libs-BNAtSN0x.js": {
+    "file": "react/js/@bootstrap-libs-BNAtSN0x.js",
     "name": "@bootstrap-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js"
     ]
   },
-  "_@lang-libs-DDY36dEf.js": {
-    "file": "react/js/@lang-libs-DDY36dEf.js",
+  "_@lang-libs-OaXjX68Z.js": {
+    "file": "react/js/@lang-libs-OaXjX68Z.js",
     "name": "@lang-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-olhDf3BX.js"
+      "_@bootstrap-libs-BNAtSN0x.js"
     ]
   },
-  "_@react-libs-Bo1LGPq2.js": {
-    "file": "react/js/@react-libs-Bo1LGPq2.js",
+  "_@react-libs-BBhuiNSi.js": {
+    "file": "react/js/@react-libs-BBhuiNSi.js",
     "name": "@react-libs",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-olhDf3BX.js"
+      "_@bootstrap-libs-BNAtSN0x.js"
     ]
   },
-  "_@vendor-CDMbDX5U.js": {
-    "file": "react/js/@vendor-CDMbDX5U.js",
+  "_@vendor-eQVCwwvr.js": {
+    "file": "react/js/@vendor-eQVCwwvr.js",
     "name": "@vendor",
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-olhDf3BX.js",
-      "_@lang-libs-DDY36dEf.js",
-      "_@react-libs-Bo1LGPq2.js"
+      "_@bootstrap-libs-BNAtSN0x.js",
+      "_@lang-libs-OaXjX68Z.js",
+      "_@react-libs-BBhuiNSi.js"
     ]
   },
   "_rolldown-runtime-DUjHZjTj.js": {
@@ -37,16 +37,16 @@
     "name": "rolldown-runtime"
   },
   "index.html": {
-    "file": "react/js/index-fjsvMjNM.js",
+    "file": "react/js/index-D90fVXpm.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-DUjHZjTj.js",
-      "_@bootstrap-libs-olhDf3BX.js",
-      "_@vendor-CDMbDX5U.js",
-      "_@react-libs-Bo1LGPq2.js",
-      "_@lang-libs-DDY36dEf.js"
+      "_@bootstrap-libs-BNAtSN0x.js",
+      "_@vendor-eQVCwwvr.js",
+      "_@react-libs-BBhuiNSi.js",
+      "_@lang-libs-OaXjX68Z.js"
     ],
     "dynamicImports": [
       "node_modules/tesseract.js/src/index.js"
@@ -56,7 +56,7 @@
     ]
   },
   "node_modules/tesseract.js/src/index.js": {
-    "file": "react/js/@ocr-libs-BGJKKbXh.js",
+    "file": "react/js/@ocr-libs-DIHXCxBZ.js",
     "name": "@ocr-libs",
     "src": "node_modules/tesseract.js/src/index.js",
     "isDynamicEntry": true,
