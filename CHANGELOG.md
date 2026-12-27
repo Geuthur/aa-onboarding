@@ -28,11 +28,13 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [0.3.2] - 2026-12-27
+
 ### Changed
 
-- [CHANGE] ESI compatibility date raised to `2026-11-19`
-- [CHANGE] The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
-- [CHANGE] CI: pull requests test the required combinations and Python 3.14 (6 jobs instead of 17); all combinations, Alliance Auth 6 and the migration check run weekly, by hand and in release pull requests
+- ESI compatibility date raised to `2026-11-19`
+- The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
+- CI: pull requests test the required combinations and Python 3.14 (6 jobs instead of 17); all combinations, Alliance Auth 6 and the migration check run weekly, by hand and in release pull requests
 
 ## [0.3.1] - 2026-12-22
 
@@ -116,4 +118,5 @@ Section Order:
 [0.2.1]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.0...v0.2.1 "v0.2.1"
 [0.3.0]: https://github.com/Geuthur/aa-onboarding/compare/v0.2.1...v0.3.0 "v0.3.0"
 [0.3.1]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.0...v0.3.1 "v0.3.1"
-[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.1...HEAD "In Development"
+[0.3.2]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.1...v0.3.2 "v0.3.2"
+[in development]: https://github.com/Geuthur/aa-onboarding/compare/v0.3.2...HEAD "In Development"
