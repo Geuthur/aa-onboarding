@@ -5,7 +5,7 @@ __title__ = "Onboarding"
 
 __package_name__ = "aa-onboarding"
 __app_name__ = "onboarding"
-__esi_compatibility_date__ = "2026-08-18"
+__esi_compatibility_date__ = "2026-11-19"
 __app_name_useragent__ = "AA-Onboarding"
 __github_url__ = f"https://github.com/Geuthur/{__package_name__}"
 
