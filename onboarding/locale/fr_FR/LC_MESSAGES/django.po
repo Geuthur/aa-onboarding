@@ -3,22 +3,31 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: AA Onboarding\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
 "onboarding/\n"
-"POT-Creation-Date: 2026-12-09 13:39+0100\n"
+"POT-Creation-Date: 2026-12-22 23:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language-Team: French <https://weblate.geuthur.de/projects/allianceauth/aa-"
+"onboarding/fr/>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Sections"
+msgstr ""
+
+msgid "Example videos"
+msgstr ""
+
+msgid ""
+"Members see the video under “Show example” of the step and can switch to the "
+"pictures. Leave a field empty to show only the pictures. Another server must "
+"allow its videos to be embedded here."
 msgstr ""
 
 msgid "Checked members"
@@ -125,13 +134,57 @@ msgstr ""
 msgid "Corporation History"
 msgstr ""
 
+msgid "Enter an address (https://…) or a path on this auth (/static/…)."
+msgstr ""
+
 msgid "Checklist settings"
 msgstr ""
 
-msgid "Show the steps of the SIGMA Auth (CharLink and Discord)."
+msgid "Show the steps of the SIGMA Auth (characters, Discord and Mumble)."
 msgstr ""
 
 msgid "Show the step of the GSF Auth (every character registered)."
+msgstr ""
+
+msgid "Video: All Characters Registered"
+msgstr ""
+
+msgid ""
+"MP4 shown in the example of the step of this auth, e.g. how CharLink works. "
+"Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+msgid "Video: Discord"
+msgstr ""
+
+msgid ""
+"MP4 shown in the example of the Discord step of this auth, e.g. how to link "
+"the Discord account. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+msgid "Video: SIGMA Auth"
+msgstr ""
+
+msgid ""
+"MP4 shown in the example of the SIGMA step, e.g. how to add a character to "
+"the Character Audit. Address (https://…) or path on this auth (/static/…)."
+msgstr ""
+
+msgid "Video: SIGMA Mumble"
+msgstr ""
+
+msgid ""
+"MP4 shown in the example of the Mumble step of the SIGMA Auth, e.g. how to "
+"connect and set the push-to-talk keys. Address (https://…) or path on this "
+"auth (/static/…)."
+msgstr ""
+
+msgid "Video: Goonfleet"
+msgstr ""
+
+msgid ""
+"MP4 shown in the example of the Goonfleet step, e.g. how to register a "
+"character. Address (https://…) or path on this auth (/static/…)."
 msgstr ""
 
 msgid "Corporations"
